@@ -1,6 +1,6 @@
 # KLINKTALS
 
-KLINKTALS maakt van de M-VAVE FM-1 een oefentoestel om muziek op gehoor te leren spelen, met pop en jazz in plaats van
+KLINKTALS maakt van de M-VAVE FM-1 een oefentoestel om muziek op gehoor te leren spelen, met pop, blues en jazz in plaats van
 klassiek. Het toestel speelt een toon, een hook, een baslijn of een akkoord, en jij speelt het na. 38 lessen in 8
 reeksen, van één toon tot ii-V-I, met uitlegpagina's over het klavier, toonladders en akkoorden.
 
