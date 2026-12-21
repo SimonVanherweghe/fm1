@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHORDER: CHorder: manual</title>
+<meta name="description" content="CHorder: manual for CHORDER, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">CHORDER</a>
+<h1>CHorder: manual</h1>
+<p>Connect your phone to the M-VAVE FM-1 with a USB-C cable and play some music. CHorder plays it through the FM-1 and shows its chords. The next chord is on the screen before you hear it, so you have time to move your hands.</p>
+<div class="figs"><figure class="shot"><img src="img/overview.png" alt="The live screen, the chord sheet, the ear and the help page" loading="lazy"><figcaption>The live screen, the chord sheet, the ear and the help page</figcaption></figure></div>
+<h2 id="start">Start</h2>
+<ol><li>Connect the phone to the FM-1's USB-C port. The FM-1 is a USB sound card: an Android phone usually sends its sound there by itself. If it does not, choose the USB device as the output in the phone's media controls.</li><li>Play a song (Spotify, YouTube, a file) and turn the phone's volume up. MASTER sets how loud the FM-1 is.</li><li>After a second or two the first chord appears. The key follows once the song has shown enough of its notes.</li></ol>
+<p>No phone at hand? Press PLAY for the demo.</p>
+<h2 id="the-live-screen">The live screen</h2>
+<ul><li><strong>The big name</strong> is the chord you hear now. Its place in the key is in the corner: I, IV, V, vi and so on.</li><li><strong>NEXT</strong> is the chord that comes, with a bar that runs out as it gets closer.</li><li><strong>The keyboard</strong> shows the chord's notes on the FM-1's own keys. The real keys light up the same way, the root a little brighter.</li><li><strong>The timeline</strong> shows the last seconds and what is coming. The white line is now.</li></ul>
+<p>Chords that belong together have colours that are close: the colours follow the circle of fifths.</p>
+<p>With no music, hold a chord on the keys and CHorder names it.</p>
+<h2 id="looking-ahead">Looking ahead</h2>
+<p>The music waits about a second and a half inside the FM-1 while CHorder listens to it. That is how it knows the next chord early. So pause and play on the phone take that long to be heard too. K1 changes it:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Looking ahead (K1, What you get)"><table><thead><tr><th>K1</th><th>What you get</th></tr></thead><tbody><tr><td>ON</td><td>The next chord up to 0.9 seconds early</td></tr><tr><td>IN SYNC</td><td>A wait of 0.7 seconds: the chord changes on the screen as you hear it</td></tr><tr><td>OFF</td><td>No wait, for video: the chords come about 0.6 seconds late</td></tr></tbody></table></div>
+<h2 id="playing-along">Playing along</h2>
+<ul><li><strong>PIANO</strong> (the default): the keys are a normal keyboard. Follow the lights.</li><li><strong>MAGIC</strong> (SEQ): every key fits. The white keys are the notes of the chord and one that colours it, from low to high; the black keys are the chord's own notes, lower. Keep keys down and they change with the song.</li><li><strong>BAND</strong> (ARP): the FM-1 plays the chords and the root in the bass itself. Turn the music down with K2 and you hear only its version. It plays chords, not the song's melody.</li></ul>
+<p>A MIDI keyboard on the TRS input plays too.</p>
+<h2 id="the-chord-sheet">The chord sheet</h2>
+<p>EDIT shows every chord heard, four on a line. The line under each one shows how long it lasted.</p>
+<ul><li>SELECT scrolls.</li><li>PLAY, once the music has stopped, plays the sheet back in the song's own time.</li><li>REC starts a new sheet. Do this before a song you want to keep.</li><li>SAVE keeps the sheet and the settings, one sheet at a time.</li></ul>
+<p>The sheet holds 200 chords; after that the oldest go.</p>
+<h2 id="the-controls">The controls</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: The controls (Control, What)"><table><thead><tr><th>Control</th><th>What</th></tr></thead><tbody><tr><td>HOME</td><td>The live screen</td></tr><tr><td>EDIT</td><td>The chord sheet</td></tr><tr><td>LFO</td><td>What the FM-1 hears: the strength of each note, the bass under it, the song's tuning</td></tr><tr><td>FX</td><td>Help on the screen (twice: the knobs)</td></tr><tr><td>PLAY</td><td>The demo; on the sheet, replay</td></tr><tr><td>SEQ or ALGO</td><td>Keys: PIANO or MAGIC</td></tr><tr><td>ARP</td><td>BAND on or off</td></tr><tr><td>REC</td><td>A new sheet</td></tr><tr><td>SAVE</td><td>Keep the sheet and the settings (lit when a setting changed)</td></tr><tr><td>OCT- / OCT+</td><td>The octave of the keys</td></tr><tr><td>PRESET</td><td>The sound: e-piano, organ, pad, pluck</td></tr><tr><td>K1</td><td>Look ahead: OFF, IN SYNC, ON</td></tr><tr><td>K2</td><td>The level of the music</td></tr><tr><td>K3</td><td>The level of the keys and the band</td></tr><tr><td>K4</td><td>Left: major and minor chords only. Right: also 7, maj7, m7, sus4 and dim</td></tr><tr><td>MASTER</td><td>Volume</td></tr></tbody></table></div>
+<h2 id="how-good-is-it">How good is it?</h2>
+<p>CHorder listens to the whole mix, and it guesses. On 40 made-up pop songs that it was not tuned on (drums, bass, a melody, compressed as a streaming service does), it had the root and major or minor right about 90 % of the time, and the exact chord with its seventh about 75 %. Those songs came from a synthesizer; real recordings are harder.</p>
+<ul><li>It does best with clear guitar, piano or keys, and chords of a second or more.</li><li>Fast changes, walking bass lines, heavy distortion and rap over drums make it miss.</li><li>It knows seven kinds of chord. A 9 or a 6 shows as the nearest one, and an inversion as its plain chord.</li><li>If it jumps between, say, C and Cmaj7, turn K4 left.</li></ul>
+</main>
+</div>
+</body>
+</html>

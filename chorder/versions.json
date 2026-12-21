@@ -1,0 +1,12 @@
+[
+ {
+  "version": "0.1.0",
+  "date": "2026-12-21 19:47",
+  "commit": "d67ed2013c67f7fbfcff461d39833f1717464a0c",
+  "changes": [
+   "chorder: new firmware: the chords of the music a phone plays, shown just before you hear them",
+   "klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site"
+  ],
+  "package": "chorder-0.1.0.fwsc"
+ }
+]
