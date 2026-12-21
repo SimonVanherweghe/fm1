@@ -1,0 +1,13 @@
+[
+ {
+  "version": "0.1.1",
+  "date": "2026-12-21 22:15",
+  "commit": "9d05dd130aaa411beb4cffed9a59a01bdbf666cd",
+  "changes": [
+   "partituur: bouwt nu ook voor het toestel (adapter voor de plotter ingelezen)",
+   "partituur: nieuwe firmware, een HP 7475A tekent de partituur van wat je speelt",
+   "klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site"
+  ],
+  "package": "m-bootloader-2.4.fwsc"
+ }
+]

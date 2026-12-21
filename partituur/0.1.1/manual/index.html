@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARTITUUR: PARTITUUR: handleiding</title>
+<meta name="description" content="PARTITUUR: handleiding for PARTITUUR, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">PARTITUUR</a>
+<h1>PARTITUUR: handleiding</h1>
+<p>PARTITUUR schrijft de partituur van wat je op je M-VAVE FM-1 speelt, op een HP 7475A penplotter. Je speelt op een metronoom. Telkens als een tel af is, gaan de noten ervan naar de plotter, die ze tekent terwijl jij verder speelt.</p>
+<div class="figs"><figure class="shot"><img src="img/voorbeeld.png" alt="Acht maten, zoals de plotter ze tekent" loading="lazy"><figcaption>Acht maten, zoals de plotter ze tekent</figcaption></figure></div>
+<p>De plotter is trager dan jij: hij loopt achter en tekent na het stoppen nog even door. Niets gaat verloren.</p>
+<h2 id="wat-je-nodig-hebt">Wat je nodig hebt</h2>
+<ul><li>Een HP 7475A met seriële poort (RS-232, optie 001), papier (A4 of A3) en een pen in vakje 1.</li><li>Een USB-naar-RS232-adapter (FTDI, Prolific PL2303, CH340, CP210x of CDC).</li><li>Een kabel van de adapter (9 pinnen) naar de plotter (25 pinnen). Zie <em>De kabel</em>.</li><li><strong>Een van deze twee</strong>: een computer met Chrome of Edge, of een USB-C-hub met eigen voeding.</li></ul>
+<p>De adapter rechtstreeks in de FM-1 steken werkt niet: de USB-poort van de FM-1 geeft geen 5 volt.</p>
+<h2 id="de-kabel">De kabel</h2>
+<p>Een gewone verlengkabel of een verloopstukje van 9 naar 25 pinnen is meestal anders bedraad. HP's eigen kabel is de <strong>HP 24542G</strong>. Zelf maken kan ook:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: De kabel (Adapter (DB9), Plotter (DB25), Signaal)"><table><thead><tr><th>Adapter (DB9)</th><th>Plotter (DB25)</th><th>Signaal</th></tr></thead><tbody><tr><td>2</td><td>2</td><td>plotter naar FM-1</td></tr><tr><td>3</td><td>3</td><td>FM-1 naar plotter</td></tr><tr><td>5</td><td>7</td><td>massa</td></tr><tr><td>8 (en 6)</td><td>20</td><td>plotter klaar</td></tr><tr><td>4</td><td>5 en 6</td><td>FM-1 klaar</td></tr><tr><td>1</td><td>4</td><td></td></tr><tr><td>7</td><td>8</td><td></td></tr></tbody></table></div>
+<p>De eerste drie draden zijn nodig. PARTITUUR vraagt de plotter zelf hoeveel plaats er nog in zijn geheugen is.</p>
+<h2 id="de-schakelaars-achteraan-op-de-plotter">De schakelaars achteraan op de plotter</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: De schakelaars achteraan op de plotter (Schakelaar, Stand, Betekenis)"><table><thead><tr><th>Schakelaar</th><th>Stand</th><th>Betekenis</th></tr></thead><tbody><tr><td>S1</td><td>0</td><td>geen pariteit</td></tr><tr><td>S2</td><td>maakt niet uit</td><td></td></tr><tr><td>Y/D</td><td>D</td><td>rechtstreeks verbonden</td></tr><tr><td>US/MET</td><td>MET</td><td>metrisch papier</td></tr><tr><td>A3/A4</td><td>A4</td><td>(of A3, zoals in de opties)</td></tr><tr><td>B4 B3 B2 B1</td><td>1 0 1 0</td><td>9600 baud</td></tr></tbody></table></div>
+<p>Zet de plotter daarna uit en weer aan. Vooraan wissel je met ENTER en SIZE tussen A4 en A3.</p>
+<h2 id="verbinden-via-een-computer">Verbinden via een computer</h2>
+<p>Zo staat PARTITUUR ingesteld.</p>
+<ol><li>Verbind de FM-1 met de computer, en de adapter met de plotter ook.</li><li>Open de pagina <a href="../plotter/">Plotter verbinden</a> in Chrome of Edge.</li><li>Klik <em>Verbind de FM-1</em> en sta MIDI toe. Klik <em>Kies de poort</em> en kies de adapter.</li><li>Op de FM-1 staat nu "plotter klaar". Laat de pagina open.</li></ol>
+<h2 id="verbinden-zonder-computer">Verbinden zonder computer</h2>
+<ol><li>Kies in de opties (GLO) <em>Plotter via: USB-adapter</em>.</li><li>Steek de hub met eigen voeding in de FM-1, en de adapter in de hub.</li><li>Na enkele seconden staat er "plotter klaar".</li></ol>
+<p>De FM-1 start altijd als USB-apparaat en schakelt na 4 seconden zonder computer over. Aan een computer blijft hij dus gewoon werken, ook om een update te installeren.</p>
+<p>Deze rechtstreekse verbinding is alleen in een simulatie getest. Lukt ze niet, gebruik dan de computer.</p>
+<h2 id="eerst-een-testblad">Eerst een testblad</h2>
+<p>Leg papier in, en druk <strong>FX</strong>. De plotter tekent vier maten met alle soorten noten. Zo zie je meteen of de kabel, de schakelaars en de pen goed zijn.</p>
+<h2 id="spelen">Spelen</h2>
+<ol><li>Kies het tempo, de maat, de toonsoort en de balk.</li><li>Druk <strong>PLAY</strong>. Je hoort een maat aftellen, daarna begint de opname.</li><li>Speel op de metronoom. Op het scherm zie je de partituur groeien.</li><li>Druk <strong>PLAY</strong> om te stoppen. Na 8 stille maten stopt de opname vanzelf.</li></ol>
+<p>Is het blad vol, dan legt de plotter de pen weg. Het scherm vraagt "nieuw blad: SAVE". Je kan intussen verder spelen. Leg een nieuw blad in en druk <strong>SAVE</strong>. Een nieuw stuk begint ook op een nieuw blad.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Spelen (Knop, Wat)"><table><thead><tr><th>Knop</th><th>Wat</th></tr></thead><tbody><tr><td>Toetsen</td><td>Spelen. Een MIDI-keyboard op de TRS-ingang werkt ook</td></tr><tr><td>PLAY</td><td>Opname starten en stoppen</td></tr><tr><td>FX</td><td>Het testblad</td></tr><tr><td>REC</td><td>Het laatste stuk nog eens tekenen</td></tr><tr><td>SAVE</td><td>Er ligt een nieuw blad in</td></tr><tr><td>HOME</td><td>Stoppen met plotten (wat al in de plotter zit, tekent hij nog)</td></tr><tr><td>GLO</td><td>Opties</td></tr><tr><td>OCT- / OCT+</td><td>Octaaf</td></tr><tr><td>K1, SELECT, ALGO</td><td>Tempo</td></tr><tr><td>K2, PRESET</td><td>Maat</td></tr><tr><td>K3</td><td>Toonsoort</td></tr><tr><td>K4</td><td>Balk</td></tr><tr><td>MASTER</td><td>Volume</td></tr></tbody></table></div>
+<h2 id="opties-glo">Opties (GLO)</h2>
+<p>SELECT kiest een rij, ALGO verandert de waarde, HOME bewaart.</p>
+<div class="figs"><figure class="shot"><img src="img/screen-opties.png" alt="De opties" loading="lazy"><figcaption>De opties</figcaption></figure></div>
+<div class="table" tabindex="0" role="region" aria-label="Table: Opties (GLO) (Optie, Waarden)"><table><thead><tr><th>Optie</th><th>Waarden</th></tr></thead><tbody><tr><td>Tempo</td><td>40 tot 200</td></tr><tr><td>Maat</td><td>2/4, 3/4, 4/4</td></tr><tr><td>Toonsoort</td><td>van 5 mollen tot 5 kruisen, majeur / mineur</td></tr><tr><td>Balk</td><td>solsleutel, fasleutel, piano (twee balken, gesplitst op de centrale do)</td></tr><tr><td>Fijnste noot</td><td>achtsten, achtsten + triolen, zestienden, zestienden + triolen</td></tr><tr><td>Metronoom</td><td>aan, of enkel aftellen</td></tr><tr><td>Papier</td><td>A4, A3 (zoals op de plotter)</td></tr><tr><td>Plotter via</td><td>computer, USB-adapter</td></tr><tr><td>Pennen</td><td>1 voor alles, of 1 voor de balken en 2 voor de noten</td></tr><tr><td>Snelheid</td><td>snel, half, traag (voor pennen die haperen)</td></tr></tbody></table></div>
+<p>Kies de fijnste noot niet fijner dan nodig: hoe grover, hoe netter de partituur als je niet precies op de tel speelt.</p>
+<h2 id="wat-het-niet-doet">Wat het niet doet</h2>
+<ul><li>Het volgt je tempo niet: je speelt op de metronoom.</li><li>Elke balk heeft één stem. Een lange noot onder een bewegende melodie op dezelfde balk wordt korter geschreven.</li><li>Geen vingerzetting, dynamiek, bogen, tekst of herhalingstekens.</li></ul>
+<h2 id="als-het-niet-werkt">Als het niet werkt</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: Als het niet werkt (Op het scherm, Wat te doen)"><table><thead><tr><th>Op het scherm</th><th>Wat te doen</th></tr></thead><tbody><tr><td>geen computer</td><td>Open de pagina <em>Plotter verbinden</em> en open beide verbindingen</td></tr><tr><td>geen adapter</td><td>Heeft de hub eigen voeding? Zit de adapter in de hub?</td></tr><tr><td>onbekende adapter</td><td>Dit type kent PARTITUUR niet. Gebruik de computer</td></tr><tr><td>plotter zwijgt</td><td>De plotter antwoordt niet: staat hij aan, klopt de kabel (draden 2 en 3), staan de schakelaars op 9600 baud?</td></tr><tr><td>de plotter tekent onzin, of ERROR brandt</td><td>De schakelaars voor baud en pariteit</td></tr><tr><td>de tekening valt van het blad</td><td>A4 of A3 op de plotter en in de opties gelijk zetten</td></tr></tbody></table></div>
+<p>De plotter zonder FM-1 testen: hou P1 en P2 ingedrukt terwijl je hem aanzet, en hij tekent zijn eigen testplaat. Laat geen pennen in de plotter zitten: ze drogen uit.</p>
+</main>
+</div>
+</body>
+</html>
