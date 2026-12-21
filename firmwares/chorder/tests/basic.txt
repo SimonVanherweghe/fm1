@@ -1,0 +1,89 @@
+# CHorder in the host simulator: tools/run_tests.sh chorder (from the repository's root)
+wait 800
+expect quiet 1
+expect chord 84
+expect ahead 2
+expect wait 249
+# three chords from the phone: C, Am, G, three seconds each. What is heard is 1.45 s behind what came in
+usb_play ../../tests/three_chords.wav
+wait 1000
+expect quiet 0
+expect chord 84
+wait 1400
+expect chord 0
+expect next 84
+wait 1400
+expect chord 0
+expect next 21
+wait 1200
+expect chord 21
+wait 2100
+expect chord 21
+expect next 7
+wait 900
+expect chord 7
+expect sheet 3
+expect sheet_0 0
+expect sheet_1 21
+expect sheet_2 7
+shot usb.png
+wait 6000
+expect quiet 1
+expect chord 84
+# the sheet kept over a power-off, and replayed (the band plays it)
+tap SAVE
+wait 100
+reboot
+wait 800
+expect sheet 3
+tap EDIT
+wait 50
+expect page 1
+tap PLAY
+wait 1000
+expect replay 0
+expect chord 0
+expect voices 4
+wait 2500
+expect chord 21
+shot replay.png
+tap PLAY
+wait 100
+expect replay -1
+expect chord 84
+expect voices 0
+# a new sheet, and the demo (nothing on the sheet to replay)
+tap REC
+wait 50
+expect sheet 0
+tap HOME
+tap PLAY
+wait 200
+expect demo 1
+# G D Em C G D Am7 D7
+wait 2500
+expect chord 7
+wait 2000
+expect chord 2
+wait 2000
+expect chord 16
+wait 2000
+expect chord 0
+wait 2000
+expect chord 7
+expect key 7
+wait 2000
+expect chord 2
+wait 2000
+expect chord 57
+wait 2000
+expect chord 26
+# the phone plays: the demo gives way, and its sheet too
+usb_play ../../tests/three_chords.wav
+wait 200
+expect demo 0
+wait 3500
+expect chord 0
+usb_play off
+wait 6000
+expect quiet 1

@@ -1,0 +1,22 @@
+# The manual's screenshots (docs/img): python3 base/tools/build.py firmwares/chorder --host, then
+#   firmwares/chorder/build/host/chorder_host firmwares/chorder/tests/screens.txt firmwares/chorder/docs/img
+wait 800
+shot screen-start.png
+tap PLAY
+wait 7450
+key 14 down 100
+key 11 down 90
+wait 50
+shot screen-live.png
+key 14 up
+key 11 up
+wait 9500
+tap EDIT
+wait 1000
+shot screen-sheet.png
+tap LFO
+wait 300
+shot screen-ear.png
+tap FX
+wait 100
+shot screen-help.png

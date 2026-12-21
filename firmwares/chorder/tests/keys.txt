@@ -1,0 +1,70 @@
+# playing along: PIANO and MAGIC keys, BAND, the settings kept
+wait 800
+key 7 down 100
+key 11 down 100
+key 14 down 100
+wait 100
+expect note_7 60
+expect voices 3
+shot played.png
+key 7 up
+key 11 up
+key 14 up
+wait 100
+expect voices 0
+tap OCT+
+wait 50
+key 0 down 100
+wait 50
+expect note_0 65
+key 0 up
+tap OCT-
+# MAGIC with no chord: C's pentatonic from C3
+tap SEQ
+wait 50
+key w0 down 100
+key w3 down 100
+key b1 down 100
+wait 50
+expect note_0 48
+expect note_6 55
+expect note_3 38
+key b1 up
+# held while the demo changes chord: the notes go along (G: G A B D, from C3)
+tap PLAY
+wait 3000
+expect chord 7
+expect note_0 50
+expect note_6 59
+wait 4000
+expect chord 16
+expect note_0 52
+key w0 up
+key w3 up
+wait 50
+expect voices 0
+# BAND: the root and the chord
+tap ARP
+wait 50
+expect voices 4
+tap PLAY
+wait 6000
+expect voices 0
+# look ahead: off, in sync; major and minor only
+turn K1 -1
+wait 300
+expect ahead 1
+expect wait 116
+turn K1 -1
+wait 300
+expect wait 0
+tap PLAY
+wait 2000
+expect chord 7
+expect next 84
+tap SAVE
+wait 50
+reboot
+wait 800
+expect ahead 0
+expect wait 0
