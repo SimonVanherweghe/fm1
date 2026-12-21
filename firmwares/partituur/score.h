@@ -495,7 +495,7 @@ static void draw_chord(int st, const seg_t *s, int32_t x, int32_t len, int trip)
 /* chords under one beam (their lengths in ticks) */
 static void draw_beam(int st, const seg_t *const *s, const int32_t *x, uint32_t n, int trip)
 {
-    chord_t c[4] = {0};
+    chord_t c[4] = {{0}};
     uint32_t i;
     int32_t sum = 0, up, y1, yn, x1, xn, dy, base = 0, d;
     for (i = 0; i < n; i++) {

@@ -48,10 +48,10 @@ typedef struct {
 static set_t set;
 
 #include "score.h"
-#include "plotter.h"
 #ifndef PLAT_HOST
 #include "usbser.h"
 #endif
+#include "plotter.h"
 
 static void set_load(void)
 {
