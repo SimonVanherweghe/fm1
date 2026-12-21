@@ -1,0 +1,19 @@
+# KLINKTALS' build settings (base/tools/build.py; base/README.md lists every key)
+name = "KLINKTALS"
+id_prefix = "FM-1_73"          # package identity: dev FM-1_7300, releases FM-1_73XXYYZZ
+usb_manufacturer = "KLINKTALS"
+usb_product = "KLINKTALS FM-1"
+o2 = []
+font_full = ["L"]             # lower case in the big font too (chord names: Cm, Cmaj7)
+words = "words.tsv"
+# the site and firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md)
+tagline = "leer muziek spelen op gehoor: pop, blues en jazz"
+repo = "https://github.com/SimonVanherweghe/fm1"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments)."
+author = "Simon"
+description = "Ear training for pop and jazz. The FM-1 plays a key, then a tone, a hook, a bass line or a chord; you play it back. 38 lessons in 8 series, from one tone to the pentatonic, pop hooks, bass lines, chords, blues and jazz, with theory pages and a free-play mode that names notes, intervals and chords. Dutch on screen."
+tags = ["utility"]
+install = "https://simonvanherweghe.github.io/fm1/klinktals/"   # the site: every version, installer, emulator
+site = "https://simonvanherweghe.github.io/fm1/klinktals/"
+screenshot = "docs/img/screen-lesson.png"   # (relative to this folder)

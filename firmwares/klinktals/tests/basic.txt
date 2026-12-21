@@ -1,0 +1,68 @@
+# KLINKTALS in the host simulator: python3 base/tools/build.py firmwares/klinktals --host, then
+#   firmwares/klinktals/build/host/klinktals_host firmwares/klinktals/tests/basic.txt /tmp
+wait 800
+expect course 1
+expect state 0
+shot menu.png
+# lesson 1.1: the intro, then the first question
+tap PLAY
+wait 50
+expect state 3
+shot intro.png
+tap PLAY
+wait 300
+expect state 4
+shot playing.png
+wait 4000
+expect state 5
+shot answer.png
+# a wrong note: the answer is shown and played, then it asks again
+expect wrong 1
+wait 100
+expect state 6
+shot reveal.png
+wait 4000
+expect state 5
+expect answer 1
+wait 100
+expect state 7
+shot right.png
+expect score 0
+wait 3000
+expect qn 1
+# nine more, right the first time
+wait 4000
+expect answer 1
+wait 3500
+wait 4000
+expect answer 1
+wait 3500
+wait 4000
+expect answer 1
+wait 3500
+wait 4000
+expect answer 1
+wait 3500
+wait 4000
+expect answer 1
+wait 3500
+wait 4000
+expect answer 1
+wait 3500
+wait 4000
+expect answer 1
+wait 3500
+wait 4000
+expect answer 1
+wait 3500
+wait 4000
+expect answer 1
+wait 3500
+expect state 8
+expect score 9
+expect stars0 2
+shot result.png
+# kept across a power cycle
+reboot
+wait 800
+expect stars0 2

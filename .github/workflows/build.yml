@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: MPL-2.0
+# Every push to main: the firmwares it changed, built from source by the shared FM-1 builder (zvenson/fm1-build, the
+# one the Firmware Hub trusts: the packages signed with build provenance), each as a new version (tools/plan.py), and
+# put on the site (gh-pages: tools/publish_site.py) with its installer, emulator and manual. "Run workflow" builds the
+# firmwares named (or all), if their version is not on the site yet.
+name: Build and publish
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "firmwares (NAME,NAME) or all"
+        required: false
+        default: all
+
+permissions: {}
+
+concurrency:
+  group: build-publish
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      list: ${{ steps.plan.outputs.list }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          git fetch -q origin gh-pages:refs/remotes/origin/gh-pages 2>/dev/null || true
+          if [ -n "$ONLY" ]; then python3 tools/plan.py --only "$ONLY"; else python3 tools/plan.py --before "$BEFORE"; fi
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v2
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      build: |
+        set -euo pipefail
+        # the builder checks out without submodules: fm1-base (base/) and its felucca-bsp (base/bsp/)
+        git submodule update --init --recursive
+        mkdir -p build/out
+        for pv in ${{ needs.plan.outputs.list }}; do
+          p=${pv%%=*}; v=${pv#*=}
+          python3 base/tools/build.py "firmwares/$p" --release "$v"
+          cp "firmwares/$p/build/$p-$v.fwsc" build/out/
+        done
+      test: tools/run_tests.sh
+      packages: build/out/*.fwsc
+
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write          # the gh-pages branch
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: build/packages
+      - name: Pillow (with raqm, for the fonts)
+        run: |
+          sudo apt-get install -y -qq libfribidi0
+          python3 -m pip install --user --break-system-packages Pillow
+      - name: Emscripten (emsdk 6.0.10, as fm1-base's template)
+        run: |
+          git clone -q https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          git -C "$RUNNER_TEMP/emsdk" checkout -q a2b92777574c2feda07994cd4f1079a3dfc151f8
+          "$RUNNER_TEMP/emsdk/emsdk" install 6.0.10
+          "$RUNNER_TEMP/emsdk/emsdk" activate 6.0.10
+      - name: Each firmware's site (emulator, installer, manual)
+        env:
+          LIST: ${{ needs.plan.outputs.list }}
+        run: |
+          set -euo pipefail
+          set +u; source "$RUNNER_TEMP/emsdk/emsdk_env.sh"; set -u
+          cd build/packages && sha256sum -c SHA256SUMS && cd ../..
+          for pv in $LIST; do
+            p=${pv%%=*}; v=${pv#*=}
+            python3 base/tools/build.py "firmwares/$p" --web --release "$v"
+            python3 base/tools/make_site.py "firmwares/$p" "build/packages/$p-$v.fwsc" "$v" "firmwares/$p/build/site"
+          done
+      - name: Onto gh-pages
+        env:
+          LIST: ${{ needs.plan.outputs.list }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin gh-pages; then
+            git worktree add -q site origin/gh-pages
+            git -C site checkout -q -B gh-pages
+          else
+            git worktree add -q --orphan -b gh-pages site
+          fi
+          python3 tools/publish_site.py site $LIST
+          git -C site add -A
+          git -C site commit -qm "publish: $LIST" || { echo "nothing new"; exit 0; }
+          git -C site push -q origin gh-pages

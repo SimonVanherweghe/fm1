@@ -1,0 +1,60 @@
+# The README's screenshots (docs/img): python3 base/tools/build.py firmwares/klinktals --host, then
+#   firmwares/klinktals/build/host/klinktals_host firmwares/klinktals/tests/screens.txt firmwares/klinktals/docs/img
+wait 800
+shot screen-menu.png
+tap FX
+wait 50
+turn SELECT 2
+wait 50
+shot screen-theory.png
+tap HOME
+wait 50
+turn SELECT 9
+wait 50
+tap PLAY
+wait 50
+shot screen-intro.png
+tap PLAY
+wait 9000
+expect answer 1
+wait 3500
+wait 4000
+expect answer 1
+wait 3500
+wait 2600
+shot screen-lesson.png
+wait 1000
+expect wrong 1
+wait 600
+shot screen-reveal.png
+wait 6000
+expect answer 1
+wait 80
+shot screen-right.png
+tap HOME
+wait 50
+turn SELECT 10
+wait 50
+tap PLAY
+wait 50
+tap PLAY
+wait 9000
+expect answer 1
+wait 50
+shot screen-roots.png
+tap HOME
+wait 50
+turn SELECT 18
+wait 50
+tap PLAY
+wait 50
+key 7 down 100
+key 10 down 100
+key 14 down 100
+key 17 down 100
+wait 50
+shot screen-free.png
+key 7 up
+key 10 up
+key 14 up
+key 17 up

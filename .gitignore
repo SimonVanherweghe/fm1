@@ -1,0 +1,5 @@
+build/
+site/
+firmwares/*/build/
+firmwares/*/web/words/
+.toolchain/

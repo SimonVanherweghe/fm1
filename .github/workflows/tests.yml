@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MPL-2.0
+# Every push and pull request: every firmware in fm1-base's host simulator (tools/run_tests.sh). No JieLi toolchain.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Pillow
+        run: python3 -m pip install --user --break-system-packages Pillow
+      - name: Host simulator tests
+        run: tools/run_tests.sh

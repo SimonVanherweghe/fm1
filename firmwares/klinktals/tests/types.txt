@@ -1,0 +1,119 @@
+# Every kind of lesson once: a hook (3.1), a bass line (4.3), a chord (5.1), guide tones (7.4), free play; the theory
+# pages and the options.
+wait 800
+# theory: the first unit's pages
+tap FX
+wait 50
+expect state 1
+shot theory1.png
+turn SELECT 2
+wait 50
+tap PLAY
+wait 600
+shot theory3.png
+tap HOME
+wait 50
+# options
+tap GLO
+wait 50
+expect state 2
+shot settings.png
+tap HOME
+wait 50
+expect state 0
+# 3.1 a pop hook
+turn SELECT 13
+wait 50
+expect lesson 13
+shot menu3.png
+tap PLAY
+wait 50
+tap PLAY
+wait 3200
+shot phrase_play.png
+wait 5000
+expect state 5
+expect answer 1
+wait 100
+shot phrase_right.png
+tap HOME
+wait 50
+# 4.3 the pop four
+turn SELECT 6
+wait 50
+expect lesson 19
+tap PLAY
+wait 50
+tap PLAY
+wait 9000
+expect state 5
+shot roots_answer.png
+expect wrong 1
+wait 200
+shot roots_reveal.png
+wait 6000
+expect answer 1
+wait 100
+shot roots_right.png
+tap HOME
+wait 50
+# 5.1 chords
+turn SELECT 3
+wait 50
+expect lesson 22
+tap PLAY
+wait 50
+tap PLAY
+wait 8000
+expect state 5
+key 7 down 100
+wait 30
+shot chord_holding.png
+key 7 up
+wait 30
+expect state 6
+shot chord_reveal.png
+wait 5000
+expect state 5
+expect answer 1
+wait 100
+expect state 7
+shot chord_right.png
+tap HOME
+wait 50
+# 7.4 guide tones
+turn SELECT 12
+wait 50
+expect lesson 34
+tap PLAY
+wait 50
+tap PLAY
+wait 10500
+expect state 5
+expect expn 3
+expect answer 1
+expect state 7
+wait 100
+shot guide_right.png
+tap HOME
+wait 50
+# free play: C E G B is Cmaj7
+turn SELECT 3
+wait 50
+expect lesson 37
+tap PLAY
+wait 50
+expect state 9
+key 7 down 100
+key 11 down 100
+wait 50
+shot free_interval.png
+key 14 down 100
+key 18 down 100
+wait 50
+shot free_chord.png
+key 7 up
+key 11 up
+key 14 up
+key 18 up
+wait 50

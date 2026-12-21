@@ -1,0 +1,1927 @@
+# Every lesson once, a whole round each, answered right: no lesson hangs or runs out of its arrays.
+# (37 lessons; free play, 8.1, has no round)
+wait 800
+# lesson 0
+tap PLAY
+wait 50
+expect lesson 0
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars0 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 1
+tap PLAY
+wait 50
+expect lesson 1
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars1 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 2
+tap PLAY
+wait 50
+expect lesson 2
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars2 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 3
+tap PLAY
+wait 50
+expect lesson 3
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars3 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 4
+tap PLAY
+wait 50
+expect lesson 4
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars4 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 5
+tap PLAY
+wait 50
+expect lesson 5
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars5 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 6
+tap PLAY
+wait 50
+expect lesson 6
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars6 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 7
+tap PLAY
+wait 50
+expect lesson 7
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars7 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 8
+tap PLAY
+wait 50
+expect lesson 8
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars8 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 9
+tap PLAY
+wait 50
+expect lesson 9
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars9 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 10
+tap PLAY
+wait 50
+expect lesson 10
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars10 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 11
+tap PLAY
+wait 50
+expect lesson 11
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars11 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 12
+tap PLAY
+wait 50
+expect lesson 12
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars12 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 13
+tap PLAY
+wait 50
+expect lesson 13
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars13 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 14
+tap PLAY
+wait 50
+expect lesson 14
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars14 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 15
+tap PLAY
+wait 50
+expect lesson 15
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars15 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 16
+tap PLAY
+wait 50
+expect lesson 16
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars16 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 17
+tap PLAY
+wait 50
+expect lesson 17
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars17 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 18
+tap PLAY
+wait 50
+expect lesson 18
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars18 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 19
+tap PLAY
+wait 50
+expect lesson 19
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars19 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 20
+tap PLAY
+wait 50
+expect lesson 20
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars20 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 21
+tap PLAY
+wait 50
+expect lesson 21
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars21 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 22
+tap PLAY
+wait 50
+expect lesson 22
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars22 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 23
+tap PLAY
+wait 50
+expect lesson 23
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars23 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 24
+tap PLAY
+wait 50
+expect lesson 24
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars24 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 25
+tap PLAY
+wait 50
+expect lesson 25
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars25 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 26
+tap PLAY
+wait 50
+expect lesson 26
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars26 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 27
+tap PLAY
+wait 50
+expect lesson 27
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars27 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 28
+tap PLAY
+wait 50
+expect lesson 28
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars28 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 29
+tap PLAY
+wait 50
+expect lesson 29
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars29 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 30
+tap PLAY
+wait 50
+expect lesson 30
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars30 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 31
+tap PLAY
+wait 50
+expect lesson 31
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars31 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 32
+tap PLAY
+wait 50
+expect lesson 32
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars32 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 33
+tap PLAY
+wait 50
+expect lesson 33
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars33 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 34
+tap PLAY
+wait 50
+expect lesson 34
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars34 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 35
+tap PLAY
+wait 50
+expect lesson 35
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars35 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
+# lesson 36
+tap PLAY
+wait 50
+expect lesson 36
+tap PLAY
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+wait 11000
+expect state 5
+expect answer 1
+wait 4000
+expect state 8
+expect score 10
+expect stars36 3
+tap HOME
+wait 50
+turn SELECT 1
+wait 50
