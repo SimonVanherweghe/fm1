@@ -47,7 +47,7 @@ static const char *const NOTE_SH[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G
 static const char *const NOTE_FL[12] = {"C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"};
 static const char *const NOTE_POP[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
 static const char *const DEG_NAME[12] = {"1", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"};
-static const char *const SOLFA[12] = {"do", "di", "re", "me", "mi", "fa", "fi", "sol", "si", "la", "te", "ti"};
+static const char *const SOLFA[12] = {"do", "do#", "re", "mib", "mi", "fa", "fa#", "sol", "lab", "la", "sib", "si"};
 static const char *const INTERVAL[13] = {"prime", "kleine secunde", "grote secunde", "kleine terts", "grote terts",
                                          "kwart", "tritonus", "kwint", "kleine sext", "grote sext",
                                          "kleine septiem", "grote septiem", "octaaf"};

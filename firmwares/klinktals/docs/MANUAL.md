@@ -11,10 +11,10 @@ stap voor stap het gehoor op dat je nodig hebt om liedjes die je kent zelf op pi
 De lessen volgen bestaande methodes voor gehoortraining:
 
 - **Functionele gehoortraining** (Alain Benbassat): je hoort elke toon in de context van een toonsoort, niet los.
-  Je leert zijn *rol* herkennen (do, re, mi ... of 1, 2, 3 ...). Na een juist antwoord hoor je de toon naar huis (do)
+  Je leert zijn *rol* herkennen (do, re, mi, fa, sol, la, si ... of 1, 2, 3 ...). Na een juist antwoord hoor je de toon naar huis (do)
   lopen, zodat je de 'trek' van elke toon leert voelen.
 - **Kodály**: de volgorde van de tonen. Eerst do, sol, mi en la, dan re (de pentatonische ladder), pas daarna fa en
-  ti met hun halve tonen.
+  si met hun halve tonen.
 - **Gordon (Music Learning Theory)**: eerst horen, dan pas benoemen. Korte patronen, roepen en antwoorden.
 - **Hoe pop- en jazzmuzikanten leren** (Lucy Green, de jazztraditie): hooks, baslijnen en licks naspelen op gehoor.
 
@@ -52,7 +52,7 @@ echte toetsen): zo leer je ook waar ze liggen.
 
 | Reeks | Lessen | Wat je leert |
 | --- | --- | --- |
-| 1 THUIS | 1.1 - 1.7 | Eén toon in een toonsoort: do en sol, do mi sol, la, re (pentatonisch), lage sol en la, fa en ti, elke toonsoort |
+| 1 THUIS | 1.1 - 1.7 | Eén toon in een toonsoort: do en sol, do mi sol, la, re (pentatonisch), lage sol en la, fa en si, elke toonsoort |
 | 2 MOTIEFJES | 2.1 - 2.6 | Twee, drie en vier tonen na elkaar |
 | 3 POP HOOKS | 3.1 - 3.4 | Korte hooks met ritme, met sprongen, in mineur, langere hooks |
 | 4 BAS | 4.1 - 4.5 | De grondtonen van akkoorden horen: I en V, I IV V, de popvier (I V vi IV), alle akkoorden |

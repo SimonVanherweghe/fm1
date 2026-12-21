@@ -2,7 +2,7 @@
 /* KLINKTALS: the course. Every pitch is a scale degree in semitones above "do" (the key's home note), so a lesson works
  * in any key. Built on:
  *  - functional ear training (Alain Benbassat): hear each tone against a key's cadence, then hear it resolve home;
- *  - Kodaly's order of tones: sol and mi first, then la, do, re (the pentatonic), fa and ti last;
+ *  - Kodaly's order of tones: sol and mi first, then la, do, re (the pentatonic), fa and si (ti) last;
  *  - Gordon's Music Learning Theory: sound before sight, call and response with short tonal patterns;
  *  - the way pop and jazz players learn (Lucy Green, the jazz tradition): copy hooks, bass lines and licks by ear.
  * Part of the unity build: included from app.c. */
@@ -177,7 +177,7 @@ static const lesson_t LESSONS[] = {
     NOTE_L("1.3", "Erbij: la", "La (6) komt erbij.\nsol-mi-la: het oudste\nmotiefje ter wereld.", CX_MAJ, 1, 0, P_SML),
     NOTE_L("1.4", "Pentatonisch", "Re (2) erbij: de pentatonische\ntoonladder 1 2 3 5 6.\nDe basis van pop.", CX_MAJ, 1, 0, P_PENTA),
     NOTE_L("1.5", "Lage sol en la", "Nu ook onder do:\nlage sol (5) en la (6).", CX_MAJ, 1, 0, P_PENTA_LOW),
-    NOTE_L("1.6", "Fa en ti", "De volledige majeurladder:\nfa (4) en ti (7) erbij.\nDe halve tonen!", CX_MAJ, 1, 0, P_MAJOR),
+    NOTE_L("1.6", "Fa en si", "De volledige majeurladder:\nfa (4) en si (7) erbij.\nDe halve tonen!", CX_MAJ, 1, 0, P_MAJOR),
     NOTE_L("1.7", "Elke toonsoort", "Elke vraag een nieuwe\ntoonsoort. Do verschuift,\nde rollen blijven.", CX_MAJ, 1, F_KEYS, P_MAJOR_WIDE),
     /* 2 MOTIEFJES: two to four tones */
     NOTE_L("2.1", "Do re mi", "Twee tonen na elkaar,\nmet stapjes: do re mi.", CX_MAJ, 2, F_STEP, P_DRM),
@@ -244,9 +244,9 @@ static const int8_t D_ENCL[] = {2, -1, 0, END};
 static const page_t PG_U1[] = {
     {"Relatief gehoor", "Je leert niet elke toon\nonthouden, maar zijn ROL:\nhoe hij klinkt tegenover\n'thuis' (do). Zo herken\nje melodieen in elke\ntoonsoort. Zo leren ook\nde meeste pop- en\njazzmuzikanten.", D_C, 0},
     {"Het klavier", "Witte toetsen:\nC D E F G A B, steeds\nopnieuw. C ligt net links\nvan de groep van twee\nzwarte toetsen.\nPLAY: de C's op de FM-1.", D_C, 0},
-    {"Do re mi = 1 2 3", "do re mi fa sol la ti do\n 1  2  3  4  5   6  7  1\nIn C majeur zijn dat\nde witte toetsen:\nC D E F G A B C.", D_WHITE, 0},
-    {"Halve en hele tonen", "Een halve toon is de\nvolgende toets, wit of\nzwart. Majeur: heel heel\nHALF heel heel heel HALF.\nDe halve tonen zitten\ntussen mi-fa en ti-do.", D_HALF, 0},
-    {"Pentatonisch", "Laat fa en ti weg:\n1 2 3 5 6 (do re mi sol\nla). Geen halve tonen,\ndus klinkt alles samen.\nDe meeste pophooks en\nfolkliedjes passen erin.", D_PENTA, 0},
+    {"Do re mi = 1 2 3", "do re mi fa sol la si do\ndo = 1   re = 2   mi = 3\nfa = 4   sol = 5   la = 6\nsi = 7   en weer do.\nIn C majeur: de witte\ntoetsen C D E F G A B C.", D_WHITE, 0},
+    {"Halve en hele tonen", "Een halve toon is de\nvolgende toets, wit of\nzwart. Majeur: heel heel\nHALF heel heel heel HALF.\nDe halve tonen zitten\ntussen mi-fa en si-do.", D_HALF, 0},
+    {"Pentatonisch", "Laat fa en si weg:\n1 2 3 5 6 (do re mi sol\nla). Geen halve tonen,\ndus klinkt alles samen.\nDe meeste pophooks en\nfolkliedjes passen erin.", D_PENTA, 0},
     {"Sol-mi-la", "Kinderen over de hele\nwereld zingen eerst\nsol-mi en sol-mi-la.\nDaarom begint de cursus\nmet do, sol, mi en la.", D_SML, 0},
     {"Zo oefen je", "1. Luister naar de\n   toonsoort (cadens).\n2. Zing de toon in je\n   hoofd, voel naar waar\n   hij 'thuis' wil.\n3. Zoek hem op de toetsen.\nNa een juist antwoord hoor\nje hem naar do lopen.", 0, 0},
 };
