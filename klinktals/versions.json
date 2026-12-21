@@ -1,0 +1,12 @@
+[
+ {
+  "version": "0.1.1",
+  "date": "2026-12-21 18:57",
+  "commit": "787c63b748c816f3db49d7706fe0335c41624288",
+  "changes": [
+   "klinktals: the site's front page (site/landing.md was ignored)",
+   "klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site"
+  ],
+  "package": "klinktals-0.1.1.fwsc"
+ }
+]
