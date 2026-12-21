@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.1.2",
+  "date": "2026-12-21 19:07",
+  "commit": "1f2ee2240fecedfe5b1fd426f28bb1b2ff4b5b4a",
+  "changes": [
+   "klinktals: do re mi fa sol la si do (si in plaats van ti; verhoogd/verlaagd als do#, mib, ...)"
+  ],
+  "package": "klinktals-0.1.2.fwsc"
+ },
+ {
   "version": "0.1.1",
   "date": "2026-12-21 18:57",
   "commit": "787c63b748c816f3db49d7706fe0335c41624288",
