@@ -5,7 +5,8 @@
     tools/publish_site.py SITE NAME=X.Y.Z ...
 
 For each NAME=X.Y.Z: firmwares/NAME/build/site (base/tools/make_site.py's output: installer, emulator, manual, the
-package) goes to SITE/NAME/X.Y.Z/, and the version, its date, commit and changes (the commit subjects since the last
+package) goes to SITE/NAME/X.Y.Z/, with the pages of its own the firmware has (firmwares/NAME/site/PAGE/index.html, to
+SITE/NAME/X.Y.Z/PAGE/; a button for each, its <title>), and the version, its date, commit and changes (the commit subjects since the last
 version on the site) go first in SITE/NAME/versions.json. Then every page is written again from the versions.json
 files: SITE/index.html (every firmware) and SITE/NAME/index.html (its versions). With no NAME=X.Y.Z it only writes
 the pages. Pages in Dutch, for a phone first.
@@ -13,6 +14,7 @@ the pages. Pages in Dutch, for a phone first.
 import datetime
 import html
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -42,6 +44,15 @@ def changes(name, since):
     return [s for s in (out or "").splitlines() if s][:KEEP_LOG]
 
 
+def own_pages(name):
+    """the firmware's own pages: [(folder, title)]"""
+    out = []
+    for p in sorted((ROOT / "firmwares" / name / "site").glob("*/index.html")):
+        m = re.search(r"<title>(.*?)</title>", p.read_text())
+        out.append((p.parent, html.unescape(m[1]) if m else p.parent.name))
+    return out
+
+
 def add(site, name, version):
     src = ROOT / "firmwares" / name / "build" / "site"
     if not (src / "install" / "index.html").is_file():
@@ -51,6 +62,8 @@ def add(site, name, version):
         shutil.rmtree(dst)
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src, dst)
+    for d, _ in own_pages(name):
+        shutil.copytree(d, dst / d.name, dirs_exist_ok=True)
     vj = site / name / "versions.json"
     versions = json.loads(vj.read_text()) if vj.is_file() else []
     versions = [v for v in versions if v["version"] != version]
@@ -113,12 +126,14 @@ def write_pages(site):
                 f'<a href="{vd}/firmware/{html.escape(v.get("package", ""))}">.fwsc</a>'
                 f'{f"<ul>{ch}</ul>" if ch else ""}</div>')
         hero = '<img class="hero" src="screen.png" alt="">' if shot else ""
+        own = "".join(f'<a class="btn" href="{latest["version"]}/{d.name}/">{html.escape(t)}</a>'
+                      for d, t in own_pages(name) if (site / name / latest["version"] / d.name).is_dir())
         body = (f'<p><a href="../">← alle firmwares</a></p><h1>{html.escape(title)}</h1>'
                 f'<p class="dim">{html.escape(c.get("tagline", ""))}</p>'
                 f'{hero}'
                 f'<div class="btns"><a class="btn main" href="{latest["version"]}/install/">Installeer {latest["version"]}</a>'
                 f'<a class="btn" href="{latest["version"]}/emu/">Probeer in de browser</a>'
-                f'<a class="btn" href="{latest["version"]}/manual/">Handleiding</a></div>'
+                f'<a class="btn" href="{latest["version"]}/manual/">Handleiding</a>{own}</div>'
                 f'<p class="dim">Installeren: Chrome of Edge (ook Chrome op Android), de FM-1 met USB verbonden.</p>'
                 f'<h2>Versies</h2>{"".join(rows)}')
         (site / name / "index.html").write_text(page(title, body))

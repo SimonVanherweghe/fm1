@@ -1,0 +1,120 @@
+# sixteenths and dotted eighths
+wait 800
+expect plotter1 1
+wait 300
+tap GLO
+turn SELECT 4
+turn ALGO 2
+tap HOME
+tap PLAY
+wait 2952
+midi TRS 90 3C 60
+wait 148
+midi TRS 80 3C 00
+wait 36
+midi TRS 90 3E 60
+wait 148
+midi TRS 80 3E 00
+wait 35
+midi TRS 90 40 60
+wait 148
+midi TRS 80 40 00
+wait 36
+midi TRS 90 41 60
+wait 148
+midi TRS 80 41 00
+wait 35
+midi TRS 90 44 60
+wait 298
+midi TRS 80 44 00
+wait 73
+midi TRS 90 46 60
+wait 148
+midi TRS 80 46 00
+wait 36
+midi TRS 90 42 60
+wait 148
+midi TRS 80 42 00
+wait 35
+midi TRS 90 40 60
+wait 148
+midi TRS 80 40 00
+wait 36
+midi TRS 90 41 60
+wait 148
+midi TRS 80 41 00
+wait 35
+midi TRS 90 43 60
+wait 148
+midi TRS 80 43 00
+wait 36
+midi TRS 90 41 60
+wait 148
+midi TRS 80 41 00
+wait 35
+midi TRS 90 41 60
+wait 523
+midi TRS 80 41 00
+wait 36
+midi TRS 90 3F 60
+wait 148
+midi TRS 80 3F 00
+wait 35
+midi TRS 90 3C 60
+wait 148
+midi TRS 80 3C 00
+wait 36
+midi TRS 90 3E 60
+wait 148
+midi TRS 80 3E 00
+wait 35
+midi TRS 90 40 60
+wait 148
+midi TRS 80 40 00
+wait 36
+midi TRS 90 41 60
+wait 148
+midi TRS 80 41 00
+wait 35
+midi TRS 90 44 60
+wait 298
+midi TRS 80 44 00
+wait 73
+midi TRS 90 46 60
+wait 148
+midi TRS 80 46 00
+wait 36
+midi TRS 90 42 60
+wait 148
+midi TRS 80 42 00
+wait 35
+midi TRS 90 40 60
+wait 148
+midi TRS 80 40 00
+wait 36
+midi TRS 90 41 60
+wait 148
+midi TRS 80 41 00
+wait 35
+midi TRS 90 43 60
+wait 148
+midi TRS 80 43 00
+wait 36
+midi TRS 90 41 60
+wait 148
+midi TRS 80 41 00
+wait 35
+midi TRS 90 3E 60
+wait 523
+midi TRS 80 3E 00
+wait 36
+midi TRS 90 3F 60
+wait 148
+midi TRS 80 3F 00
+wait 135
+tap PLAY
+wait 100
+shot snel.png
+expect bars 2
+expect rests 0
+expect heads 27

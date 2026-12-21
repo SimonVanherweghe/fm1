@@ -1,0 +1,456 @@
+# a piece longer than an A4 sheet: the next sheet waits for SAVE; the last piece once more; nothing sent past the
+# plotter's buffer
+wait 800
+expect plotter1 1
+wait 300
+spin K1 120
+expect bpm 200
+tap PLAY
+wait 1152
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+midi TRS 90 43 60
+wait 200
+midi TRS 80 43 00
+wait 96
+midi TRS 90 45 60
+wait 200
+midi TRS 80 45 00
+wait 96
+midi TRS 90 47 60
+wait 200
+midi TRS 80 47 00
+wait 96
+midi TRS 90 48 60
+wait 200
+midi TRS 80 48 00
+wait 96
+tap PLAY
+wait 100
+expect playing 0
+expect bars 26
+expect page 2
+wait 200000
+expect wait_page 1
+expect plot_left >10
+shot blad.png
+tap SAVE
+wait 60000
+expect wait_page 0
+expect plot_left 0
+expect plot_fill <1025
+tap REC
+wait 2000
+expect wait_page 1
+tap HOME
+wait 1000
+expect plot_left 0
+# silence: a piece with nothing in it ends by itself, and writes nothing
+tap PLAY
+wait 60
+expect playing 1
+wait 13000
+expect playing 0
+expect bars 0
+# without the plotter a new piece takes the last one's place
+expect plotter0 1
+wait 100
+expect plot_state 0

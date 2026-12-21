@@ -1,0 +1,19 @@
+# PARTITUUR's build settings (base/tools/build.py; base/README.md lists every key)
+name = "PARTITUUR"
+id_prefix = "FM-1_75"          # package identity: dev FM-1_7500, releases FM-1_75XXYYZZ
+usb_manufacturer = "Simon"
+usb_product = "PARTITUUR FM-1"
+o2 = []
+usb_host = true                # the port as a host: a USB-to-serial adapter to the plotter (usbser.h)
+words = "words.tsv"
+# the site and firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md)
+tagline = "een penplotter tekent de partituur van wat je speelt"
+repo = "https://github.com/SimonVanherweghe/fm1"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments)."
+author = "Simon"
+description = "Draws what you play as sheet music on an HP 7475A pen plotter, a beat at a time while you play. You play to a metronome; the notes come out in treble, bass or piano staves with rests, ties, beams, triplets and accidentals in the key you choose. The plotter connects through a powered USB hub and a USB-to-serial adapter, or through a web page on a computer. Dutch on screen."
+tags = ["utility"]
+install = "https://simonvanherweghe.github.io/fm1/partituur/"   # the site: every version, installer, emulator
+site = "https://simonvanherweghe.github.io/fm1/partituur/"
+screenshot = "docs/img/screen-spelen.png"   # (relative to this folder)

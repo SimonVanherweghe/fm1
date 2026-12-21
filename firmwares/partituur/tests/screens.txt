@@ -1,0 +1,165 @@
+# The manual's screenshots (docs/img): python3 base/tools/build.py firmwares/partituur --host, then
+#   PARTITUUR_OUT=/tmp/ode.hpgl firmwares/partituur/build/host/partituur_host firmwares/partituur/tests/screens.txt \
+#     firmwares/partituur/docs/img
+#   python3 firmwares/partituur/tests/hpgl_png.py /tmp/ode.hpgl firmwares/partituur/docs/img/voorbeeld.png
+wait 800
+shot screen-start.png
+tap GLO
+wait 100
+shot screen-opties.png
+turn SELECT 3
+turn ALGO 2
+tap HOME
+spin K1 40
+expect bpm 120
+expect staves 2
+expect plotter1 1
+wait 1000
+tap PLAY
+wait 1960
+midi TRS 90 40 50
+midi TRS 90 30 50
+wait 456
+midi TRS 80 40 00
+wait 38
+midi TRS 90 40 50
+wait 458
+midi TRS 80 40 00
+wait 38
+midi TRS 90 41 50
+wait 458
+midi TRS 80 41 00
+wait 38
+midi TRS 90 43 50
+wait 458
+midi TRS 80 43 00
+midi TRS 80 30 00
+wait 36
+midi TRS 90 43 50
+midi TRS 90 37 50
+wait 456
+midi TRS 80 43 00
+wait 38
+midi TRS 90 41 50
+wait 458
+midi TRS 80 41 00
+wait 38
+midi TRS 90 40 50
+wait 458
+midi TRS 80 40 00
+wait 38
+midi TRS 90 3E 50
+wait 458
+midi TRS 80 3E 00
+midi TRS 80 37 00
+wait 36
+midi TRS 90 3C 50
+midi TRS 90 30 50
+wait 456
+midi TRS 80 3C 00
+wait 38
+midi TRS 90 3C 50
+wait 458
+midi TRS 80 3C 00
+wait 38
+midi TRS 90 3E 50
+wait 458
+midi TRS 80 3E 00
+wait 38
+midi TRS 90 40 50
+wait 458
+midi TRS 80 40 00
+midi TRS 80 30 00
+wait 36
+midi TRS 90 40 50
+midi TRS 90 37 50
+wait 706
+midi TRS 80 40 00
+wait 38
+midi TRS 90 3E 50
+wait 208
+midi TRS 80 3E 00
+wait 38
+midi TRS 90 3E 50
+wait 958
+midi TRS 80 3E 00
+midi TRS 80 37 00
+wait 36
+midi TRS 90 40 50
+midi TRS 90 30 50
+wait 456
+midi TRS 80 40 00
+wait 38
+midi TRS 90 40 50
+wait 458
+midi TRS 80 40 00
+wait 38
+midi TRS 90 41 50
+wait 458
+midi TRS 80 41 00
+wait 38
+midi TRS 90 43 50
+wait 458
+midi TRS 80 43 00
+midi TRS 80 30 00
+wait 36
+shot screen-spelen.png
+midi TRS 90 43 50
+midi TRS 90 37 50
+wait 456
+midi TRS 80 43 00
+wait 38
+midi TRS 90 41 50
+wait 458
+midi TRS 80 41 00
+wait 38
+midi TRS 90 40 50
+wait 458
+midi TRS 80 40 00
+wait 38
+midi TRS 90 3E 50
+wait 458
+midi TRS 80 3E 00
+midi TRS 80 37 00
+wait 36
+midi TRS 90 3C 50
+midi TRS 90 30 50
+wait 456
+midi TRS 80 3C 00
+wait 38
+midi TRS 90 3C 50
+wait 458
+midi TRS 80 3C 00
+wait 38
+midi TRS 90 3E 50
+wait 458
+midi TRS 80 3E 00
+wait 38
+midi TRS 90 40 50
+wait 458
+midi TRS 80 40 00
+midi TRS 80 30 00
+wait 36
+midi TRS 90 3E 50
+midi TRS 90 2B 50
+wait 706
+midi TRS 80 3E 00
+wait 38
+midi TRS 90 3C 50
+wait 208
+midi TRS 80 3C 00
+midi TRS 80 2B 00
+wait 36
+midi TRS 90 3C 50
+midi TRS 90 30 50
+wait 956
+midi TRS 80 3C 00
+midi TRS 80 30 00
+wait 200
+tap PLAY
+wait 100
+expect bars 8
+shot screen-plot.png
+wait 120000
+expect plot_left 0
+shot screen-klaar.png

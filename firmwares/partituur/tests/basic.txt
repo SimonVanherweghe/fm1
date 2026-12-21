@@ -1,0 +1,11 @@
+wait 800
+expect plotter1 1
+wait 500
+expect plot_state 2
+tap FX
+wait 300
+shot test.png
+expect bars 4
+wait 60000
+expect plot_left 0
+expect plot_fill <1025

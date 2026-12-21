@@ -1,0 +1,50 @@
+# 3/4: a triplet, a silent bar kept, a cluster; the silence at the end is not written
+wait 800
+expect plotter1 1
+wait 300
+spin K1 40
+turn K2 -1
+tap GLO
+turn SELECT 4
+turn ALGO 1
+tap HOME
+tap PLAY
+wait 1452
+midi TRS 90 43 60
+wait 448
+midi TRS 80 43 00
+wait 48
+midi TRS 90 45 60
+wait 123
+midi TRS 80 45 00
+wait 873
+midi TRS 90 47 60
+wait 148
+midi TRS 80 47 00
+wait 14
+midi TRS 90 48 60
+wait 148
+midi TRS 80 48 00
+wait 16
+midi TRS 90 47 60
+wait 148
+midi TRS 80 47 00
+wait 14
+midi TRS 90 45 60
+wait 448
+midi TRS 80 45 00
+wait 2048
+midi TRS 90 43 60
+midi TRS 90 47 60
+midi TRS 90 48 60
+wait 1444
+midi TRS 80 43 00
+midi TRS 80 47 00
+midi TRS 80 48 00
+wait 4644
+tap PLAY
+wait 100
+shot wals.png
+expect bars 4
+expect playing 0
+expect dots 2

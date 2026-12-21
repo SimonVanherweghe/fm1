@@ -1,0 +1,81 @@
+# a melody with syncopation over a bass, on two staves, in F: ties, dots, halves, accidentals
+wait 800
+expect plotter1 1
+wait 300
+spin K1 40
+turn K4 2
+turn K3 -1
+tap PLAY
+wait 1952
+midi TRS 90 30 60
+midi TRS 90 34 60
+midi TRS 90 48 60
+wait 494
+midi TRS 80 48 00
+midi TRS 90 4A 60
+wait 446
+midi TRS 80 30 00
+midi TRS 80 34 00
+wait 46
+midi TRS 90 2B 60
+wait 198
+midi TRS 80 4A 00
+wait 48
+midi TRS 90 4C 60
+wait 223
+midi TRS 80 4C 00
+wait 23
+midi TRS 90 4D 60
+wait 448
+midi TRS 80 2B 00
+midi TRS 80 4D 00
+wait 46
+midi TRS 90 35 60
+midi TRS 90 4F 60
+wait 221
+midi TRS 80 4F 00
+wait 23
+midi TRS 90 4D 60
+wait 473
+midi TRS 80 4D 00
+wait 23
+midi TRS 90 4C 60
+wait 223
+midi TRS 80 4C 00
+wait 23
+midi TRS 90 4A 60
+wait 948
+midi TRS 80 35 00
+midi TRS 80 4A 00
+wait 46
+midi TRS 90 2D 60
+midi TRS 90 48 60
+wait 446
+midi TRS 80 48 00
+wait 48
+midi TRS 90 49 60
+wait 448
+midi TRS 80 49 00
+wait 48
+midi TRS 90 49 60
+wait 448
+midi TRS 80 2D 00
+midi TRS 80 49 00
+wait 46
+midi TRS 90 48 60
+wait 448
+midi TRS 80 48 00
+wait 48
+midi TRS 90 30 60
+midi TRS 90 37 60
+midi TRS 90 48 60
+wait 1944
+midi TRS 80 30 00
+midi TRS 80 37 00
+midi TRS 80 48 00
+wait 144
+tap PLAY
+wait 100
+shot piano.png
+expect bars 4
+expect playing 0
