@@ -2,7 +2,8 @@
 # Every push to main: the firmwares it changed, built from source by the shared FM-1 builder (zvenson/fm1-build, the
 # one the Firmware Hub trusts: the packages signed with build provenance), each as a new version (tools/plan.py), and
 # put on the site (gh-pages: tools/publish_site.py) with its installer, emulator and manual. "Run workflow" builds the
-# firmwares named (or all), if their version is not on the site yet.
+# firmwares named (or all), if their version is not on the site yet. With nothing to build, only the site's pages are
+# written again (a change to tools/publish_site.py).
 name: Build and publish
 
 on:
@@ -119,4 +120,27 @@ jobs:
           python3 tools/publish_site.py site $LIST
           git -C site add -A
           git -C site commit -qm "publish: $LIST" || { echo "nothing new"; exit 0; }
+          git -C site push -q origin gh-pages
+
+  pages:
+    needs: plan
+    if: needs.plan.outputs.any == 'false'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write          # the gh-pages branch
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The site's pages again
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin gh-pages
+          git worktree add -q site origin/gh-pages
+          git -C site checkout -q -B gh-pages
+          python3 tools/publish_site.py site
+          git -C site add -A
+          git -C site commit -qm "publish: pages" || { echo "nothing new"; exit 0; }
           git -C site push -q origin gh-pages

@@ -8,8 +8,8 @@ For each NAME=X.Y.Z: firmwares/NAME/build/site (base/tools/make_site.py's output
 package) goes to SITE/NAME/X.Y.Z/, with the pages of its own the firmware has (firmwares/NAME/site/PAGE/index.html, to
 SITE/NAME/X.Y.Z/PAGE/; a button for each, its <title>), and the version, its date, commit and changes (the commit subjects since the last
 version on the site) go first in SITE/NAME/versions.json. Then every page is written again from the versions.json
-files: SITE/index.html (every firmware) and SITE/NAME/index.html (its versions). With no NAME=X.Y.Z it only writes
-the pages. Pages in Dutch, for a phone first.
+files: SITE/index.html (every firmware) and SITE/NAME/index.html (its versions), and fm1-base's pages of every version get
+our look (restyle). With no NAME=X.Y.Z it only does the pages. Pages in Dutch, for a phone first.
 """
 import datetime
 import html
@@ -104,6 +104,29 @@ def page(title, body):
             f"<title>{html.escape(title)}</title><style>{CSS}</style></head><body><main>{body}</main></body></html>\n")
 
 
+# fm1-base's pages (installer, emulator, manual, front page) are cream and brown: the same shades in neutral grey
+NEUTRAL = {
+    "#faf4e8": "#ffffff", "#fffaf1": "#f5f5f5", "#e6dccb": "#dddddd", "#48392f": "#1f1f1f",   # light
+    "#6e5c4b": "#5c5c5c", "#725f4c": "#5c5c5c",
+    "#1c1814": "#111111", "#26201b": "#1c1c1c", "#3a322a": "#2c2c2c", "#f2e8d8": "#eeeeee",   # dark
+    "#b3a28e": "#a6a6a6",
+    "#fbf8f1": "#ffffff", "#efe9dc": "#f2f2f2", "#ddd4c2": "#dddddd", "#f5e4b8": "#f2f2f2",   # manual, front page
+}
+LANG_BUTTON = '<button type="button" class="lang" id="lang" lang="ja">'     # (hidden, not removed: its script uses it)
+
+
+def restyle(site):
+    """fm1-base's pages, of every version on the site: neutral colours, no Japanese button (done twice is the same)"""
+    for p in sorted(site.glob("*/*/**/index.html")):
+        old = p.read_text(encoding="utf-8")
+        new = re.sub("|".join(NEUTRAL), lambda m: NEUTRAL[m[0].lower()], old, flags=re.I)
+        new = new.replace(LANG_BUTTON, LANG_BUTTON[:-1] + " hidden>")
+        if p.parent.name == "install" and LANG_BUTTON[:-1] + " hidden>" not in new:
+            print(f"::warning::{p}: no language button found: did fm1-base's installer change?")
+        if new != old:
+            p.write_text(new, encoding="utf-8")
+
+
 def write_pages(site):
     names = sorted(p.parent.name for p in site.glob("*/versions.json"))
     cards = []
@@ -156,6 +179,7 @@ def main():
     for arg in sys.argv[2:]:
         name, _, version = arg.partition("=")
         add(site, name, version)
+    restyle(site)
     write_pages(site)
 
 
