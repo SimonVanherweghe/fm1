@@ -54,6 +54,11 @@ def own_pages(name):
     return out
 
 
+def package(version_dir):
+    """the firmware's own package: m-bootloader's is in the same folder"""
+    return next((p.name for p in sorted((version_dir / "firmware").glob("*.fwsc")) if not p.name.startswith("m-bootloader")), "")
+
+
 def add(site, name, version):
     src = ROOT / "firmwares" / name / "build" / "site"
     if not (src / "install" / "index.html").is_file():
@@ -74,7 +79,7 @@ def add(site, name, version):
         "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"),
         "commit": head,
         "changes": changes(name, versions[0]["commit"] if versions else None),
-        "package": next((p.name for p in (dst / "firmware").glob("*.fwsc")), ""),
+        "package": package(dst),
     }
     versions.insert(0, entry)
     vj.write_text(json.dumps(versions, indent=1, ensure_ascii=False) + "\n")
@@ -208,7 +213,7 @@ def write_pages(site):
                 f'<div class="ver"><b>{vd}</b>{"<span class=tag>latest</span>" if i == 0 else ""} '
                 f'<span class="dim">{html.escape(v["date"])} UTC</span><br>'
                 f'<a href="{vd}/install/">install</a> · <a href="{vd}/emu/">try</a> · '
-                f'<a href="{vd}/firmware/{html.escape(v.get("package", ""))}">.fwsc</a>'
+                f'<a href="{vd}/firmware/{html.escape(package(site / name / vd))}">.fwsc</a>'
                 f'{f"<ul>{ch}</ul>" if ch else ""}</div>')
         hero = '<img class="hero" src="screen.png" alt="">' if shot else ""
         own = "".join(f'<a class="btn" href="{latest["version"]}/{d.name}/">{html.escape(t)}</a>'
