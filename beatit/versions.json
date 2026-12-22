@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.1.1",
+  "date": "2026-12-22 11:10",
+  "commit": "c463bc85954103ad772ad9ca9c544f813500e74a",
+  "changes": [
+   "beatit: verbindscherm en handleiding noemen ook Deel hartslag"
+  ],
+  "package": "beatit-0.1.1.fwsc"
+ },
+ {
   "version": "0.1.0",
   "date": "2026-12-22 08:58",
   "commit": "d1302b70437f7b4361ea62c0d4ea5139a0bb0777",
