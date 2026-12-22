@@ -336,10 +336,10 @@ void app_say(const char *a, const char *b)
         ann_say(a, b, ANN_NOW);
 }
 
-static const char *const KEYS_T[11] = {"Des / bes", "As / f", "Es / c", "Bes / g", "F / d", "C / a", "G / e", "D / b",
-                                       "A / fis", "E / cis", "B / gis"};
-static const char *const STAVES_T[3] = {"solsleutel", "fasleutel", "piano"};
-static const char *const GRID_T[NGR] = {"achtsten", "achtsten + triolen", "zestienden", "zestienden + triolen"};
+static const char *const KEYS_T[11] = {"Db / bbm", "Ab / fm", "Eb / cm", "Bb / gm", "F / dm", "C / am", "G / em", "D / bm",
+                                       "A / f#m", "E / c#m", "B / g#m"};
+static const char *const STAVES_T[3] = {"treble", "bass", "piano"};
+static const char *const GRID_T[NGR] = {"8ths", "8ths + triplets", "16ths", "16ths + triplets"};
 
 /* ------------------------------------------------------------------ piece --- */
 static uint32_t plot_left(void) { return op_n - P.op; }
@@ -368,7 +368,7 @@ static int piece_room(void)                  /* a new piece's place: the last on
 static void piece_start(void)
 {
     if (!piece_room()) {
-        app_say("EERST KLAAR", "plotten");
+        app_say("FINISH PLOTTING", "first");
         return;
     }
     score_set();
@@ -383,7 +383,7 @@ static void piece_start(void)
     ui.playing = 1;
     ui.redraw = 1;
     if (ann_on())
-        ann_say("opname", 0, ANN_NOW);
+        ann_say("recording", 0, ANN_NOW);
 }
 static int32_t rec_now(void) { return clock_now() - LATENCY_MS * set.bpm * 960 / 60000; }
 static void piece_stop(void)
@@ -393,7 +393,7 @@ static void piece_stop(void)
     ck_run = 0;
     ui.playing = 0;
     rec_end(rec_now());
-    app_say("KLAAR", E.full ? "geheugen vol" : 0);
+    app_say("DONE", E.full ? "memory full" : 0);
 }
 
 /* the test sheet: everything the engraver can draw, to check the plotter and the pen */
@@ -407,7 +407,7 @@ static void piece_test(void)
     static const int8_t UP8[8] = {60, 62, 64, 65, 67, 69, 71, 72};
     int32_t i, t = 0;
     if (!piece_room()) {
-        app_say("EERST KLAAR", "plotten");
+        app_say("FINISH PLOTTING", "first");
         return;
     }
     score_set();
@@ -431,7 +431,7 @@ static void piece_test(void)
     test_note(t, 3800, 64);
     test_note(t, 3800, 67), t += 3840;
     rec_end(t);
-    app_say("TESTBLAD", 0);
+    app_say("TEST SHEET", 0);
 }
 
 /* ------------------------------------------------------------------ input --- */
@@ -473,7 +473,7 @@ static void set_keep(void)
     if (ui.dirty && !ui.playing) {
         ui.dirty = 0;
         if (plat_store_save(OBJ_SETTINGS, &set, sizeof set))
-            app_say("NIET BEWAARD", 0);
+            app_say("NOT SAVED", 0);
     }
 }
 
@@ -520,7 +520,7 @@ static void input(void)
     }
     if (pressed(btn, B_SAVE) && P.wait_page) {
         pl_page();
-        app_say("NIEUW BLAD", 0);
+        app_say("NEW SHEET", 0);
     }
     if (ui.page == UI_SET) {
         if (sel) {
@@ -551,15 +551,15 @@ static void input(void)
             piece_test();
         if (!ui.playing && pressed(btn, B_REC) && op_n) {   /* the last piece once more */
             if (plot_left() && P.st != PS_NONE)
-                app_say("EERST KLAAR", "plotten");
+                app_say("FINISH PLOTTING", "first");
             else {
                 P.op = E.op_piece;
-                app_say("NOG EENS", 0);
+                app_say("ONCE MORE", 0);
             }
         }
         if (!ui.playing && pressed(btn, B_HOME) && plot_left()) {
             pl_cancel();
-            app_say("PLOTTEN GESTOPT", 0);
+            app_say("PLOTTING STOPPED", 0);
         }
     }
     ui.btn = btn;
@@ -635,7 +635,7 @@ static void draw_score(void)
     int32_t h = E.staves == ST_PIANO ? 15 * SP : 4 * SP;
     cv_rect(0, 0, 240, PV_H, RGB(244, 240, 226));
     if (!op_n) {
-        const char *s = "PLAY: speel op de metronoom";
+        const char *s = "PLAY: play to the metronome";
         cv_text((240 - text_w(&FONT_S, s)) / 2, 48, &FONT_S, s, RGB(90, 86, 76));
         return;
     }
@@ -644,7 +644,7 @@ static void draw_score(void)
         op_draw(&ops[i], &PV);
 }
 
-static void bars_left(char *t)               /* "nog 5 maten" */
+static void bars_left(char *t)               /* "5 bars" */
 {
     uint32_t i, n = 0;
     char s[12];
@@ -654,7 +654,7 @@ static void bars_left(char *t)               /* "nog 5 maten" */
         n = 1;
     int_text((int32_t)n, s);
     text_cat(t, s);
-    text_cat(t, n == 1u ? " maat" : " maten");
+    text_cat(t, n == 1u ? " bar" : " bars");
 }
 
 static void draw_main(void)
@@ -669,7 +669,7 @@ static void draw_main(void)
     text_cat(t, s);
     text_cat(t, "/4  ");
     text_cat(t, KEYS_T[set.sf + 5]);
-    draw_header(ui.playing ? "OPNAME" : "PARTITUUR", t);
+    draw_header(ui.playing ? "RECORDING" : "PARTITUUR", t);
     cv_begin(240, 144, C_BLACK);
     draw_score();
     /* the beat */
@@ -679,44 +679,44 @@ static void draw_main(void)
             cv_rect(6 + i * 12, 122, 9, 9, (b + 4 * ck_beats) % ck_beats == i ? (b < 0 ? C_AMB : C_HI) : C_DIM);
         t[0] = 0;
         if (b < 0)
-            text_cat(t, "tel af");
+            text_cat(t, "count-in");
         else {
-            text_cat(t, "maat ");
+            text_cat(t, "bar ");
             int_text(b / ck_beats + 1, s);
             text_cat(t, s);
         }
         cv_text(12 + ck_beats * 12, 120, &FONT_XS, t, C_WHITE);
     } else
-        cv_text(6, 120, &FONT_XS, op_n ? "REC nog eens" : "FX testblad", C_GRAY);
+        cv_text(6, 120, &FONT_XS, op_n ? "REC once more" : "FX test sheet", C_GRAY);
     /* the plotter */
     t[0] = 0;
     if (P.st == PS_NONE) {
 #ifndef PLAT_HOST
-        text_cat(t, set.link == LK_USB ? "geen computer" : us.foreign ? "onbekende adapter" : "geen adapter");
+        text_cat(t, set.link == LK_USB ? "no computer" : us.foreign ? "unknown adapter" : "no adapter");
 #else
-        text_cat(t, set.link == LK_USB ? "geen computer" : "geen adapter");
+        text_cat(t, set.link == LK_USB ? "no computer" : "no adapter");
 #endif
         c = C_GRAY;
     } else if (P.wait_page) {
-        text_cat(t, "nieuw blad: SAVE");
+        text_cat(t, "new sheet: SAVE");
         c = C_HI;
     } else if (P.st == PS_ASK)
-        text_cat(t, "plotter zoeken");
+        text_cat(t, "finding plotter");
     else if (P.st == PS_MUTE) {
-        text_cat(t, "plotter zwijgt");
+        text_cat(t, "plotter silent");
         c = C_HI;
     } else if (plot_left()) {
         text_cat(t, "plot: ");
         bars_left(t);
     } else {
-        text_cat(t, "plotter klaar");
+        text_cat(t, "plotter ready");
         c = C_WHITE;
     }
     cv_text(234 - text_w(&FONT_XS, t), 120, &FONT_XS, t, c);
     cv_blit(0, 34);
     cv_begin(240, 58, C_BLACK);
     draw_keys(0, 0, 0);
-    cv_text(6, 38, &FONT_XS, ui.playing ? "PLAY stop" : plot_left() ? "PLAY start  HOME stop plot" : "PLAY start  GLO opties",
+    cv_text(6, 38, &FONT_XS, ui.playing ? "PLAY stop" : plot_left() ? "PLAY start  HOME stop plot" : "PLAY start  GLO options",
             C_GRAY);
     t[0] = 0;
     text_cat(t, "OCT ");
@@ -728,10 +728,10 @@ static void draw_main(void)
 
 static void draw_set(void)
 {
-    static const char *const ROW[NSR] = {"Tempo", "Maat", "Toonsoort", "Balk", "Fijnste noot", "Metronoom", "Papier",
-                                         "Plotter via", "Pennen", "Snelheid"};
+    static const char *const ROW[NSR] = {"Tempo", "Time", "Key", "Staff", "Finest note", "Metronome", "Paper",
+                                         "Plotter via", "Pens", "Speed"};
     uint32_t i;
-    draw_header("OPTIES", 0);
+    draw_header("OPTIONS", 0);
     cv_begin(240, 144, C_BLACK);
     for (i = 0; i < NSR; i++) {
         int32_t y = (int32_t)i * 14 + 2;
@@ -743,11 +743,11 @@ static void draw_set(void)
         case SR_KEY: v = KEYS_T[set.sf + 5]; break;
         case SR_STAFF: v = STAVES_T[set.staves]; break;
         case SR_GRID: v = GRID_T[set.grid]; break;
-        case SR_CLICK: v = set.click ? "aan" : "enkel aftellen"; break;
+        case SR_CLICK: v = set.click ? "on" : "count-in only"; break;
         case SR_PAPER: v = set.a3 ? "A3" : "A4"; break;
-        case SR_LINK: v = set.link == LK_USB ? "computer" : "USB-adapter"; break;
-        case SR_PENS: v = set.pens ? "1 balken, 2 noten" : "1 voor alles"; break;
-        case SR_SPEED: v = set.speed == 0u ? "snel" : set.speed == 1u ? "half" : "traag"; break;
+        case SR_LINK: v = set.link == LK_USB ? "computer" : "USB adapter"; break;
+        case SR_PENS: v = set.pens ? "1 staves, 2 notes" : "1 for all"; break;
+        case SR_SPEED: v = set.speed == 0u ? "fast" : set.speed == 1u ? "half" : "slow"; break;
         }
         if (i == ui.row)
             cv_rect(2, y - 1, 236, 14, C_LINE);
@@ -757,7 +757,7 @@ static void draw_set(void)
     cv_blit(0, 34);
     cv_begin(240, 58, C_BLACK);
     draw_keys(0, 0, 0);
-    cv_text(6, 38, &FONT_XS, "SELECT rij  ALGO waarde  HOME bewaar", C_GRAY);
+    cv_text(6, 38, &FONT_XS, "SELECT row  ALGO value  HOME save", C_GRAY);
     cv_blit(0, 182);
 }
 

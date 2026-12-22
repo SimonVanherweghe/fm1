@@ -1,139 +1,139 @@
-# PARTITUUR: handleiding
+# PARTITUUR: manual
 
-PARTITUUR schrijft de partituur van wat je op je M-VAVE FM-1 speelt, op een HP 7475A penplotter. Je speelt op een
-metronoom. Telkens als een tel af is, gaan de noten ervan naar de plotter, die ze tekent terwijl jij verder speelt.
+PARTITUUR writes the sheet music of what you play on your M-VAVE FM-1, on an HP 7475A pen plotter. You play to a metronome.
+Each time a beat is over, its notes go to the plotter, which draws them while you play on.
 
-![Acht maten, zoals de plotter ze tekent](img/voorbeeld.png)
+![Eight bars, as the plotter draws them](img/voorbeeld.png)
 
-De plotter is trager dan jij: hij loopt achter en tekent na het stoppen nog even door. Niets gaat verloren.
+The plotter is slower than you are: it runs behind, and goes on drawing for a while after you stop. Nothing is lost.
 
-## Wat je nodig hebt
+## What you need
 
-- Een HP 7475A met seriële poort (RS-232, optie 001), papier (A4 of A3) en een pen in vakje 1.
-- Een USB-naar-RS232-adapter (FTDI, Prolific PL2303, CH340, CP210x of CDC).
-- Een kabel van de adapter (9 pinnen) naar de plotter (25 pinnen). Zie *De kabel*.
-- **Een van deze twee**: een computer met Chrome of Edge, of een USB-C-hub met eigen voeding.
+- An HP 7475A with a serial port (RS-232, option 001), paper (A4 or A3) and a pen in slot 1.
+- A USB-to-RS232 adapter (FTDI, Prolific PL2303, CH340, CP210x or CDC).
+- A cable from the adapter (9 pins) to the plotter (25 pins). See *The cable*.
+- **One of these two**: a computer with Chrome or Edge, or a USB-C hub with its own power supply.
 
-De adapter rechtstreeks in de FM-1 steken werkt niet: de USB-poort van de FM-1 geeft geen 5 volt.
+Plugging the adapter straight into the FM-1 does not work: the FM-1's USB port does not give 5 volts.
 
-## De kabel
+## The cable
 
-Een gewone verlengkabel of een verloopstukje van 9 naar 25 pinnen is meestal anders bedraad. HP's eigen kabel is de
-**HP 24542G**. Zelf maken kan ook:
+An ordinary extension cable or a 9-to-25-pin adapter is usually wired differently. HP's own cable is the **HP 24542G**. You
+can also make one yourself:
 
-| Adapter (DB9) | Plotter (DB25) | Signaal |
+| Adapter (DB9) | Plotter (DB25) | Signal |
 | --- | --- | --- |
-| 2 | 2 | plotter naar FM-1 |
-| 3 | 3 | FM-1 naar plotter |
-| 5 | 7 | massa |
-| 8 (en 6) | 20 | plotter klaar |
-| 4 | 5 en 6 | FM-1 klaar |
+| 2 | 2 | plotter to FM-1 |
+| 3 | 3 | FM-1 to plotter |
+| 5 | 7 | ground |
+| 8 (and 6) | 20 | plotter ready |
+| 4 | 5 and 6 | FM-1 ready |
 | 1 | 4 | |
 | 7 | 8 | |
 
-De eerste drie draden zijn nodig. PARTITUUR vraagt de plotter zelf hoeveel plaats er nog in zijn geheugen is.
+The first three wires are required. PARTITUUR itself asks the plotter how much room is left in its memory.
 
-## De schakelaars achteraan op de plotter
+## The switches on the back of the plotter
 
-| Schakelaar | Stand | Betekenis |
+| Switch | Position | Meaning |
 | --- | --- | --- |
-| S1 | 0 | geen pariteit |
-| S2 | maakt niet uit | |
-| Y/D | D | rechtstreeks verbonden |
-| US/MET | MET | metrisch papier |
-| A3/A4 | A4 | (of A3, zoals in de opties) |
+| S1 | 0 | no parity |
+| S2 | does not matter | |
+| Y/D | D | directly connected |
+| US/MET | MET | metric paper |
+| A3/A4 | A4 | (or A3, as in the options) |
 | B4 B3 B2 B1 | 1 0 1 0 | 9600 baud |
 
-Zet de plotter daarna uit en weer aan. Vooraan wissel je met ENTER en SIZE tussen A4 en A3.
+Then switch the plotter off and on again. On the front, ENTER and SIZE change between A4 and A3.
 
-## Verbinden via een computer
+## Connecting through a computer
 
-Zo staat PARTITUUR ingesteld.
+This is how PARTITUUR is set up.
 
-1. Verbind de FM-1 met de computer, en de adapter met de plotter ook.
-2. Open de pagina [Plotter verbinden](../plotter/) in Chrome of Edge.
-3. Klik *Verbind de FM-1* en sta MIDI toe. Klik *Kies de poort* en kies de adapter.
-4. Op de FM-1 staat nu "plotter klaar". Laat de pagina open.
+1. Connect the FM-1 to the computer, and the adapter with the plotter too.
+2. Open the page [Connect the plotter](../plotter/) in Chrome or Edge.
+3. Click *Connect the FM-1* and allow MIDI. Click *Choose the port* and pick the adapter.
+4. The FM-1 now says "plotter ready". Leave the page open.
 
-## Verbinden zonder computer
+## Connecting without a computer
 
-1. Kies in de opties (GLO) *Plotter via: USB-adapter*.
-2. Steek de hub met eigen voeding in de FM-1, en de adapter in de hub.
-3. Na enkele seconden staat er "plotter klaar".
+1. In the options (GLO), choose *Plotter via: USB adapter*.
+2. Plug the powered hub into the FM-1, and the adapter into the hub.
+3. After a few seconds it says "plotter ready".
 
-De FM-1 start altijd als USB-apparaat en schakelt na 4 seconden zonder computer over. Aan een computer blijft hij dus
-gewoon werken, ook om een update te installeren.
+The FM-1 always starts as a USB device and switches over after 4 seconds without a computer. So on a computer it simply
+keeps working, also to install an update.
 
-Deze rechtstreekse verbinding is alleen in een simulatie getest. Lukt ze niet, gebruik dan de computer.
+This direct connection has only been tested in a simulation. If it does not work, use the computer.
 
-## Eerst een testblad
+## A test sheet first
 
-Leg papier in, en druk **FX**. De plotter tekent vier maten met alle soorten noten. Zo zie je meteen of de kabel, de
-schakelaars en de pen goed zijn.
+Load paper and press **FX**. The plotter draws four bars with every kind of note. That shows you at once whether the cable,
+the switches and the pen are right.
 
-## Spelen
+## Playing
 
-1. Kies het tempo, de maat, de toonsoort en de balk.
-2. Druk **PLAY**. Je hoort een maat aftellen, daarna begint de opname.
-3. Speel op de metronoom. Op het scherm zie je de partituur groeien.
-4. Druk **PLAY** om te stoppen. Na 8 stille maten stopt de opname vanzelf.
+1. Choose the tempo, the time, the key and the staff.
+2. Press **PLAY**. You hear a bar of count-in, then the recording starts.
+3. Play to the metronome. You see the score grow on the screen.
+4. Press **PLAY** to stop. After 8 silent bars the recording stops by itself.
 
-Is het blad vol, dan legt de plotter de pen weg. Het scherm vraagt "nieuw blad: SAVE". Je kan intussen verder
-spelen. Leg een nieuw blad in en druk **SAVE**. Een nieuw stuk begint ook op een nieuw blad.
+When the sheet is full, the plotter puts the pen away. The screen asks "new sheet: SAVE". You can play on in the meantime.
+Load a new sheet and press **SAVE**. A new piece also starts on a new sheet.
 
-| Knop | Wat |
+| Button | What it does |
 | --- | --- |
-| Toetsen | Spelen. Een MIDI-keyboard op de TRS-ingang werkt ook |
-| PLAY | Opname starten en stoppen |
-| FX | Het testblad |
-| REC | Het laatste stuk nog eens tekenen |
-| SAVE | Er ligt een nieuw blad in |
-| HOME | Stoppen met plotten (wat al in de plotter zit, tekent hij nog) |
-| GLO | Opties |
-| OCT- / OCT+ | Octaaf |
+| Keys | Play. A MIDI keyboard on the TRS input works too |
+| PLAY | Starts and stops the recording |
+| FX | The test sheet |
+| REC | Draws the last piece once more |
+| SAVE | There is a new sheet in the plotter |
+| HOME | Stops plotting (the plotter still draws what it already holds) |
+| GLO | Options |
+| OCT- / OCT+ | Octave |
 | K1, SELECT, ALGO | Tempo |
-| K2, PRESET | Maat |
-| K3 | Toonsoort |
-| K4 | Balk |
+| K2, PRESET | Time |
+| K3 | Key |
+| K4 | Staff |
 | MASTER | Volume |
 
-## Opties (GLO)
+## Options (GLO)
 
-SELECT kiest een rij, ALGO verandert de waarde, HOME bewaart.
+SELECT picks a row, ALGO changes the value, HOME saves.
 
-![De opties](img/screen-opties.png)
+![The options](img/screen-opties.png)
 
-| Optie | Waarden |
+| Option | Values |
 | --- | --- |
-| Tempo | 40 tot 200 |
-| Maat | 2/4, 3/4, 4/4 |
-| Toonsoort | van 5 mollen tot 5 kruisen, majeur / mineur |
-| Balk | solsleutel, fasleutel, piano (twee balken, gesplitst op de centrale do) |
-| Fijnste noot | achtsten, achtsten + triolen, zestienden, zestienden + triolen |
-| Metronoom | aan, of enkel aftellen |
-| Papier | A4, A3 (zoals op de plotter) |
-| Plotter via | computer, USB-adapter |
-| Pennen | 1 voor alles, of 1 voor de balken en 2 voor de noten |
-| Snelheid | snel, half, traag (voor pennen die haperen) |
+| Tempo | 40 to 200 |
+| Time | 2/4, 3/4, 4/4 |
+| Key | from 5 flats to 5 sharps, major / minor |
+| Staff | treble, bass, piano (two staves, split at middle C) |
+| Finest note | 8ths, 8ths + triplets, 16ths, 16ths + triplets |
+| Metronome | on, or count-in only |
+| Paper | A4, A3 (as on the plotter) |
+| Plotter via | computer, USB adapter |
+| Pens | 1 for all, or 1 for the staves and 2 for the notes |
+| Speed | fast, half, slow (for pens that skip) |
 
-Kies de fijnste noot niet fijner dan nodig: hoe grover, hoe netter de partituur als je niet precies op de tel speelt.
+Do not choose a finer note than you need: the coarser, the neater the score when you do not play exactly on the beat.
 
-## Wat het niet doet
+## What it does not do
 
-- Het volgt je tempo niet: je speelt op de metronoom.
-- Elke balk heeft één stem. Een lange noot onder een bewegende melodie op dezelfde balk wordt korter geschreven.
-- Geen vingerzetting, dynamiek, bogen, tekst of herhalingstekens.
+- It does not follow your tempo: you play to the metronome.
+- Each staff has one voice. A long note under a moving melody on the same staff is written shorter.
+- No fingering, dynamics, slurs, text or repeat signs.
 
-## Als het niet werkt
+## If it does not work
 
-| Op het scherm | Wat te doen |
+| On the screen | What to do |
 | --- | --- |
-| geen computer | Open de pagina *Plotter verbinden* en open beide verbindingen |
-| geen adapter | Heeft de hub eigen voeding? Zit de adapter in de hub? |
-| onbekende adapter | Dit type kent PARTITUUR niet. Gebruik de computer |
-| plotter zwijgt | De plotter antwoordt niet: staat hij aan, klopt de kabel (draden 2 en 3), staan de schakelaars op 9600 baud? |
-| de plotter tekent onzin, of ERROR brandt | De schakelaars voor baud en pariteit |
-| de tekening valt van het blad | A4 of A3 op de plotter en in de opties gelijk zetten |
+| no computer | Open the page *Connect the plotter* and open both connections |
+| no adapter | Does the hub have its own power supply? Is the adapter in the hub? |
+| unknown adapter | PARTITUUR does not know this type. Use the computer |
+| plotter silent | The plotter does not answer: is it on, is the cable right (wires 2 and 3), are the switches at 9600 baud? |
+| the plotter draws nonsense, or ERROR is lit | The switches for baud and parity |
+| the drawing runs off the sheet | Set A4 or A3 the same on the plotter and in the options |
 
-De plotter zonder FM-1 testen: hou P1 en P2 ingedrukt terwijl je hem aanzet, en hij tekent zijn eigen testplaat.
-Laat geen pennen in de plotter zitten: ze drogen uit.
+To test the plotter without the FM-1: hold P1 and P2 while you switch it on, and it draws its own test plot. Do not leave
+pens in the plotter: they dry out.
