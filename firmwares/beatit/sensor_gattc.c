@@ -76,7 +76,7 @@ static void gc_next(void)
             return;
         }
     if (!bgc.have) {
-        gc_fail(BLE_CF_NO_MIDI, 0);            /* (sensors.h: "geen hartslag") */
+        gc_fail(BLE_CF_NO_MIDI, 0);            /* (sensors.h: "no heart rate found") */
         return;
     }
     bgc.st = G_READY;

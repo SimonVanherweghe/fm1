@@ -190,22 +190,22 @@ static void sn_ended(uint32_t now)       /* the connection is gone, or never cam
         return;
     switch (sn_fail()) {
     case PLAT_BLE_CF_NO_MIDI:            /* (sensor_gattc.c: neither service) */
-        sn.why = "geen hartslag gevonden";
+        sn.why = "no heart rate found";
         sn.mem->off = 1;
         break;
     case PLAT_BLE_CF_NEED_MITM:
         p->bonded = 0;
         p->sec = PLAT_BLE_PEER_MITM;
-        sn.why = "vraagt een code";
+        sn.why = "asks for a code";
         break;
     case PLAT_BLE_CF_KEY:
     case PLAT_BLE_CF_PAIRING:
     case PLAT_BLE_CF_AUTH:
         p->bonded = 0;
-        sn.why = "koppelen mislukt";
+        sn.why = "pairing failed";
         break;
     default:
-        sn.why = "verbinding weg";
+        sn.why = "connection lost";
     }
 }
 

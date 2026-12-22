@@ -35,7 +35,7 @@ static void int_text(int32_t v, char *b)
 /* ------------------------------------------------------------ settings --- */
 #define SET_MAGIC 0x42454154u            /* "BEAT" */
 enum { ST_AUTO, ST_ONE, ST_TWO, NSTEPS };
-static const char *const STEPS_NAME[NSTEPS] = {"AUTO", "ZOALS VERZONDEN", "DUBBEL"};
+static const char *const STEPS_NAME[NSTEPS] = {"AUTO", "AS SENT", "DOUBLE"};
 static const char *const TONIC[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"};
 static struct {
     uint32_t magic;
@@ -248,10 +248,10 @@ static const char *link_text(void)       /* the connection in words */
     if (sn.link)
         return set.mem.name[0] ? set.mem.name : "sensor";
     if (plat_ble_state() == BLE_FAILED)
-        return "Bluetooth werkt niet";
+        return "Bluetooth is not working";
     if (sn.busy)
-        return "verbinden ...";
-    return set.mem.known && !set.mem.off ? "zoekt je sensor ..." : "geen sensor";
+        return "connecting ...";
+    return set.mem.known && !set.mem.off ? "finding your sensor ..." : "no sensor";
 }
 
 /* a screen reader that starts listening (or asks) hears where it is */
@@ -263,7 +263,7 @@ static void speak(void)
         text_cat(t, APP_NAME ". ");
         text_cat(t, link_text());
         if (me.hr) {
-            text_cat(t, ". HARTSLAG ");
+            text_cat(t, ". HEART RATE ");
             int_text((int32_t)me.hr, w);
             text_cat(t, w);
         }
@@ -338,7 +338,7 @@ static void press(uint32_t b)
         } else if (sn.busy) {
             sn_let_go();
             sn.changed = 1;
-            app_say("SENSOR", "LOSGELATEN");
+            app_say("SENSOR", "LET GO");
         } else if ((s = sn_at(ui.row)) >= 0) {
             demo_on = 0;
             me.seen = 0;
@@ -350,7 +350,7 @@ static void press(uint32_t b)
         break;
     case B_REC:
         if (sn.link) {
-            app_say("SENSOR VERBONDEN", "");
+            app_say("SENSOR CONNECTED", "");
             break;
         }
         demo_on ^= 1u;
@@ -365,24 +365,24 @@ static void press(uint32_t b)
             sn.hr_any = sn.rsc_any = 0;
             gv.run = 0;
         }
-        app_say("DEMO", demo_on ? "AAN" : "UIT");
+        app_say("DEMO", demo_on ? "ON" : "OFF");
         break;
     case B_SEQ:
         hand_to(!set.hand);
-        app_say(set.hand ? "MET DE HAND" : "VOLGT JOU", "");
+        app_say(set.hand ? "BY HAND" : "FOLLOWS YOU", "");
         break;
     case B_SAVE:
-        app_say(settings_save() ? "BEWAARD" : "BEWAREN MISLUKT", "");
+        app_say(settings_save() ? "SAVED" : "SAVING FAILED", "");
         break;
     case B_OCTDN:
     case B_OCTUP:
         set.octave = (int8_t)clamp(set.octave + (b == B_OCTUP ? 1 : -1), -1, 2);
         set_dirty = 1;
         int_text(set.octave, t);
-        app_say("OCTAAF", t);
+        app_say("OCTAVE", t);
         break;
     default:
-        app_say("FX", "TOONT DE KNOPPEN");
+        app_say("FX", "SHOWS THE BUTTONS");
     }
 }
 
@@ -401,18 +401,18 @@ static void turn(uint32_t e, int32_t d)
     case EN_SELECT:
     case EN_ALGO:
         set.style = (uint8_t)((set.style + (d > 0 ? 1u : NSTYLE - 1u)) % NSTYLE);
-        app_say("STIJL", STYLE[set.style].name);
+        app_say("STYLE", STYLE[set.style].name);
         break;
     case EN_PRESET:
         set.tonic = (uint8_t)((set.tonic + (d > 0 ? 1u : 11u)) % 12u);
         t[0] = 0;
         text_cat(t, TONIC[set.tonic]);
-        text_cat(t, " KLEIN");
-        app_say("TOONSOORT", t);
+        text_cat(t, " MINOR");
+        app_say("KEY", t);
         break;
     case EN_K1:
         if (me.by != BY_HAND) {
-            app_say("TEMPO VOLGT JOU", "SEQ: HAND");
+            app_say("TEMPO FOLLOWS YOU", "SEQ: HAND");
             break;
         }
         set.bpm = (uint8_t)clamp(set.bpm + d, 50, 200);
@@ -423,30 +423,30 @@ static void turn(uint32_t e, int32_t d)
         if (me.by == BY_HAND || (me.by == BY_STEPS && !me.had_hr)) {
             set.level = (uint8_t)clamp(set.level + d, 0, (int32_t)NLEVEL - 1);
             int_text(set.level + 1, t);
-            app_say("LAGEN", t);
+            app_say("LAYERS", t);
         } else {
             set.extra = (int8_t)clamp(set.extra + d, -3, 3);
             t[0] = 0;
             if (set.extra >= 0)
                 text_cat(t, "+");
             int_text(set.extra, t + (set.extra >= 0));
-            app_say("EXTRA LAGEN", t);
+            app_say("EXTRA LAYERS", t);
         }
         break;
     case EN_K3:
         set.max_hr = (uint8_t)clamp(set.max_hr + d, 120, 220);
         int_text(set.max_hr, t);
-        app_say("MAX HARTSLAG", t);
+        app_say("MAX HEART RATE", t);
         break;
     default:
         if (ui.page == PG_LINK) {
             set.steps = (uint8_t)clamp(set.steps + (d > 0 ? 1 : -1), 0, NSTEPS - 1);
-            app_say("STAPPEN", STEPS_NAME[set.steps]);
+            app_say("STEPS", STEPS_NAME[set.steps]);
             ui.all = 1;
         } else {
             set.keys = (uint8_t)clamp(set.keys + d, 0, 10);
             int_text(set.keys, t);
-            app_say("TOETSEN", t);
+            app_say("KEYS", t);
         }
         break;
     }
@@ -551,7 +551,7 @@ static void heart(int32_t x, int32_t y, float r, uint16_t c)
 
 static void draw_live(void)              /* 240 x 100 at 28: the heart and its rate, the tempo and what sets it */
 {
-    static const char *const BY[4] = {"met de hand", "je stappen", "je hartslag", "signaal weg"};
+    static const char *const BY[4] = {"by hand", "your steps", "your heart", "signal lost"};
     const uint32_t now = plat_ms();
     const uint16_t c = me.hr ? zone_rgb(me.level) : C_DIM;
     char t[16];
@@ -575,7 +575,7 @@ static void draw_live(void)              /* 240 x 100 at 28: the heart and its r
     int_text((int32_t)(me.bpm + 0.5f), t);
     text_mid(180, 4, &FONT_XS, "TEMPO", C_GRAY);
     text_mid(180, 18, &FONT_L, t, gv.run ? C_WHITE : C_GRAY);
-    text_mid(180, 56, &FONT_S, gv.still ? "je staat stil" : BY[me.by], C_GRAY);
+    text_mid(180, 56, &FONT_S, gv.still ? "standing still" : BY[me.by], C_GRAY);
     {
         const uint32_t s = gv.steps ? (gv.steps - 1u) / 4u % 4u : 0u;
         int32_t i;
@@ -613,7 +613,7 @@ static void draw_foot(void)              /* 240 x 72 at 166: ten minutes of hear
             cv_rect(2 + (int32_t)i * 2, 52 - h, 2, h, zone_rgb(p < 50u ? 0u : p / 10u - 4u));
         }
     } else if (!sn.link && !demo_on) {
-        text_mid(120, 6, &FONT_S, "GLO  sensor verbinden", C_WHITE);
+        text_mid(120, 6, &FONT_S, "GLO  connect a sensor", C_WHITE);
         text_mid(120, 28, &FONT_S, "REC  demo      PLAY  start", C_GRAY);
     }
     cv_text(6, 57, &FONT_XS, STYLE[set.style].name, C_HI);
@@ -621,10 +621,10 @@ static void draw_foot(void)              /* 240 x 72 at 166: ten minutes of hear
     if (me.steps > 0) {
         int_text(me.steps, w);
         text_cat(t, w);
-        text_cat(t, " stappen/min");
+        text_cat(t, " steps/min");
     } else {
         text_cat(t, TONIC[set.tonic]);
-        text_cat(t, " klein");
+        text_cat(t, " minor");
     }
     cv_text(234 - text_w(&FONT_XS, t), 57, &FONT_XS, t, C_GRAY);
     cv_blit(0, 166);
@@ -637,8 +637,8 @@ static void draw_link(void)
     if (sn.busy) {
         const int code = plat_ble_passkey();
         char t[24], w[12];
-        text_mid(120, 8, &FONT_B, set.mem.name[0] ? set.mem.name : "sensor zonder naam", C_WHITE);
-        text_mid(120, 34, &FONT_S, sn.link ? "verbonden" : "verbinden ...", sn.link ? RGB(80, 220, 120) : C_GRAY);
+        text_mid(120, 8, &FONT_B, set.mem.name[0] ? set.mem.name : "unnamed sensor", C_WHITE);
+        text_mid(120, 34, &FONT_S, sn.link ? "connected" : "connecting ...", sn.link ? RGB(80, 220, 120) : C_GRAY);
         if (code >= 0) {
             int_text(code, w);
             t[0] = 0;
@@ -650,7 +650,7 @@ static void draw_link(void)
             text_cat(t, w);
             text_mid(120, 58, &FONT_B, t, C_HI);
         } else if (sn.link) {
-            text_mid(120, 58, &FONT_S, sn_have == SN_HR ? "hartslag" : sn_have == SN_RSC ? "stappen" : "hartslag en stappen",
+            text_mid(120, 58, &FONT_S, sn_have == SN_HR ? "heart rate" : sn_have == SN_RSC ? "steps" : "heart rate and steps",
                      C_GRAY);
         }
     } else {
@@ -663,22 +663,22 @@ static void draw_link(void)
             n++;
             if (r == ui.row)
                 cv_rect(4, y, 232, 23, C_LINE);
-            cv_text(12, y + 3, &FONT_B, sn_list[s].name[0] ? sn_list[s].name : "zonder naam", r == ui.row ? C_WHITE : C_GRAY);
+            cv_text(12, y + 3, &FONT_B, sn_list[s].name[0] ? sn_list[s].name : "unnamed", r == ui.row ? C_WHITE : C_GRAY);
         }
         if (!n) {
-            text_mid(120, 10, &FONT_B, plat_ble_state() == BLE_READY ? "zoekt sensors ..." : "Bluetooth start ...", C_WHITE);
-            text_mid(120, 38, &FONT_S, "Garmin: Virtual Run (stappen)", C_GRAY);
-            text_mid(120, 58, &FONT_S, "of Deel hartslag", C_GRAY);
-            text_mid(120, 78, &FONT_S, "Borstband: doe hem om", C_GRAY);
+            text_mid(120, 10, &FONT_B, plat_ble_state() == BLE_READY ? "finding sensors ..." : "Bluetooth starts ...", C_WHITE);
+            text_mid(120, 38, &FONT_S, "Garmin: Virtual Run (steps)", C_GRAY);
+            text_mid(120, 58, &FONT_S, "or Broadcast Heart Rate", C_GRAY);
+            text_mid(120, 78, &FONT_S, "Chest strap: put it on", C_GRAY);
         }
     }
     cv_blit(0, 34);
     cv_begin(240, 96, C_BLACK);
     if (sn.why && !sn.busy)
         text_mid(120, 4, &FONT_S, sn.why, RGB(255, 120, 90));
-    i = (uint32_t)cv_text(12, 34, &FONT_XS, "K4  STAPPEN", C_GRAY);
+    i = (uint32_t)cv_text(12, 34, &FONT_XS, "K4  STEPS", C_GRAY);
     cv_text((int32_t)i + 8, 34, &FONT_XS, STEPS_NAME[set.steps], C_HI);
-    text_mid(120, 72, &FONT_S, sn.busy ? "SEL  loslaten     HOME  terug" : n ? "SELECT  kies     SEL  verbind" : "HOME  terug",
+    text_mid(120, 72, &FONT_S, sn.busy ? "SEL  let go     HOME  back" : n ? "SELECT  pick     SEL  connect" : "HOME  back",
              C_WHITE);
     cv_blit(0, 140);
 }
@@ -686,9 +686,9 @@ static void draw_link(void)
 static void draw_help(void)
 {
     static const char *const H[10][2] = {
-        {"PLAY", "muziek aan / uit"}, {"GLO", "sensor verbinden"}, {"REC", "demo: een loper"},
-        {"SEQ", "volgt jou / met de hand"}, {"SELECT", "stijl"}, {"PRESET", "toonsoort"}, {"K1", "tempo (met de hand)"},
-        {"K2", "lagen meer of minder"}, {"K3", "je maximale hartslag"}, {"K4", "volume van de toetsen"}};
+        {"PLAY", "music on / off"}, {"GLO", "connect a sensor"}, {"REC", "demo: a runner"},
+        {"SEQ", "follows you / by hand"}, {"SELECT", "style"}, {"PRESET", "key"}, {"K1", "tempo (by hand)"},
+        {"K2", "more or fewer layers"}, {"K3", "your max heart rate"}, {"K4", "volume of the keys"}};
     uint32_t i, k;
     for (k = 0; k < 2u; k++) {
         cv_begin(240, 104, C_BLACK);

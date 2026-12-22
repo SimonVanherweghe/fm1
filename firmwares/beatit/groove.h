@@ -22,7 +22,7 @@ typedef struct {
     float bright, pump, ring;            /* the filters' opening; how deep the kick ducks the rest; the arp's decay */
 } style_t;
 static const style_t STYLE[] = {
-    {"LOOPBEAT", 0x1111, 0x1010, 0x4444, 0xDDDD, 0x4444, 0x4444,
+    {"RUN BEAT", 0x1111, 0x1010, 0x4444, 0xDDDD, 0x4444, 0x4444,
      {__, 0, __, 0, __, 0, __, 0, __, 0, __, 0, __, 0, 12, 7},
      {0, 2, 4, 1, 3, 5, 2, 4, 0, 2, 4, 1, 3, 5, 4, 2},
      {12, __, __, 10, __, __, 7, __, 5, __, 7, __, __, __, __, __,
