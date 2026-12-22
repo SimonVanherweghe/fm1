@@ -93,3 +93,7 @@ wait 7000
 turn K2 5
 wait 200
 shot screen-regelaar.png
+wait 4000
+turn PRESET 3
+wait 300
+shot screen-symfonie.png

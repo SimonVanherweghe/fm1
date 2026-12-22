@@ -14,9 +14,11 @@
 #define APP_SYSEX                        /* the simulator's Home Assistant (ha_fake.h) */
 #endif
 
-/* the store: the panel calibration (the platform's), Bluetooth's address (the radio is Bluetooth's), the Wi-Fi networks */
-enum { OBJ_PANEL, OBJ_BLE, OBJ_WIFI, OBJ_NOBJ };
-#define APP_STORE_MAP {0xDC000u, 0xDE000u, 0xDA000u}
+/* the store: the panel calibration (the platform's), Bluetooth's address (the radio is Bluetooth's), the Wi-Fi networks,
+ * the symphony chosen */
+enum { OBJ_PANEL, OBJ_BLE, OBJ_WIFI, OBJ_SONG, OBJ_NOBJ };
+#define APP_STORE_MAP {0xDC000u, 0xDE000u, 0xDA000u, 0xD8000u}
+#define APP_OVERLOAD                     /* the symphony plays with fewer voices when the render runs short of time */
 
 /* the contract: the platform calls these */
 void app_init(void);
@@ -26,6 +28,7 @@ void app_ui_init(void);
 void app_frame(void);
 void app_input_only(void);
 void app_say(const char *a, const char *b);
+void app_overload(void);
 int app_sysex(const uint8_t *p, uint32_t n);
 
 /* the host simulator's checks (host/plat_host.c "expect") */

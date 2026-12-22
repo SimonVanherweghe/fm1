@@ -4,8 +4,8 @@
 blueprint:
   name: Huissymfonie op de FM-1
   description: >-
-    Je huis als muziek op de M-VAVE FM-1. Het verbruik bepaalt hoe intens het stuk is, de lampen die aan zijn maken de
-    melodie. De witte toetsen schakelen lampen, de zwarte kamers of scènes, de regelaars dimmen, en het scherm toont hoe
+    Je huis als muziek op de M-VAVE FM-1. Het verbruik bepaalt hoe intens het stuk is, elke lamp die aan is, is een
+    muzikant. De witte toetsen schakelen lampen, de zwarte kamers of scènes, de regelaars dimmen, en het scherm toont hoe
     het huis ervoor staat. Alles wat je niet invult, doet gewoon niets.
   domain: automation
   source_url: https://github.com/SimonVanherweghe/fm1/blob/main/firmwares/esphome/homeassistant/huissymfonie.yaml
@@ -13,13 +13,13 @@ blueprint:
     min_version: 2025.10.0
   input:
     toetsen:
-      name: Toetsen en melodie
+      name: Toetsen en muzikanten
       input:
         lampen:
           name: Lampen op de witte toetsen
           description: >-
             Tot 16, van links (F3) naar rechts (G5). De volgorde hier is de volgorde op de toetsen; versleep ze om te
-            wisselen. Deze lampen maken ook de melodie, van laag naar hoog.
+            wisselen. Elke lamp is ook een muzikant in de symfonie.
           default: []
           selector:
             entity:

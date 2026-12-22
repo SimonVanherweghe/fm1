@@ -61,8 +61,9 @@ actions:
 
 ![Het huis op het scherm](img/screen-huis.png)
 
-Je huis als muziek. **Het verbruik bepaalt hoe intens het stuk is, de lampen die aan zijn maken de melodie.** Met de
-toetsen schakel je lampen, met de regelaars dim je ze, en het scherm toont hoe je huis ervoor staat.
+Je huis als muziek. **Het verbruik bepaalt hoe intens het stuk is, en elke lamp die aan is, is een muzikant.** Je kiest uit
+vijf symfonieën. Met de toetsen schakel je lampen, met de regelaars dim je ze, en het scherm toont hoe je huis ervoor
+staat.
 
 ### Instellen
 
@@ -100,30 +101,57 @@ use_blueprint:
 | Wat | Doet |
 | --- | --- |
 | PLAY | Start en stopt de symfonie. In Home Assistant is dat de schakelaar **Symfonie** |
-| Witte toetsen | Elk een lamp, van links naar rechts. De toets licht op als de lamp aan is, en je hoort haar noot |
+| Witte toetsen | Elk een lamp, van links naar rechts. De toets licht op als de lamp aan is, en je hoort haar instrument |
 | Zwarte toetsen | Een groep, scène of script |
 | K1 tot K4 | Dimmen, of het volume van een speaker, een rolluik, een ventilator |
-| SELECT draaien | Toont welke lamp op welke toets zit |
+| PRESET draaien, of SEL | Kiest een andere symfonie |
+| SELECT draaien | Toont welke lamp op welke toets zit, en welk instrument ze speelt |
 | HOME | Wisselt tussen het huis en het gewone scherm, waar de toetsen en akkoorden weer de entiteiten van hierboven zijn |
 
 ![Welke lamp op welke toets](img/screen-lampen.png)
 
+### De symfonie kiezen
+
+![Een symfonie kiezen](img/screen-symfonie.png)
+
+Draai aan **PRESET** of druk **SEL** terwijl het huis op het scherm staat. De muziek sterft even weg en gaat verder in de
+nieuwe symfonie. De FM-1 onthoudt je keuze.
+
+| Symfonie | Klank |
+| --- | --- |
+| Nachtlicht | Traag en wijd: piano, harp, strijkers en fluit |
+| Uurwerk | Korte patronen op marimba en piano die langs elkaar schuiven |
+| Neonstad | Synths, een stuwende bas en een drumcomputer |
+| Blauwe kamer | Jazz met swing: vibrafoon, wandelende bas, e-piano en borstels |
+| Winterwals | Drie tellen: speeldoos, pizzicato, orkest en bellen |
+
 ### De muziek
 
-Elke lamp heeft haar eigen noot: links laag, rechts hoog. De melodie gaat in zestien stappen langs alle lampen. Een lamp
-die aan is klinkt, een lamp die uit is laat een stilte. Hoe feller de lamp, hoe luider. Is alles donker, dan blijft er
-af en toe een verre noot over.
+**Elke lamp is een muzikant.** Ze heeft in elke symfonie een eigen instrument en een eigen rol: de melodie, een antwoord
+daarop, akkoorden, gebroken akkoorden, de bas of de drums. Draai aan SELECT om te zien welke lamp wat speelt. Gaat een lamp
+aan, dan komt haar muzikant erbij met een loopje. Gaat ze uit, dan valt hij weg. Hoe feller de lamp, hoe luider.
 
-Het verbruik bepaalt het tempo, hoe open de klank is, en welk deel speelt:
+De muzikanten luisteren naar elkaar:
+
+- De melodie wordt gemaakt door alle lampen die aan zijn. Een andere combinatie geeft dus een andere melodie.
+- Zijn er twee lampen met de melodie, dan wisselen ze af, spelen ze samen, of volgt de ene de andere in canon.
+- Een lamp met een antwoord wacht op een stilte en herhaalt dan het einde van de melodie.
+- Verandert er niets in huis, dan verandert de melodie toch stukje bij beetje. Ook de akkoorden en de toonaard wisselen.
+
+Een witte balk boven een toets toont dat die lamp nu speelt. Zijn er veel lampen aan, dan spelen ze om beurten. Is alles
+donker, dan speelt het huis zelf zacht verder.
+
+Het verbruik bepaalt het tempo, hoe open de klank is, hoeveel muzikanten tegelijk spelen, en welk deel speelt:
 
 | Deel | Intensiteit | Klank |
 | --- | --- | --- |
-| I Nachtstuk | tot 25 % | Trage akkoorden, een bas en de lampen |
-| II Andante | tot 55 % | De melodie krijgt een lagere tweede stem |
-| III Allegro | tot 80 % | Gebroken akkoorden en een zachte pauk |
-| IV Storm | vanaf 80 % | Donkerder akkoorden en een pauk op de tel |
+| I Nachtstuk | tot 25 % | Weinig muzikanten, veel ruimte |
+| II Andante | tot 55 % | Een rustig ensemble |
+| III Allegro | tot 80 % | Drukkere melodie en ritme |
+| IV Storm | vanaf 80 % | Bijna iedereen speelt, met volle drums of pauken |
 
-Een nieuw deel begint altijd bij het begin van een zin, dus tot tien seconden na de verandering.
+Een nieuw deel begint altijd bij het begin van een zin, dus tot twintig seconden na de verandering. Komt de FM-1 rekenkracht
+tekort, bijvoorbeeld samen met een Bluetooth-speaker, dan laat hij zelf enkele noten weg.
 
 ### Privé
 

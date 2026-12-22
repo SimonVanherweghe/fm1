@@ -93,6 +93,33 @@ expect peak_db_max -1
 sysex F0 7D 45 07 5F 20 00 F7
 wait 14000
 expect movement 3
+# every lamp that is on is a player of its own
+sysex F0 7D 45 05 00 00 40 41 F7
+sysex F0 7D 45 05 00 02 40 43 F7
+wait 12000
+expect players 3
+expect peak_db_min -30
+# another symphony: the PRESET knob, or SEL; it goes on playing
+expect song 0
+turn PRESET 2
+wait 9000
+expect song 2
+expect playing 1
+expect movement 3
+expect players 3
+tap SEL
+wait 50
+expect song 3
+turn PRESET 2
+wait 50
+expect song 4
+tap SEL
+wait 50
+expect song 0
+turn PRESET 4
+wait 9000
+expect song 4
+expect peak_db_max -0.5
 sysex F0 7D 45 08 00 F7
 wait 100
 expect playing 0
@@ -113,3 +140,7 @@ wait 200
 sysex F0 7D 45 01 01 F7
 wait 4000
 expect ha_hellos 5
+# the symphony chosen is kept
+power
+wait 3000
+expect song 4
