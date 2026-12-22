@@ -19,8 +19,10 @@ BEATit is gemaakt met de Forerunner 265 in gedachten. Het werkt met horloges die
 
 ![De sensors in de buurt](img/screen-verbinden.png)
 
-De gewone functie *Hartslag uitzenden* gebruikt op veel Garmins ANT+. Dat kan de FM-1 niet ontvangen. Gebruik dus
-Virtual Run. Is het horloge al met een app zoals Zwift verbonden, sluit die app dan eerst.
+**Deel hartslag** kan ook. Dat stuurt enkel je hartslag, geen stappen, dus dan volgt het tempo je hartslag. Op de
+Forerunner 265 zou dat via Bluetooth gaan. Oudere Garmins gebruiken er enkel ANT+ voor, en dat kan de FM-1 niet ontvangen.
+
+Is het horloge al met een app zoals Zwift verbonden, sluit die app dan eerst.
 
 ## Verbinden met een hartslagband
 
@@ -75,7 +77,7 @@ verbinding weg, dan speelt de muziek door in het laatste tempo tot de sensor ter
 
 | Probleem | Wat te doen |
 | --- | --- |
-| Je horloge staat niet in de lijst | Staat Virtual Run open? Is er geen andere app mee verbonden? |
+| Je horloge staat niet in de lijst | Staat Virtual Run of Deel hartslag aan? Is er geen andere app mee verbonden? |
 | Het tempo is de helft of het dubbele van je stappen | Sommige sensors tellen maar een voet. BEATit merkt dat meestal zelf. Zo niet, zet *STAPPEN* met K4 op de verbindpagina op DUBBEL of ZOALS VERZONDEN |
 | Er komen te weinig lagen bij | Zet K3 (maximale hartslag) lager, of K2 hoger |
 | "geen hartslag gevonden" | Dit toestel stuurt geen standaard hartslag of stappen |

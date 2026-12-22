@@ -667,8 +667,9 @@ static void draw_link(void)
         }
         if (!n) {
             text_mid(120, 10, &FONT_B, plat_ble_state() == BLE_READY ? "zoekt sensors ..." : "Bluetooth start ...", C_WHITE);
-            text_mid(120, 42, &FONT_S, "Garmin: start Virtual Run", C_GRAY);
-            text_mid(120, 64, &FONT_S, "Borstband: doe hem om", C_GRAY);
+            text_mid(120, 38, &FONT_S, "Garmin: Virtual Run (stappen)", C_GRAY);
+            text_mid(120, 58, &FONT_S, "of Deel hartslag", C_GRAY);
+            text_mid(120, 78, &FONT_S, "Borstband: doe hem om", C_GRAY);
         }
     }
     cv_blit(0, 34);
