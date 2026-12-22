@@ -1,0 +1,17 @@
+# The manual's screenshots (docs/img): python3 base/tools/build.py firmwares/beatit --host, then
+#   firmwares/beatit/build/host/beatit_host firmwares/beatit/tests/screens.txt firmwares/beatit/docs/img
+wait 1500
+shot screen-start.png
+tap GLO
+wait 600
+sysex F0 7D 42 01 04 00 01 0F 00 01 00 02 00 03 00 04 00 05 0C 06 00 02 00 01 00 06 00 05 00 03 00 0D 01 08 01 04 01 08 00 0F 00 09 04 06 06 0F 07 02 06 05 07 02 07 05 06 0E 06 0E 06 05 07 02 02 00 03 02 03 06 03 05 F7
+sysex F0 7D 42 01 04 00 01 08 00 09 00 02 00 03 00 04 00 05 0C 06 00 02 00 01 00 06 00 03 00 03 00 0D 01 08 00 0A 00 09 03 08 03 00 03 08 05 03 02 00 03 00 03 00 03 01 03 02 F7
+wait 600
+shot screen-verbinden.png
+tap HOME
+tap REC
+wait 60000
+shot screen-lopen.png
+tap FX
+wait 100
+shot screen-knoppen.png

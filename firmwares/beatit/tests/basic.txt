@@ -1,0 +1,50 @@
+# BEATit in the host simulator: tools/run_tests.sh beatit (from the repository's root)
+wait 1500
+expect run 0
+expect by 0
+expect bpm 120
+# with the hand: tempo, layers; a layer a bar, up to what is asked
+turn K1 5
+wait 1000
+expect bpm 125
+tap PLAY
+wait 100
+expect run 1
+expect at_level 1
+wait 2500
+expect at_level 2
+peakreset
+turn K2 3
+wait 8000
+expect level 5
+expect at_level 5
+wait 8000
+expect peak_db_max -1
+expect peak_db_min -16
+# 125 bpm: 8.33 sixteenths a second
+expect sixteenths >150
+expect sixteenths <175
+# every style and a key along
+turn ALGO 1
+wait 6000
+tapkey 4 110
+turn ALGO 1
+wait 6000
+tapkey 9 110
+turn ALGO 1
+wait 6000
+expect style 3
+expect peak_db_max -1
+turn K2 -5
+wait 13000
+expect at_level 0
+tap PLAY
+wait 1500
+expect run 0
+# kept over a power-off
+tap SAVE
+wait 50
+reboot
+wait 1000
+expect style 3
+expect bpm 125

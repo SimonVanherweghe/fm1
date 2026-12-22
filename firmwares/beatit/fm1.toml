@@ -1,0 +1,22 @@
+# BEATIT's build settings (base/tools/build.py; base/README.md lists every key)
+name = "BEATIT"
+id_prefix = "FM-1_76"          # package identity: dev FM-1_7600, releases FM-1_76XXYYZZ
+usb_manufacturer = "Simon"
+usb_product = "BEATIT FM-1"
+o2 = []
+words = "words.tsv"
+ble = true
+ble_stack = "own"              # fm1-base's own Bluetooth stack: ble_stack.c here gives it a heart rate client
+ble_central = true             # the FM-1 connects to the watch or the strap
+ble_pairing = true             # (a sensor that wants an encrypted link gets one)
+# the site and firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md)
+tagline = "muziek op je stappen en je hartslag"
+repo = "https://github.com/SimonVanherweghe/fm1"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal), felucca-bsp (Hugelton Instruments) and Optimist's Bluetooth stack (Henri David)."
+author = "Simon"
+description = "Music that follows your body. A Garmin watch in Virtual Run or a Bluetooth heart rate strap connects to the FM-1: your steps set the tempo, and your heart rate adds or removes layers, from a quiet pad to the full band. With only a heart rate, the tempo follows your heart. Four styles, and keys that always fit. Dutch on screen."
+tags = ["synth", "utility"]
+install = "https://simonvanherweghe.github.io/fm1/beatit/"   # the site: every version, installer, emulator
+site = "https://simonvanherweghe.github.io/fm1/beatit/"
+screenshot = "docs/img/screen-lopen.png"   # (relative to this folder)
