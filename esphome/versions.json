@@ -1,0 +1,12 @@
+[
+ {
+  "version": "0.1.0",
+  "date": "2026-12-22 14:17",
+  "commit": "53d4a0ff8b8dc579bb85e0f96c10c944b7367a7c",
+  "changes": [
+   "esphome: nieuwe firmware, de FM-1 als ESPHome-apparaat in Home Assistant (proefversie)",
+   "klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site"
+  ],
+  "package": "m-bootloader-2.4.fwsc"
+ }
+]
