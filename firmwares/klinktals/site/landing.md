@@ -2,7 +2,8 @@
 
 KLINKTALS turns the M-VAVE FM-1 into a practice device for playing music by ear, with pop, blues and jazz instead of
 classical. The FM-1 plays a note, a hook, a bass line or a chord, and you play it back. 38 lessons in 8 series, from one
-note to ii-V-I, with theory pages on the keyboard, scales and chords. (*Klinkt als* is Dutch for *sounds like*.)
+note to ii-V-I, with theory pages on the keyboard, scales and chords. The screens are in English
+or Dutch (GLO, Language). (*Klinkt als* is Dutch for *sounds like*.)
 
 ![KLINKTALS on the FM-1's screen](manual/img/overview.png "KLINKTALS")
 

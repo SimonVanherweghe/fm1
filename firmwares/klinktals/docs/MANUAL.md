@@ -73,9 +73,12 @@ light up and PLAY plays the example.
 | Octave | any (every C is right when C is asked) / counts |
 | Context | short (the chord of do before each question; the full cadence in a new key) / full cadence before each question |
 | Tempo | slow / normal / fast |
+| Language | English / Nederlands: every screen, lesson and theory page |
 | Progress | PLAY erases all the stars |
 
-HOME saves the options.
+Pick a row with SELECT and change it with ALGORITHM. HOME saves the options, also for the next time you switch on.
+
+For Dutch: press GLO, turn SELECT to Language, turn ALGORITHM to Nederlands and press HOME.
 
 ## FREE PLAY
 

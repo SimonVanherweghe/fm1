@@ -5,7 +5,7 @@ that names none of them is about the one whose description fits; ask when two co
 
 | Firmware | Folder | Identity | What it is |
 | --- | --- | --- | --- |
-| KLINKTALS | `firmwares/klinktals` | `FM-1_73` | Learning to play by ear, pop, blues and jazz: the FM-1 plays a note, hook, bass line or chord, you play it back. 38 lessons in 8 series (lessons.h), theory pages, free play with chord names. Electric piano (2-op FM). |
+| KLINKTALS | `firmwares/klinktals` | `FM-1_73` | Learning to play by ear, pop, blues and jazz: the FM-1 plays a note, hook, bass line or chord, you play it back. 38 lessons in 8 series (lessons.h), theory pages, free play with chord names. Electric piano (2-op FM). Screens in English or Dutch (option Language; Dutch texts in lessons_nl.h and TR() in app.c: change both). |
 | CHORDER | `firmwares/chorder` | `FM-1_74` | Recognising chords: a phone plays music over USB-C, the FM-1 shows the chord of now and the next one (the music waits 1.45 s in a delay). Playing along (MAGIC keys, BAND), chord sheet with replay, demo. The recognition is in detect.h. |
 | PARTITUUR | `firmwares/partituur` | `FM-1_75` | Draws what you play as sheet music on an HP 7475A pen plotter, beat by beat, to a metronome. Notation in score.h, HP-GL and connection in plotter.h, USB-to-serial adapter in usbser.h (test: tests/usbser_test.py), computer page in site/plotter/. |
 | BEATIT | `firmwares/beatit` | `FM-1_76` | Music from your body: a Garmin in Virtual Run or a heart rate strap (Coospo) over Bluetooth; steps per minute set the tempo, heart rate the layers. Four styles, demo runner. Band in groove.h, connection and values in sensors.h, Bluetooth client in sensor_gattc.c (through an own ble_stack.c; test: tests/gattc_test.sh). |

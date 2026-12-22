@@ -1,0 +1,65 @@
+# The option Language: Dutch on every kind of screen, kept with the options, and back to English.
+wait 800
+expect lang 0
+tap GLO
+wait 50
+turn SELECT 4
+wait 50
+shot options_en.png
+turn ALGO 1
+wait 50
+expect lang 1
+shot options_nl.png
+tap HOME
+wait 50
+expect state 0
+shot menu_saved_nl.png
+# kept through a power-off
+reboot
+wait 1800
+expect lang 1
+shot menu_nl.png
+tap FX
+wait 50
+shot theory_nl.png
+tap HOME
+wait 50
+tap PLAY
+wait 50
+shot intro_nl.png
+tap PLAY
+wait 4500
+expect state 5
+expect wrong 1
+wait 100
+shot reveal_nl.png
+wait 4000
+expect answer 1
+wait 100
+shot right_nl.png
+tap HOME
+wait 50
+turn SELECT 37
+wait 50
+tap PLAY
+wait 50
+expect state 9
+key 7 down 100
+key 11 down 100
+wait 50
+shot free_nl.png
+key 7 up
+key 11 up
+tap HOME
+wait 50
+# back to English
+tap GLO
+wait 50
+turn SELECT 4
+wait 50
+tap PLAY
+wait 50
+expect lang 0
+tap HOME
+wait 50
+expect lang 0
