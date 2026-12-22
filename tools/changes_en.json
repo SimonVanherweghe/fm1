@@ -1,0 +1,12 @@
+{
+ "beatit: verbindscherm en handleiding noemen ook Deel hartslag": "beatit: the connect screen and the manual also mention Broadcast Heart Rate",
+ "beatit: nieuwe firmware, muziek op je stappen en je hartslag": "beatit: new firmware, music from your steps and your heartbeat",
+ "esphome: vijf huissymfonieën, te kiezen met PRESET of SEL; elke lamp speelt een eigen instrument": "esphome: five house symphonies, chosen with PRESET or SEL; every light plays an instrument of its own",
+ "esphome: het geluid kan naar een Bluetooth-speaker, naast de wifi (proef)": "esphome: the sound can go to a Bluetooth speaker, beside the Wi-Fi (trial)",
+ "esphome: huissymfonie: je verbruik en je lampen maken de muziek, toetsen en regelaars bedienen je lampen": "esphome: the house symphony: your power use and your lights make the music, keys and knobs control your lights",
+ "esphome: nieuwe firmware, de FM-1 als ESPHome-apparaat in Home Assistant (proefversie)": "esphome: new firmware, the FM-1 as an ESPHome device in Home Assistant (trial version)",
+ "klinktals: tagline overal pop, blues en jazz": "klinktals: the tagline says pop, blues and jazz everywhere",
+ "klinktals: do re mi fa sol la si do (si in plaats van ti; verhoogd/verlaagd als do#, mib, ...)": "klinktals: do re mi fa sol la si do (si instead of ti; raised and lowered as do#, mib, ...)",
+ "partituur: bouwt nu ook voor het toestel (adapter voor de plotter ingelezen)": "partituur: now builds for the device too (the plotter's adapter included)",
+ "partituur: nieuwe firmware, een HP 7475A tekent de partituur van wat je speelt": "partituur: new firmware, an HP 7475A draws the sheet music of what you play"
+}

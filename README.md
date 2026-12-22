@@ -1,32 +1,35 @@
 # FM-1 firmwares
 
-Eigen firmwares voor de M-VAVE FM-1, gebouwd op [fm1-base](https://github.com/charlesvestal/fm1-base).
-Alle versies, met installer en emulator: **<https://simonvanherweghe.github.io/fm1/>**
+Custom firmwares for the M-VAVE FM-1, built on [fm1-base](https://github.com/charlesvestal/fm1-base).
+All versions, with installer and emulator: **<https://simonvanherweghe.github.io/fm1/>**
 
-| Firmware | Wat |
+| Firmware | What it is |
 | --- | --- |
-| [KLINKTALS](firmwares/klinktals/docs/MANUAL.md) | Leren spelen op gehoor: pop, blues en jazz. 38 lessen, van één toon tot ii-V-I. |
+| [KLINKTALS](firmwares/klinktals/docs/MANUAL.md) | Learn to play by ear: pop, blues and jazz. 38 lessons, from one note to ii-V-I. |
+| [CHORDER](firmwares/chorder/docs/MANUAL.md) | Shows the chords of the music your phone plays, just before you hear them. |
+| [PARTITUUR](firmwares/partituur/docs/MANUAL.md) | Draws the sheet music of what you play on an HP 7475A pen plotter. |
+| [BEATIT](firmwares/beatit/docs/MANUAL.md) | Music from your steps and your heartbeat, with a Garmin or a heart rate strap. |
+| [ESPHOME](firmwares/esphome/docs/MANUAL.md) | The FM-1 as an ESPHome device in Home Assistant, with the house symphony. |
 
 ![KLINKTALS](firmwares/klinktals/docs/img/overview.png)
 
-## Hoe het werkt
+## How it works
 
-- `firmwares/NAAM/`: een firmware (app.c, fm1.toml, VERSION, tests, docs). `PROJECTS.md` somt ze op.
-- Elke push naar `main` bouwt de gewijzigde firmwares op GitHub met de gedeelde FM-1-builder
-  ([zvenson/fm1-build](https://github.com/zvenson/fm1-build), ondertekend met build provenance) en zet ze als nieuwe
-  versie X.Y.Z op de site (branch `gh-pages`). Oudere versies blijven staan.
-- Installeren: open de site in Chrome of Edge (ook Chrome op Android), verbind de FM-1 met USB en kies
-  "Installeer". Of op de commandoregel: `python3 base/tools/fm1_install.py NAAM-X.Y.Z.fwsc`.
-- Terug naar de officiële firmware kan altijd: de bootloader van de FM-1 zit in ROM
-  (<https://thefirmwarehub.com/kb/>).
+- `firmwares/NAME/`: a firmware (app.c, fm1.toml, VERSION, tests, docs). `PROJECTS.md` lists them.
+- Every push to `main` builds the firmwares it changed on GitHub with the shared FM-1 builder
+  ([zvenson/fm1-build](https://github.com/zvenson/fm1-build), signed with build provenance) and puts them on the site as a
+  new version X.Y.Z (branch `gh-pages`). Older versions stay available.
+- To install: open the site in Chrome or Edge (also Chrome on Android), connect the FM-1 by USB and choose "Install". Or on
+  the command line: `python3 base/tools/fm1_install.py NAME-X.Y.Z.fwsc`.
+- You can always go back to the official firmware: the FM-1's bootloader is in ROM (<https://thefirmwarehub.com/kb/>).
 
-## Lokaal
+## On your own computer
 
     git clone --recursive https://github.com/SimonVanherweghe/fm1
-    tools/run_tests.sh                                   # alle firmwares in de host-simulator
-    base/tools/setup_toolchain.sh --only jieli,ac79-sdk  # JieLi's toolchain (macOS: in Docker of podman)
+    tools/run_tests.sh                                   # every firmware in the host simulator
+    base/tools/setup_toolchain.sh --only jieli,ac79-sdk  # JieLi's toolchain (macOS: in Docker or podman)
     python3 base/tools/build.py firmwares/klinktals      # firmwares/klinktals/build/klinktals.fwsc
     python3 base/tools/fm1_install.py firmwares/klinktals/build/klinktals.fwsc
-    tools/new_firmware.sh naam                           # een nieuwe firmware uit fm1-base's template
+    tools/new_firmware.sh name                           # a new firmware from fm1-base's template
 
-MPL-2.0. M-VAVE en FM-1 zijn handelsmerken van hun eigenaars; deze firmwares zijn niet verbonden aan M-VAVE.
+MPL-2.0 (ESPHOME: GPL-3.0). M-VAVE and FM-1 are trademarks of their owners; these firmwares are not affiliated with M-VAVE.

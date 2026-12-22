@@ -9,7 +9,8 @@ package) goes to SITE/NAME/X.Y.Z/, with the pages of its own the firmware has (f
 SITE/NAME/X.Y.Z/PAGE/; a button for each, its <title>), and the version, its date, commit and changes (the commit subjects since the last
 version on the site) go first in SITE/NAME/versions.json. Then every page is written again from the versions.json
 files: SITE/index.html (every firmware) and SITE/NAME/index.html (its versions), and fm1-base's pages of every version get
-our look (restyle). With no NAME=X.Y.Z it only does the pages. Pages in Dutch, for a phone first.
+our look (restyle). With no NAME=X.Y.Z it only does the pages. Pages in English, for a phone first; commit subjects from
+before the switch to English are shown as tools/changes_en.json translates them.
 """
 import datetime
 import html
@@ -83,51 +84,112 @@ def add(site, name, version):
     print(f"site: {name} {version}")
 
 
-CSS = """
-:root{color-scheme:dark;--bg:#111;--card:#1c1c1c;--line:#2c2c2c;--fg:#eee;--dim:#999;--hi:#f5a623}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px 16px 60px}h1{font-size:28px;margin:8px 0 4px}h2{font-size:20px;margin:0}
-a{color:var(--hi)}.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
-padding:14px;margin:14px 0;display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit}
-.card img{width:96px;height:96px;border-radius:8px;image-rendering:pixelated;flex:none}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.btn{display:inline-block;padding:12px 16px;border-radius:10px;
-background:var(--line);color:var(--fg);text-decoration:none;font-weight:600}.btn.main{background:var(--hi);color:#111}
-.hero{width:100%;max-width:360px;border-radius:12px;image-rendering:pixelated;display:block;margin:12px 0}
-.ver{border-top:1px solid var(--line);padding:12px 0}.ver ul{margin:6px 0 0;padding-left:20px}
-.tag{font-size:12px;background:var(--hi);color:#111;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+# The look: M-VAVE's white and blue FM-1. A white body (cool white, never cream), the blue of its keys, the petrol of its
+# logo for headings, its black bezel around every screen. Light and dark; every page takes its colours from here.
+LIGHT = {"bg": "#ffffff", "card": "#f3f6f9", "line": "#d5dee7", "fg": "#16242f", "dim": "#546575", "key": "#4a6c8c",
+         "on-key": "#ffffff", "logo": "#15485d", "link": "#335a80", "tint": "#e1eaf3", "bad": "#a3271b", "focus": "#1f6fd1"}
+DARK = {"bg": "#0f161d", "card": "#18222c", "line": "#2b3946", "fg": "#e9eff5", "dim": "#9fb1c2", "key": "#8db4d8",
+        "on-key": "#0f1d2a", "logo": "#b9d6e8", "link": "#9cc3e6", "tint": "#22384c", "bad": "#ff8a73", "focus": "#79adff"}
+
+
+def themed(names):
+    """:root's colours, light and dark: names is {CSS variable: our colour}"""
+    def block(colours, scheme):
+        return "{" + "".join(f"--{v}:{colours[c]};" for v, c in names.items()) + f"color-scheme:{scheme}}}"
+    return (f':root,:root[data-theme="light"]{block(LIGHT, "light")}\n'
+            f'@media(prefers-color-scheme:dark){{:root:not([data-theme="light"]){block(DARK, "dark")}}}\n'
+            f':root[data-theme="dark"]{block(DARK, "dark")}\n')
+
+
+FONTS = ("Barlow-400", "Barlow-600", "BarlowSemiCondensed-700")
+
+
+def css(up):
+    """our own pages' style; up: the way to the site's top, where the fonts are"""
+    faces = "".join(f'@font-face{{font-family:"{f.split("-")[0]}";font-weight:{f.split("-")[1]};font-display:swap;'
+                    f'src:url({up}fonts/{f}.woff2)}}\n' for f in FONTS)
+    return faces + themed({c: c for c in LIGHT}) + """
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1,h2{font-family:BarlowSemiCondensed,Barlow,system-ui,sans-serif;font-weight:700;color:var(--logo);line-height:1.15}
+h1{font-size:38px;letter-spacing:.01em;margin:6px 0}h2{font-size:24px;margin:0}p{margin:10px 0}
+a{color:var(--link);text-underline-offset:3px}.dim{color:var(--dim)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.keys{display:flex;gap:1.2%;background:#4a6c8c;border-radius:16px;padding:10px 12px;margin:20px 0 26px}
+.keys i{flex:1;height:52px;border-radius:99px;background:#5b7d9e;box-shadow:0 2px 3px #2c465f;position:relative}
+.keys i::after{content:"";position:absolute;left:calc(50% - 1.5px);top:28%;height:44%;width:3px;border-radius:2px;background:#2f4257}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;display:flex;
+gap:18px;align-items:center;text-decoration:none;color:inherit}.card:hover{border-color:var(--key);background:var(--tint)}
+.card img,.hero{image-rendering:pixelated;display:block;background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px}
+.card img{width:112px;height:112px;flex:none}.hero{width:100%;max-width:340px;margin:18px 0}.card .dim{margin:4px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.btn{display:inline-block;padding:11px 20px;border-radius:99px;
+background:var(--tint);color:var(--link);text-decoration:none;font-weight:600}
+.btn.main{background:var(--key);color:var(--on-key)}.btn:hover{box-shadow:0 0 0 2px var(--key)}
+.vers{margin:36px 0 12px}.ver{border-top:1px solid var(--line);padding:14px 0}.ver ul{margin:6px 0 0;padding-left:20px}
+.tag{font-size:13px;font-weight:600;background:var(--key);color:var(--on-key);border-radius:99px;padding:1px 9px;margin:0 4px}
 """
 
 
-def page(title, body):
-    return (f'<!doctype html><html lang="nl"><head><meta charset="utf-8">'
+def page(title, body, up=""):
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f"<title>{html.escape(title)}</title><style>{CSS}</style></head><body><main>{body}</main></body></html>\n")
+            f"<title>{html.escape(title)}</title><style>{css(up)}</style></head><body><main>{body}</main></body></html>\n")
 
 
-# fm1-base's pages (installer, emulator, manual, front page) are cream and brown: the same shades in neutral grey
-NEUTRAL = {
-    "#faf4e8": "#ffffff", "#fffaf1": "#f5f5f5", "#e6dccb": "#dddddd", "#48392f": "#1f1f1f",   # light
-    "#6e5c4b": "#5c5c5c", "#725f4c": "#5c5c5c",
-    "#1c1814": "#111111", "#26201b": "#1c1c1c", "#3a322a": "#2c2c2c", "#f2e8d8": "#eeeeee",   # dark
-    "#b3a28e": "#a6a6a6",
-    "#fbf8f1": "#ffffff", "#efe9dc": "#f2f2f2", "#ddd4c2": "#dddddd", "#f5e4b8": "#f2f2f2",   # manual, front page
+# fm1-base's pages keep their own style sheet; ours goes after it, in one marked block that a later run replaces.
+MARK = '<style id="fm1-look">'
+INSTALLER = themed({"bg": "bg", "fg": "fg", "dim": "dim", "accent": "key", "on-accent": "on-key", "bad": "bad",
+                    "focus": "focus", "logo": "logo", "link": "link"}) + "h1,h2{color:var(--logo)}a{color:var(--link)}"
+LOOKS = {
+    "install": INSTALLER,
+    "backup": INSTALLER,
+    "plotter": themed({"bg": "bg", "card": "card", "line": "line", "fg": "fg", "dim": "dim", "hi": "link", "accent": "key",
+                       "on-accent": "on-key", "ok": "link", "logo": "logo"})
+    + "h1,h2{color:var(--logo)}button{border-radius:99px;background:var(--accent);color:var(--on-accent)}",
+    # the emulator: also the drawn FM-1 (fm1Panel's shapes, found by the fill it gives them) in white and blue
+    "emu": themed({"ground": "bg", "ink": "fg", "muted": "dim", "rule": "line", "accent": "link", "teal": "key",
+                   "card": "card", "bad": "bad", "focus": "focus", "logo": "logo"}) + """
+:root{--panel-lit:#e3f2ff;--panel-lit-ink:#15344f;--panel-lit-white:#e3f2ff;--panel-lit-black:#e3f2ff;
+--panel-dim:#86a9c9;--panel-dim-white:#86a9c9;--panel-dim-black:#86a9c9}
+h1,h2{color:var(--logo)}
+.device rect[fill="#3a3d42"]{fill:#f4f6f8;stroke:#ccd6e0;stroke-width:3}.device rect[fill="#26282c"]{fill:#43627f}
+.device .btnface{stroke:#38546f}.device :not(.lit):not(.dim)>.btnface,.device :not(.lit):not(.dim)>.keyface{fill:#5d80a2}
+.device .knob text{fill:#15485d}.device :not(.lit):not(.knob)>text{fill:#fff}
+.device circle[fill="#26282c"]{fill:#0c0c0e}
+.held .btnface,.held .keyface{stroke:#12293d}.latched .btnface,.latched .keyface{stroke:#0c0c0e}
+.hit:focus-visible{outline-color:#1f6fd1;box-shadow:0 0 0 6px #fff}
+.start{background:rgba(255,255,255,.4)}.start button{background:#4a6c8c;color:#fff}""",
+    # the manual and the version's front page
+    "": themed({"paper": "bg", "sheet": "card", "rule": "line", "ink": "fg", "muted": "dim", "hot": "key", "hot-t": "tint",
+                "cool": "key", "cool-t": "card", "hot-ink": "link", "logo": "logo"})
+    + "h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}"
+      "figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}",
 }
 LANG_BUTTON = '<button type="button" class="lang" id="lang" lang="ja">'     # (hidden, not removed: its script uses it)
 
 
 def restyle(site):
-    """fm1-base's pages, of every version on the site: neutral colours, no Japanese button (done twice is the same)"""
+    """fm1-base's pages, of every version on the site: our colours, no Japanese button (done twice is the same)"""
     for p in sorted(site.glob("*/*/**/index.html")):
         old = p.read_text(encoding="utf-8")
-        new = re.sub("|".join(NEUTRAL), lambda m: NEUTRAL[m[0].lower()], old, flags=re.I)
+        new = re.sub(re.escape(MARK) + ".*?</style>\n", "", old, flags=re.S)
+        look = LOOKS.get(p.parent.name, LOOKS[""])
+        new = new.replace("</head>", f"{MARK}\n{look}\n</style>\n</head>", 1)
         new = new.replace(LANG_BUTTON, LANG_BUTTON[:-1] + " hidden>")
         if p.parent.name == "install" and LANG_BUTTON[:-1] + " hidden>" not in new:
             print(f"::warning::{p}: no language button found: did fm1-base's installer change?")
+        if MARK not in new:
+            print(f"::warning::{p}: no </head>: not in our colours")
         if new != old:
             p.write_text(new, encoding="utf-8")
 
 
 def write_pages(site):
+    english = json.loads((ROOT / "tools" / "changes_en.json").read_text(encoding="utf-8"))
+    (site / "fonts").mkdir(exist_ok=True)
+    for d in sorted(site.glob("*/*/fonts"))[-1:]:         # (from a version: every one has them, base/ may not be there)
+        for f in [f"{f}.woff2" for f in FONTS] + ["OFL.txt"]:
+            shutil.copy(d / f, site / "fonts" / f)
     names = sorted(p.parent.name for p in site.glob("*/versions.json"))
     cards = []
     for name in names:
@@ -140,32 +202,33 @@ def write_pages(site):
         shot = '<img src="screen.png" alt="">' if (site / name / "screen.png").is_file() else ""
         rows = []
         for i, v in enumerate(versions):
-            ch = "".join(f"<li>{html.escape(s)}</li>" for s in v.get("changes", []))
+            ch = "".join(f"<li>{html.escape(english.get(s, s))}</li>" for s in v.get("changes", []))
             vd = v["version"]
             rows.append(
-                f'<div class="ver"><b>{vd}</b>{"<span class=tag>nieuwst</span>" if i == 0 else ""} '
+                f'<div class="ver"><b>{vd}</b>{"<span class=tag>latest</span>" if i == 0 else ""} '
                 f'<span class="dim">{html.escape(v["date"])} UTC</span><br>'
-                f'<a href="{vd}/install/">installeer</a> · <a href="{vd}/emu/">probeer</a> · '
+                f'<a href="{vd}/install/">install</a> · <a href="{vd}/emu/">try</a> · '
                 f'<a href="{vd}/firmware/{html.escape(v.get("package", ""))}">.fwsc</a>'
                 f'{f"<ul>{ch}</ul>" if ch else ""}</div>')
         hero = '<img class="hero" src="screen.png" alt="">' if shot else ""
         own = "".join(f'<a class="btn" href="{latest["version"]}/{d.name}/">{html.escape(t)}</a>'
                       for d, t in own_pages(name) if (site / name / latest["version"] / d.name).is_dir())
-        body = (f'<p><a href="../">← alle firmwares</a></p><h1>{html.escape(title)}</h1>'
+        body = (f'<p><a href="../">← All firmwares</a></p><h1>{html.escape(title)}</h1>'
                 f'<p class="dim">{html.escape(c.get("tagline", ""))}</p>'
                 f'{hero}'
-                f'<div class="btns"><a class="btn main" href="{latest["version"]}/install/">Installeer {latest["version"]}</a>'
-                f'<a class="btn" href="{latest["version"]}/emu/">Probeer in de browser</a>'
-                f'<a class="btn" href="{latest["version"]}/manual/">Handleiding</a>{own}</div>'
-                f'<p class="dim">Installeren: Chrome of Edge (ook Chrome op Android), de FM-1 met USB verbonden.</p>'
-                f'<h2>Versies</h2>{"".join(rows)}')
-        (site / name / "index.html").write_text(page(title, body))
+                f'<div class="btns"><a class="btn main" href="{latest["version"]}/install/">Install {latest["version"]}</a>'
+                f'<a class="btn" href="{latest["version"]}/emu/">Try it in the browser</a>'
+                f'<a class="btn" href="{latest["version"]}/manual/">Manual</a>{own}</div>'
+                f'<p class="dim">To install: Chrome or Edge (Chrome on Android too), with the FM-1 connected by USB.</p>'
+                f'<h2 class="vers">Versions</h2>{"".join(rows)}')
+        (site / name / "index.html").write_text(page(title, body, "../"))
         card_shot = f'<img src="{name}/screen.png" alt="">' if shot else ""
         cards.append(f'<a class="card" href="{name}/">{card_shot}'
                      f'<div><h2>{html.escape(title)}</h2><div class="dim">{html.escape(c.get("tagline", ""))}</div>'
-                     f'<div>versie {latest["version"]} · {html.escape(latest["date"][:10])}</div></div></a>')
-    body = ('<h1>FM-1 firmwares</h1><p class="dim">Eigen firmwares voor de M-VAVE FM-1, gebouwd op fm1-base. '
-            'Elke versie blijft beschikbaar. Installeren op eigen risico; de officiële firmware kan altijd terug.</p>'
+                     f'<div>Version {latest["version"]} · {html.escape(latest["date"][:10])}</div></div></a>')
+    body = ('<h1>FM-1 firmwares</h1><p class="dim">Custom firmwares for the M-VAVE FM-1, built on fm1-base. Every version '
+            'stays available. Install at your own risk; you can always go back to the official firmware.</p>'
+            f'<div class="keys" aria-hidden="true">{"<i></i>" * 16}</div>'
             + "".join(cards))
     (site / "index.html").write_text(page("FM-1 firmwares", body))
     (site / ".nojekyll").write_text("")
