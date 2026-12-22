@@ -82,10 +82,10 @@ async def main():
     await c.connect(login=True)
     info = await c.device_info()
     check("device info", (info.name, info.friendly_name, info.model) == ("fm1-abcdef", "FM-1 abcdef", "FM-1"), info)
-    ents, _ = await c.list_entities_services()
+    ents, acts = await c.list_entities_services()
     key = {e.name: e.key for e in ents}
     check("the entities", sorted(key) == sorted(["Toets", "Knop", "Akkoord", "Regelaar 1", "Regelaar 2", "Regelaar 3",
-                                                 "Regelaar 4", "Schermtekst", "Deurbel", "Klaar"]), sorted(key))
+                                                 "Regelaar 4", "Schermtekst", "Deurbel", "Klaar", "Symfonie"]), sorted(key))
     toets = next(e for e in ents if e.name == "Toets")
     check("27 keys", len(toets.event_types) == 27 and toets.event_types[19] == "c5", toets.event_types)
     st = {}
@@ -104,6 +104,26 @@ async def main():
     check("text", await until(lambda: "text Pizza is klaar" in out), out)
     check("tune", await until(lambda: "tune 2" in out), out)
     check("clients", "clients 1" in out, out)
+
+    # the house: Home Assistant's two actions, the switch, and the event back
+    act = {a.name: a for a in acts}
+    check("the actions", sorted(act) == ["huis_lampen", "huis_status"], act)
+    lamps = [f"Lamp met een naam {i}" for i in range(16)]
+    await c.execute_service(act["huis_lampen"], {"namen": lamps, "standen": [100, 0, -1] + [40] * 13,
+                                                 "regelaars": ["Spot"], "regelstanden": [55], "zwart": ["Keuken"] * 11})
+    await c.execute_service(act["huis_status"], {"vermogen": -350, "intensiteit": 12, "labels": ["Zon", "Net"],
+                                                 "waarden": ["1,2 kW", ""]})
+    c.switch_command(key["Symfonie"], True)
+    check("the lamps", await until(lambda: "house_n 0 16" in out) and "house 0 2 Lamp met een naam 2 -1" in out
+          and "house 1 0 Spot 55" in out and "house_n 2 11" in out, out)
+    check("the status", await until(lambda: "power -350 12" in out) and "house 3 0 Zon 0 1,2 kW" in out, out)
+    check("the switch", await until(lambda: "symphony 1" in out and st[key["Symfonie"]][-1].state), out)
+    ev = []
+    c.subscribe_service_calls(ev.append)
+    await asyncio.sleep(0.3)
+    tell("house 3 2 64")
+    check("the event", await until(lambda: ev) and (ev[0].is_event, ev[0].service, ev[0].data) ==
+          (True, "esphome.fm1_huis", {"soort": "regelaar", "nummer": "2", "waarde": "64"}), ev)
 
     for i in range(400):               # a glissando of every key: in order, none lost
         tell(f"key {i % 27}")

@@ -1,0 +1,115 @@
+# The house and its symphony (house.h): what Home Assistant's blueprint tells (homeassistant/huissymfonie.yaml), here as
+# ha_fake.h's SysEx, and what the keys and knobs send back.
+wifi_net THUISNET geheim-12 6
+wait 1500
+tap GLO
+wait 4000
+tap SEL
+wait 100
+tapkey 6 100
+tapkey 4 100
+tapkey 7 100
+tapkey 4 100
+tapkey 8 100
+tapkey 12 100
+tapkey 26 100
+tap SEL
+tap SEL
+tapkey 1 100
+tapkey 2 100
+tap PLAY
+wait 9000
+expect ha_addr >0
+expect page 0
+# connected: it asks for the house, twice, and again while no word comes
+sysex F0 7D 45 01 01 F7
+wait 4000
+expect ha_hellos 2
+wait 31000
+expect ha_hellos 3
+# PLAY and HOME are nothing special without a house; the keys play
+tap PLAY
+wait 50
+expect playing 0
+tapkey 0 100
+expect ha_keys 1
+expect ha_house 0
+# three lamps (A off, B at 50 %, C not known), a knob, a room; the page comes by itself
+sysex F0 7D 45 05 00 00 00 41 F7
+sysex F0 7D 45 05 00 01 32 42 F7
+sysex F0 7D 45 05 00 02 7F 43 F7
+sysex F0 7D 45 05 01 00 32 41 F7
+sysex F0 7D 45 06 01 01 F7
+sysex F0 7D 45 05 02 00 00 52 F7
+sysex F0 7D 45 06 02 01 F7
+sysex F0 7D 45 06 00 03 F7
+sysex F0 7D 45 07 0A 03 00 F7
+wait 200
+expect page 3
+expect lamps 3
+expect knob1 50
+# white key 2 is lamp 2, the first black key the room; a key without a lamp does nothing, and none of them is a "Toets"
+tapkey 2 100
+wait 50
+expect ha_what 1
+expect ha_number 2
+expect ha_house 1
+tapkey 1 100
+wait 50
+expect ha_what 2
+expect ha_number 1
+tapkey 26 100
+wait 50
+expect ha_house 2
+expect ha_keys 1
+# a knob: its last stand always arrives; a knob without a lamp says nothing to the house
+turn K1 5
+wait 400
+expect ha_what 3
+expect ha_number 1
+expect ha_hvalue 60
+turn K2 5
+wait 400
+expect ha_number 1
+# (what Home Assistant says of the knob while a hand is on it is old news; later it is not)
+sysex F0 7D 45 05 01 00 14 41 F7
+wait 50
+expect knob1 60
+wait 4500
+sysex F0 7D 45 05 01 00 14 41 F7
+wait 50
+expect knob1 20
+# the symphony: PLAY, and Home Assistant's switch
+peakreset
+tap PLAY
+wait 2000
+expect playing 1
+expect ha_symphony 1
+expect steps >1
+expect movement 0
+expect peak_db_min -45
+expect peak_db_max -1
+# more power: at a next phrase, another movement
+sysex F0 7D 45 07 5F 20 00 F7
+wait 14000
+expect movement 3
+sysex F0 7D 45 08 00 F7
+wait 100
+expect playing 0
+expect ha_symphony 0
+# HOME: the keys as they were, and back
+tap HOME
+wait 50
+expect page 0
+tapkey 5 100
+wait 50
+expect ha_keys 2
+tap HOME
+wait 50
+expect page 3
+# without Home Assistant, and with it again: it asks anew
+sysex F0 7D 45 01 00 F7
+wait 200
+sysex F0 7D 45 01 01 F7
+wait 4000
+expect ha_hellos 5

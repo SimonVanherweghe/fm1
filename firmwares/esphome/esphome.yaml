@@ -17,6 +17,8 @@ logger:
 
 api:
   reboot_timeout: 0s           # zonder Home Assistant blijft de FM-1 gewoon aan
+  custom_services: true        # de acties huis_lampen en huis_status (components/fm1), voor de huissymfonie
+  homeassistant_services: true # de gebeurtenis esphome.fm1_huis: een toets of een regelaar van het huis
 
 fm1:
 
@@ -58,3 +60,7 @@ button:
   - platform: fm1
     name: Klaar
     tune: 2
+
+switch:
+  - platform: fm1
+    name: Symfonie             # de huissymfonie speelt (homeassistant/huissymfonie.yaml geeft haar het huis)

@@ -22,7 +22,54 @@ void FM1::setup() {
     this->chord_->publish_state("");
   if (this->text_ != nullptr)
     this->text_->publish_state("");
+  this->symphony(false);
+  this->register_service(&FM1::on_lamps_, "huis_lampen", {"namen", "standen", "regelaars", "regelstanden", "zwart"});
+  this->register_service(&FM1::on_status_, "huis_status", {"vermogen", "intensiteit", "labels", "waarden"});
 }
+static void list(int kind, const std::vector<std::string> &names, const std::vector<int32_t> &levels) {
+  int i = 0;
+  for (const auto &n : names) {
+    fm1p_house(kind, i, n.c_str(), static_cast<size_t>(i) < levels.size() ? static_cast<int>(levels[i]) : -1, "");
+    i++;
+  }
+  fm1p_house_n(kind, i);
+}
+void FM1::on_lamps_(std::vector<std::string> namen, std::vector<int32_t> standen, std::vector<std::string> regelaars,
+                    std::vector<int32_t> regelstanden, std::vector<std::string> zwart) {
+  list(HL_KNOB, regelaars, regelstanden);
+  list(HL_ROOM, zwart, {});
+  list(HL_LAMP, namen, standen);
+}
+void FM1::on_status_(int32_t vermogen, int32_t intensiteit, std::vector<std::string> labels,
+                     std::vector<std::string> waarden) {
+  int i = 0;
+  for (const auto &l : labels) {
+    fm1p_house(HL_STATUS, i, l.c_str(), 0, static_cast<size_t>(i) < waarden.size() ? waarden[i].c_str() : "");
+    i++;
+  }
+  fm1p_house_n(HL_STATUS, i);
+  fm1p_power(static_cast<int>(vermogen), static_cast<int>(intensiteit));
+}
+void FM1::house(const char *what, int number, int value) {
+  // (api::CustomAPIDevice::fire_homeassistant_event without its std::map, which port/device/cxxrt.cpp has not)
+  const std::string v[3] = {what, to_string(number), to_string(value)};
+  static const char *const KEY[3] = {"soort", "nummer", "waarde"};
+  api::HomeassistantActionRequest r;
+  r.service = ProgmemStringRef(StringRef("esphome.fm1_huis"));
+  r.is_event = true;
+  r.data.init(3);
+  for (int i = 0; i < 3; i++) {
+    auto &kv = r.data.emplace_back();
+    kv.key = ProgmemStringRef(StringRef(KEY[i]));
+    kv.value = ProgmemStringRef(StringRef(v[i]));
+  }
+  api::global_api_server->send_homeassistant_action(r);
+}
+void FM1::symphony(bool on) {
+  if (this->symphony_ != nullptr)
+    this->symphony_->publish_state(on);
+}
+void Symphony::write_state(bool state) { fm1p_symphony(state); }
 void FM1::key(int k) {
   if (this->keys_ != nullptr && k >= 0 && k < 27)
     this->keys_->trigger(KEY[k]);
@@ -67,4 +114,13 @@ extern "C" void esph_knob(int i, int value) {
 extern "C" void esph_chord(const char *name) {
   if (global_fm1 != nullptr)
     global_fm1->chord(name);
+}
+extern "C" void esph_house(int what, int number, int value) {
+  static const char *const WHAT[4] = {"hallo", "wit", "zwart", "regelaar"};
+  if (global_fm1 != nullptr && what >= 0 && what < 4)
+    global_fm1->house(WHAT[what], number, value);
+}
+extern "C" void esph_symphony(int on) {
+  if (global_fm1 != nullptr)
+    global_fm1->symphony(on != 0);
 }

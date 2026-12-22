@@ -1,0 +1,313 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# De blueprint van de huissymfonie: koppelt de FM-1 (firmware ESPHOME, vanaf 0.2) aan jouw lampen en metingen.
+# Hier staat niets van een echt huis in: wat jij invult, blijft in jouw Home Assistant.
+blueprint:
+  name: Huissymfonie op de FM-1
+  description: >-
+    Je huis als muziek op de M-VAVE FM-1. Het verbruik bepaalt hoe intens het stuk is, de lampen die aan zijn maken de
+    melodie. De witte toetsen schakelen lampen, de zwarte kamers of scènes, de regelaars dimmen, en het scherm toont hoe
+    het huis ervoor staat. Alles wat je niet invult, doet gewoon niets.
+  domain: automation
+  source_url: https://github.com/SimonVanherweghe/fm1/blob/main/firmwares/esphome/homeassistant/huissymfonie.yaml
+  homeassistant:
+    min_version: 2025.10.0
+  input:
+    toetsen:
+      name: Toetsen en melodie
+      input:
+        lampen:
+          name: Lampen op de witte toetsen
+          description: >-
+            Tot 16, van links (F3) naar rechts (G5). De volgorde hier is de volgorde op de toetsen; versleep ze om te
+            wisselen. Deze lampen maken ook de melodie, van laag naar hoog.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              reorder: true
+              filter:
+                - domain: [light, switch, input_boolean, fan]
+        zwart:
+          name: Zwarte toetsen
+          description: Tot 11, van links naar rechts. Een groep lampen, een scène, een script of een schakelaar.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              reorder: true
+              filter:
+                - domain: [light, switch, input_boolean, fan, scene, script]
+    knoppen:
+      name: Regelaars
+      input:
+        regelaars:
+          name: Regelaars K1 tot K4
+          description: >-
+            Tot 4, in volgorde. Een dimbare lamp, het volume van een speaker, een rolluik of een ventilator. Een lamp die
+            niet kan dimmen, gaat uit op 0 en anders aan.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              reorder: true
+              filter:
+                - domain: [light, switch, input_boolean, media_player, cover, fan]
+    energie:
+      name: Energie
+      input:
+        verbruik:
+          name: Verbruik van het huis
+          description: >-
+            Een meting in W of kW van wat het huis nu verbruikt. Kies je er meer, dan worden ze opgeteld. Ze bepaalt het
+            tempo, de klank en welk deel van de symfonie speelt.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: sensor
+                  device_class: power
+        rust:
+          name: Rustig huis
+          description: Bij dit verbruik of minder is de muziek het kalmst.
+          default: 200
+          selector:
+            number: {min: 10, max: 5000, step: 10, unit_of_measurement: W, mode: box}
+        storm:
+          name: Druk huis
+          description: Bij dit verbruik of meer is de muziek het hevigst.
+          default: 5000
+          selector:
+            number: {min: 100, max: 30000, step: 100, unit_of_measurement: W, mode: box}
+    scherm:
+      name: Scherm
+      input:
+        status:
+          name: Status op het scherm
+          description: Tot 6 waarden, elk met een korte naam (Zon, Buiten, Batterij ...).
+          default: []
+          selector:
+            object:
+              multiple: true
+              label_field: naam
+              description_field: entiteit
+              fields:
+                naam:
+                  label: Naam
+                  required: true
+                  selector:
+                    text:
+                entiteit:
+                  label: Entiteit
+                  required: true
+                  selector:
+                    entity:
+                omkeren:
+                  label: Teken omkeren (een meting die negatief telt)
+                  selector:
+                    boolean:
+    toestel:
+      name: FM-1
+      collapsed: true
+      input:
+        fm1:
+          name: Welke FM-1
+          description: Leeg laten mag, dan is het de FM-1 die Home Assistant kent. Enkel nodig als je er meer dan een hebt.
+          default: ""
+          selector:
+            device:
+              filter:
+                - integration: esphome
+
+mode: queued
+max: 30
+max_exceeded: silent
+trace:
+  stored_traces: 5
+
+triggers:
+  - trigger: event
+    event_type: esphome.fm1_huis
+    id: fm1
+  - trigger: state
+    entity_id: !input lampen
+    id: lampen
+  - trigger: state
+    entity_id: !input regelaars
+    id: lampen
+  - trigger: time_pattern
+    seconds: "/15"
+    id: status
+
+variables:
+  fm1_gekozen: !input fm1
+  lampen: !input lampen
+  zwart: !input zwart
+  regelaars: !input regelaars
+  verbruik: !input verbruik
+  rust: !input rust
+  storm: !input storm
+  status: !input status
+  # het toestel, en het begin van zijn acties: esphome.fm1_ en het einde van zijn MAC-adres
+  fm1: >-
+    {% set ns = namespace(d=fm1_gekozen) %}
+    {% if not ns.d %}
+      {% for e in integration_entities('esphome') if not ns.d %}
+        {% if device_id(e) and device_attr(device_id(e), 'model') == 'FM-1' %}{% set ns.d = device_id(e) %}{% endif %}
+      {% endfor %}
+    {% endif %}
+    {{ ns.d or '' }}
+  actie: >-
+    {% set ns = namespace(m='') %}
+    {% for c in (device_attr(fm1, 'connections') or []) if c[0] == 'mac' %}{% set ns.m = c[1] | replace(':', '') %}{% endfor %}
+    {{ 'esphome.fm1_' ~ ns.m[-6:] ~ '_huis' if fm1 and ns.m else '' }}
+  soort: "{{ trigger.event.data.soort if trigger.id == 'fm1' else '' }}"
+  nummer: "{{ trigger.event.data.nummer | int(0) if trigger.id == 'fm1' else 0 }}"
+  waarde: "{{ trigger.event.data.waarde | int(0) if trigger.id == 'fm1' else 0 }}"
+  doel: >-
+    {% set l = {'wit': lampen, 'zwart': zwart, 'regelaar': regelaars}.get(soort, []) %}
+    {{ l[nummer - 1] if 0 < nummer <= l | count else '' }}
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ actie != '' and (trigger.id != 'fm1' or trigger.event.data.device_id == fm1)
+         and device_entities(fm1) | reject('is_state', 'unavailable') | list | count > 0 }}
+
+actions:
+  - choose:
+      # een toets: omschakelen (met aan of uit, want niet elke schakelaar kent omschakelen)
+      - conditions: "{{ soort in ['wit', 'zwart'] and doel != '' }}"
+        sequence:
+          - action: "{{ doel.split('.')[0] }}.turn_{{ 'off' if is_state(doel, 'on') and not doel.startswith('script.') else 'on' }}"
+            target:
+              entity_id: "{{ doel }}"
+            continue_on_error: true
+      # een regelaar
+      - conditions: "{{ soort == 'regelaar' and doel != '' }}"
+        sequence:
+          - choose:
+              - conditions: "{{ doel.startswith('media_player.') }}"
+                sequence:
+                  - action: media_player.volume_set
+                    target:
+                      entity_id: "{{ doel }}"
+                    data:
+                      volume_level: "{{ waarde / 100 }}"
+                    continue_on_error: true
+              - conditions: "{{ doel.startswith('cover.') }}"
+                sequence:
+                  - action: cover.set_cover_position
+                    target:
+                      entity_id: "{{ doel }}"
+                    data:
+                      position: "{{ waarde }}"
+                    continue_on_error: true
+              - conditions: "{{ doel.startswith('fan.') }}"
+                sequence:
+                  - action: fan.set_percentage
+                    target:
+                      entity_id: "{{ doel }}"
+                    data:
+                      percentage: "{{ waarde }}"
+                    continue_on_error: true
+              - conditions: >-
+                  {{ waarde > 0 and doel.startswith('light.')
+                     and (state_attr(doel, 'supported_color_modes') or ['onoff']) | list != ['onoff'] }}
+                sequence:
+                  - action: light.turn_on
+                    target:
+                      entity_id: "{{ doel }}"
+                    data:
+                      brightness_pct: "{{ waarde }}"
+                    continue_on_error: true
+              - conditions: "{{ is_state(doel, 'on') != (waarde > 0) }}"
+                sequence:
+                  - action: "{{ doel.split('.')[0] }}.turn_{{ 'on' if waarde > 0 else 'off' }}"
+                    target:
+                      entity_id: "{{ doel }}"
+                    continue_on_error: true
+    default:
+      # de lampen: bij elke wijziging, en als de FM-1 ernaar vraagt
+      - if: "{{ trigger.id == 'lampen' or soort == 'hallo' }}"
+        then:
+          - variables:
+              standen: >-
+                {% set ns = namespace(l=[]) %}
+                {% for e in lampen[:16] + regelaars[:4] %}
+                  {% set s = states(e) %}
+                  {% if s in ['unavailable', 'unknown'] %}
+                    {% set v = -1 %}
+                  {% elif e.startswith('media_player.') %}
+                    {% set v = ((state_attr(e, 'volume_level') or 0) * 100) | round | int %}
+                  {% elif e.startswith('cover.') %}
+                    {% set v = state_attr(e, 'current_position') | int(100 if s == 'open' else 0) %}
+                  {% elif s != 'on' %}
+                    {% set v = 0 %}
+                  {% elif e.startswith('light.') and state_attr(e, 'brightness') is not none %}
+                    {% set v = [1, (state_attr(e, 'brightness') / 2.55) | round | int] | max %}
+                  {% elif e.startswith('fan.') %}
+                    {% set v = state_attr(e, 'percentage') | int(100) %}
+                  {% else %}
+                    {% set v = 100 %}
+                  {% endif %}
+                  {% set ns.l = ns.l + [v] %}
+                {% endfor %}
+                {{ ns.l }}
+              namen: >-
+                {% set ns = namespace(l=[]) %}
+                {% for e in lampen[:16] + regelaars[:4] + zwart[:11] %}{% set ns.l = ns.l + [state_attr(e, 'friendly_name') or e] %}{% endfor %}
+                {{ ns.l }}
+              nl: "{{ lampen[:16] | count }}"
+              nr: "{{ regelaars[:4] | count }}"
+          - action: "{{ actie }}_lampen"
+            data:
+              namen: "{{ namen[:nl] }}"
+              standen: "{{ standen[:nl] }}"
+              regelaars: "{{ namen[nl:nl + nr] }}"
+              regelstanden: "{{ standen[nl:] }}"
+              zwart: "{{ namen[nl + nr:] }}"
+            continue_on_error: true
+      # het verbruik en het scherm: om de 15 seconden
+      - if: "{{ trigger.id == 'status' or soort == 'hallo' }}"
+        then:
+          - variables:
+              vermogen: >-
+                {% set ns = namespace(w=0) %}
+                {% for e in verbruik if is_number(states(e)) %}
+                  {% set ns.w = ns.w + states(e) | float * {'kW': 1000, 'MW': 1000000}.get(state_attr(e, 'unit_of_measurement'), 1) %}
+                {% endfor %}
+                {{ ns.w | round | int }}
+              waarden: >-
+                {% set ns = namespace(l=[]) %}
+                {% for r in status[:6] %}
+                  {% set e = r.entiteit %}
+                  {% set d = e.split('.')[0] %}
+                  {% set s = state_attr(e, 'temperature') if d == 'weather' else state_attr(e, 'current_temperature') if d == 'climate' else states(e) %}
+                  {% set u = '°C' if d in ['weather', 'climate'] else state_attr(e, 'unit_of_measurement') or '' %}
+                  {% if is_number(s) %}
+                    {% set v = s | float * (-1 if r.omkeren | default(false) else 1) %}
+                    {% if u == 'W' and v | abs >= 1000 %}{% set v = v / 1000 %}{% set u = 'kW' %}{% endif %}
+                    {% set v = v | round(0 if u in ['W', '%'] else 1) %}
+                    {% set t = (v | int if v == v | int else v) ~ ('' if u in ['%', ''] else ' ') ~ u %}
+                    {% set t = t | replace('.', ',') %}
+                  {% elif s in ['unavailable', 'unknown', none] %}
+                    {% set t = '-' %}
+                  {% elif d == 'binary_sensor' and state_attr(e, 'device_class') in ['door', 'window', 'garage_door', 'opening'] %}
+                    {% set t = 'open' if s == 'on' else 'dicht' %}
+                  {% else %}
+                    {% set t = {'on': 'aan', 'off': 'uit', 'home': 'thuis', 'not_home': 'weg'}.get(s, s) %}
+                  {% endif %}
+                  {% set ns.l = ns.l + [t] %}
+                {% endfor %}
+                {{ ns.l }}
+          - action: "{{ actie }}_status"
+            data:
+              vermogen: "{{ vermogen }}"
+              # van rust (0) naar storm (100), elke verdubbeling van het verbruik een even grote stap
+              intensiteit: >-
+                {% set a = [rust | float, 1] | max %}{% set b = [storm | float, a + 1] | max %}
+                {{ ([0, [100, 100 * log([vermogen | float, a] | max / a) / log(b / a)] | min] | max) | round | int }}
+              labels: "{{ status[:6] | map(attribute='naam') | list }}"
+              waarden: "{{ waarden }}"
+            continue_on_error: true

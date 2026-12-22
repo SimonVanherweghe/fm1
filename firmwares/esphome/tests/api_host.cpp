@@ -2,7 +2,7 @@
 // The real ESPHome half (libesph.a: ESPHome, lwIP, port/) and wifi_ip.c on this computer, behind a TUN interface instead
 // of the radio (frames.c): tests/api_test.py talks to it with Home Assistant's own client. Root only (it makes the interface).
 //   api_host   the computer is 10.77.0.1, the FM-1 10.77.0.2; commands on stdin (key N, button N, knob I V, chord X,
-//              net 0|1), what Home Assistant did on stdout
+//              house WHAT N V, net 0|1), what Home Assistant did on stdout
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <linux/if_tun.h>
@@ -48,6 +48,15 @@ void fm1p_ip_out(const uint8_t *ip, uint32_t n) {
 void fm1p_text(const char *s) { printf("text %s\n", s); }
 void fm1p_knob(int k, int v) { printf("knob %d %d\n", k, v); }
 void fm1p_tune(int n) { printf("tune %d\n", n); }
+void fm1p_house(int list, int i, const char *name, int level, const char *value) {
+  printf("house %d %d %s %d %s\n", list, i, name, level, value);
+}
+void fm1p_house_n(int list, int n) { printf("house_n %d %d\n", list, n); }
+void fm1p_power(int watt, int intensity) { printf("power %d %d\n", watt, intensity); }
+void fm1p_symphony(int on) {
+  printf("symphony %d\n", on);
+  esph_symphony(on);
+}
 void fm1p_die(const char *why) {
   printf("die %s\n", why);
   abort();
@@ -117,7 +126,7 @@ int main(void) {
         if (ln < sizeof line - 1)
           line[ln++] = c;
       } else {
-        int x = 0, y = 0;
+        int x = 0, y = 0, z = 0;
         line[ln] = 0;
         ln = 0;
         if (sscanf(line, "key %d", &x) == 1)
@@ -128,6 +137,8 @@ int main(void) {
           esph_knob(x, y);
         else if (!strncmp(line, "chord ", 6))
           esph_chord(line + 6);
+        else if (sscanf(line, "house %d %d %d", &x, &y, &z) == 3)
+          esph_house(x, y, z);
         else if (sscanf(line, "net %d", &x) == 1)
           net(x);
       }

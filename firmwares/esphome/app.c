@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* ESPHOME: the FM-1 as an ESPHome device. ESPHome itself (esphome.yaml, components/fm1) is compiled apart by
  * port/build_port.py and runs in this main loop (esph.h); its TCP is lwIP's, over fm1-base's own Wi-Fi (wifi_ip.c). Here:
- * the screens, the Wi-Fi's password typed on the keys, the chord held, the sound of the keys and the tunes.
+ * the screens, the Wi-Fi's password typed on the keys, the chord held, the sound of the keys and the tunes. The house and
+ * its symphony are in house.h.
  * Part of the unity build (base/device/unity.c, base/host/plat_host.c), after the platform: gfx.c, announce.c and
  * wifi_own.c are in scope. */
 #include "esph.h"
+#include "house.h"
 
 /* ------------------------------------------------------------- helpers --- */
 static void text_cat(char *d, const char *s)
@@ -93,16 +95,18 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             lr[2u * i] += ((sine(vo[v].ph) + (sine(vo[v].ph * 2u) >> 2)) * (vo[v].amp >> 9)) >> 5;
         }
     }
-    for (i = 0; i < n; i++) {
-        const int32_t s = clamp(lr[2u * i], -8000000, 8000000);
-        lr[2u * i] = lr[2u * i + 1u] = (s >> 12) * (int32_t)master_q12;
-    }
+    for (i = 0; i < n; i++)
+        lr[2u * i] = lr[2u * i + 1u] = clamp(lr[2u * i], -8000000, 8000000);
+    house_render(lr, n);
+    for (i = 0; i < 2u * n; i++)
+        lr[i] = (lr[i] >> 12) * (int32_t)master_q12;
 }
 void app_panic(void)
 {
     uint32_t v;
     for (v = 0; v < NV; v++)
         vo[v].env = vo[v].amp = 0;
+    house_quiet();
 }
 
 /* the tunes of esphome.yaml's buttons: a note and its length in 10 ms, 0 a rest; ended by a length of 0 */
@@ -151,7 +155,7 @@ static int chord_of(uint32_t keys, char *t)      /* the chord's name in t; 0: no
 }
 
 /* ----------------------------------------------------------- interface --- */
-enum { PG_LIVE, PG_NETS, PG_PASS };
+enum { PG_LIVE, PG_NETS, PG_PASS, PG_HOUSE };
 #define NSET 4u
 static const char *const SETS[NSET] = {"abcdefghijklmnopqrstuvwxyz-", "ABCDEFGHIJKLMNOPQRSTUVWXYZ_",
                                        "0123456789.,!?@#&+=*/:;()-_", "$%^~`'\"<>[]{}\\| "};
@@ -161,7 +165,12 @@ static struct {
     char text[122];                      /* Home Assistant's text */
     char chord[12];
     int8_t last;                         /* the last key, -1 none */
-    uint8_t knob[4];
+    uint8_t knob[4], sent[4];
+    uint32_t t_turn[4], t_sent[4];       /* the house's knobs: last turned, last told to Home Assistant */
+    uint32_t t_press[NLAMP];             /* a lamp's key: its note has sounded already */
+    uint32_t t_hello, t_list, t_did;
+    uint8_t row_lamp, clients, hellos;
+    char did[2][NAMELEN];                /* what was last touched, and what became of it */
     char ssid[33], pass[64];             /* the network being joined; the password only while it is typed */
     char msg[2][24];
     uint32_t msg_until;
@@ -185,34 +194,42 @@ static void page_to(uint32_t p)
     plat_wifi_scanning(p == PG_NETS);
 }
 
+static uint32_t home(void) { return house.known ? PG_HOUSE : PG_LIVE; }
+
 /* what Home Assistant does (components/fm1) */
 static char ascii(uint32_t c)            /* U+00C0 .. U+00FF without their accents (the fonts have none) */
 {
     static const char T[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooooo/ouuuuypy";
     return c >= 0xC0u && c < 0x100u ? T[c - 0xC0u] : '?';
 }
-void fm1p_text(const char *s)
+static void plain(char *d, const char *s, uint32_t max)      /* UTF-8 as the fonts have it, at most max - 1 characters */
 {
     uint32_t n = 0;
-    while (*s && n < sizeof ui.text - 1u) {
+    while (*s && n < max - 1u) {
         const uint8_t c = (uint8_t)*s++;
         if (c < 0x80u) {
-            ui.text[n++] = (char)(c < 32u ? ' ' : c);
+            d[n++] = (char)(c < 32u ? ' ' : c);
         } else {
             uint32_t u = c & 0x1Fu;
             const int two = (c & 0xE0u) == 0xC0u;
             while (((uint8_t)*s & 0xC0u) == 0x80u)
                 u = u << 6 | ((uint8_t)*s++ & 0x3Fu);
-            ui.text[n++] = two ? ascii(u) : '?';
+            if (two && u == 0xB0u)       /* a degree sign: the unit's letter alone */
+                continue;
+            d[n++] = two ? ascii(u) : '?';
         }
     }
-    ui.text[n] = 0;
+    d[n] = 0;
+}
+void fm1p_text(const char *s)
+{
+    plain(ui.text, s, sizeof ui.text);
     ui.t_draw = plat_ms() - 1000u;
 }
 void fm1p_knob(int k, int v)
 {
     if (k >= 0 && k < 4)
-        ui.knob[k] = (uint8_t)clamp(v, 0, 100);
+        ui.knob[k] = ui.sent[k] = (uint8_t)clamp(v, 0, 100);
 }
 void fm1p_tune(int n)
 {
@@ -220,6 +237,82 @@ void fm1p_tune(int n)
         return;
     tune.p = TUNES[n - 1];
     tune.t = plat_ms();
+}
+
+/* the house (house.h) */
+static void did(const char *what, int level)
+{
+    ui.did[0][0] = ui.did[1][0] = 0;
+    text_cat(ui.did[0], what);
+    if (level <= 0 || level >= 100) {
+        text_cat(ui.did[1], level < 0 ? "?" : level ? "aan" : "uit");
+    } else {
+        int_cat(ui.did[1], (uint32_t)level);
+        text_cat(ui.did[1], "%");
+    }
+    ui.t_did = plat_ms() | 1u;
+}
+void fm1p_house(int list, int i, const char *name, int level, const char *value)
+{
+    const uint32_t now = plat_ms(), u = (uint32_t)i;
+    if (i < 0)
+        return;
+    level = clamp(level, -1, 100);
+    if (list == HL_LAMP && u < NLAMP) {
+        const int was = house.level[u];
+        plain(house.lamp[u], name, NAMELEN);
+        house.level[u] = (int8_t)level;
+        if (house.known && u < house.n_lamp && was >= 0 && level >= 0 && (was > 0) != (level > 0)) {
+            did(house.lamp[u], level);
+            if (!ui.t_press[u] || now - ui.t_press[u] > 3000u) {     /* (not again for the key just pressed) */
+                if (level)
+                    house.ring_on ^= 1u << u;
+                else
+                    house.ring_off ^= 1u << u;
+            }
+            ui.t_press[u] = 0;
+        }
+    } else if (list == HL_KNOB && u < NKNOB) {
+        plain(house.knob[u], name, NAMELEN);
+        if (level >= 0 && name[0] && (!ui.t_turn[u] || now - ui.t_turn[u] > 4000u)) {    /* (a hand on it wins) */
+            ui.t_turn[u] = 0;
+            if (ui.knob[u] != level)
+                esph_knob(i, level);
+            ui.knob[u] = ui.sent[u] = (uint8_t)level;
+        }
+    } else if (list == HL_ROOM && u < NROOM) {
+        plain(house.room[u], name, NAMELEN);
+    } else if (list == HL_STATUS && u < NSTAT) {
+        plain(house.label[u], name, NAMELEN);
+        plain(house.value[u], value, NAMELEN);
+    }
+}
+void fm1p_house_n(int list, int n)
+{
+    if (list == HL_LAMP) {
+        house.n_lamp = (uint8_t)clamp(n, 0, (int)NLAMP);
+        if (!house.known) {              /* the first word of the house: show it */
+            house.known = 1;
+            if (ui.page == PG_LIVE)
+                page_to(PG_HOUSE);
+        }
+    } else if (list == HL_KNOB) {
+        house.n_knob = (uint8_t)clamp(n, 0, (int)NKNOB);
+    } else if (list == HL_ROOM) {
+        house.n_room = (uint8_t)clamp(n, 0, (int)NROOM);
+    } else if (list == HL_STATUS) {
+        house.n_stat = (uint8_t)clamp(n, 0, (int)NSTAT);
+    }
+}
+void fm1p_power(int watt, int intensity)
+{
+    house.watt = clamp(watt, -99999, 99999);
+    house.intensity = (uint8_t)clamp(intensity, 0, 100);
+}
+void fm1p_symphony(int on)
+{
+    house.run = on != 0;
+    esph_symphony(on != 0);
 }
 
 /* the rest of what ESPHome asks of the FM-1 */
@@ -280,7 +373,7 @@ static void join(const char *pass)
     if (plat_wifi_join(ui.ssid, pass) < 0)
         app_say("WIFI", "LUKT NIET");
     pass_clear();
-    page_to(PG_LIVE);
+    page_to(home());
 }
 static void choose(void)                 /* the network at the cursor */
 {
@@ -311,16 +404,20 @@ static void press(uint32_t b)
     uint32_t n;
     if (b == B_GLO) {
         pass_clear();
-        page_to(ui.page == PG_LIVE ? PG_NETS : PG_LIVE);
+        page_to(ui.page == PG_LIVE || ui.page == PG_HOUSE ? PG_NETS : home());
         return;
     }
-    if (ui.page == PG_LIVE) {
+    if (ui.page == PG_LIVE || ui.page == PG_HOUSE) {
+        if (b == B_HOME && house.known)  /* the house, or the keys as they are */
+            page_to(ui.page == PG_LIVE ? PG_HOUSE : PG_LIVE);
+        if (b == B_PLAY && house.known)
+            fm1p_symphony(!house.run);
         esph_button((int)b);
         return;
     }
     if (b == B_HOME) {
         pass_clear();
-        page_to(PG_LIVE);
+        page_to(home());
     } else if (ui.page == PG_NETS) {
         if (b == B_SEL)
             choose();
@@ -339,6 +436,42 @@ static void press(uint32_t b)
             app_say("WACHTWOORD", "MINSTENS 8 TEKENS");
     }
 }
+static void house_key(uint32_t k)        /* a white key is a lamp, a black one a room or a scene */
+{
+    static const uint8_t WHITE[16] = PLAT_WHITE_KEYS, BLACK[11] = PLAT_BLACK_KEYS;
+    uint32_t i;
+    for (i = 0; i < 16u; i++)
+        if (WHITE[i] == k && i < house.n_lamp && house.lamp[i][0]) {
+            const int on = house.level[i] > 0;
+            ui.t_press[i] = plat_ms() | 1u;
+            if (on)
+                house.ring_off ^= 1u << i;
+            else
+                house.ring_on ^= 1u << i;
+            did(house.lamp[i], on ? 0 : 100);
+            esph_house(HE_WHITE, (int)i + 1, 0);
+            return;
+        }
+    for (i = 0; i < 11u; i++)
+        if (BLACK[i] == k && i < house.n_room && house.room[i][0]) {
+            did(house.room[i], 100);
+            ui.did[1][0] = 0;
+            note_on(53 + (int32_t)k);
+            esph_house(HE_BLACK, (int)i + 1, 0);
+            return;
+        }
+}
+static void house_knobs(uint32_t now)    /* a knob being turned: four times a second, and where it stops */
+{
+    uint32_t i;
+    for (i = 0; i < NKNOB; i++)
+        if (ui.sent[i] != ui.knob[i] && now - ui.t_sent[i] >= 250u) {
+            ui.sent[i] = ui.knob[i];
+            ui.t_sent[i] = now;
+            if (ui.page == PG_HOUSE && i < house.n_knob && house.knob[i][0])
+                esph_house(HE_KNOB, (int)i + 1, ui.knob[i]);
+        }
+}
 static void input(void)
 {
     const uint32_t keys = plat_keys(), btn = plat_buttons(), now = plat_ms();
@@ -353,13 +486,15 @@ static void input(void)
             continue;
         if (ui.page == PG_PASS) {
             type_key(i);
+        } else if (ui.page == PG_HOUSE) {
+            house_key(i);
         } else {
             note_on(53 + (int32_t)i);
             ui.last = (int8_t)i;
             esph_key((int)i, 1);
         }
     }
-    if (ui.page != PG_PASS && now - ui.t_keys >= 60u) {      /* (a hand's fingers do not land together) */
+    if (ui.page != PG_PASS && ui.page != PG_HOUSE && now - ui.t_keys >= 60u) {      /* (a hand's fingers do not land together) */
         const int is = chord_of(keys, t);
         if ((is || !keys) && !same(t, ui.chord)) {
             ui.chord[0] = 0;
@@ -377,17 +512,36 @@ static void input(void)
             const int32_t v = clamp(ui.knob[i] + 2 * d, 0, 100);
             if (v != ui.knob[i]) {
                 ui.knob[i] = (uint8_t)v;
+                ui.t_turn[i] = now | 1u;
                 esph_knob((int)i, v);
+                if (ui.page == PG_HOUSE && i < house.n_knob && house.knob[i][0])
+                    did(house.knob[i], v);
             }
         }
-    if ((d = plat_enc(EN_SELECT)) != 0 && ui.page == PG_NETS) {
+    house_knobs(now);
+    d = plat_enc(EN_SELECT);
+    if (d && ui.page == PG_HOUSE && house.n_lamp) {      /* the list of lamps: which key is which */
+        if (ui.t_list)
+            ui.row_lamp = (uint8_t)clamp(ui.row_lamp + d, 0, house.n_lamp - 1);
+        ui.t_list = now | 1u;
+        ui.t_draw = now - 1000u;
+    }
+    if (d && ui.page == PG_NETS) {
         for (; d > 0 && plat_wifi_found(ui.row + 1, 0, 0, 0); d--)
             ui.row++;
         for (; d < 0 && ui.row; d++)
             ui.row--;
         ui.all = 1;
     }
-    plat_leds(btn | (esph_clients() ? 1u << B_PLAY : 0u) | (ui.page != PG_LIVE ? 1u << B_GLO : 0u), keys);
+    {
+        static const uint8_t WHITE[16] = PLAT_WHITE_KEYS;
+        uint32_t lit = keys;
+        if (ui.page == PG_HOUSE)         /* the keys show the lamps */
+            for (i = 0; i < house.n_lamp; i++)
+                lit |= house.level[i] > 0 ? 1u << WHITE[i] : 0u;
+        plat_leds(btn | ((house.known ? house.run : esph_clients()) ? 1u << B_PLAY : 0u)
+                  | (ui.page == PG_NETS || ui.page == PG_PASS ? 1u << B_GLO : 0u), lit);
+    }
 }
 void app_input_only(void) { input(); }
 
@@ -402,7 +556,7 @@ static void header(void)                 /* 240 x 26: the name, and how it stand
         cv_text(8, 5, &FONT_S, ui.msg[0], C_HI);
         cv_text(232 - text_w(&FONT_S, ui.msg[1]), 5, &FONT_S, ui.msg[1], C_WHITE);
     } else {
-        cv_text(8, 5, &FONT_S, "ESPHome", RGB(24, 188, 242));
+        cv_text(8, 5, &FONT_S, ui.page == PG_HOUSE ? "Het huis" : "ESPHome", RGB(24, 188, 242));
         cv_text(232 - text_w(&FONT_S, s), 5, &FONT_S, s, esph_clients() ? RGB(80, 220, 120) : C_GRAY);
     }
     cv_rect(0, 25, 240, 1, C_LINE);
@@ -498,6 +652,118 @@ static void draw_live(void)
         cv_text(x + 50 - text_w(&FONT_S, t), 48, &FONT_S, t, C_WHITE);
         cv_rect(x, 70, 50, 8, C_LINE);
         cv_rect(x, 70, ui.knob[i] / 2, 8, RGB(24, 188, 242));
+    }
+    cv_blit(0, 140);
+}
+#define C_LAMP RGB(255, 190, 70)
+static void draw_lamps(void)             /* the list: a lamp's key, its name, how bright */
+{
+    static const uint8_t WHITE[16] = PLAT_WHITE_KEYS;
+    uint32_t i;
+    char t[8];
+    cv_begin(240, 112, C_BLACK);
+    for (i = 0; i < 4u; i++) {
+        const uint32_t r = (ui.row_lamp > 3u ? ui.row_lamp - 3u : 0u) + i;
+        const int32_t y = 4 + (int32_t)i * 26;
+        if (r >= house.n_lamp)
+            break;
+        if (r == ui.row_lamp)
+            cv_rect(4, y, 232, 24, C_LINE);
+        t[0] = 0;
+        text_cat(t, NOTE[(WHITE[r] + 5u) % 12u]);
+        int_cat(t, (WHITE[r] + 53u) / 12u - 1u);
+        cv_text(10, y + 3, &FONT_S, t, C_GRAY);
+        cv_text(42, y + 3, &FONT_S, house.lamp[r], r == ui.row_lamp ? C_WHITE : C_GRAY);
+        t[0] = 0;
+        if (house.level[r] > 0) {
+            int_cat(t, (uint32_t)house.level[r]);
+            text_cat(t, "%");
+        } else {
+            text_cat(t, house.level[r] ? "?" : "uit");
+        }
+        cv_text(230 - text_w(&FONT_S, t), y + 3, &FONT_S, t, house.level[r] > 0 ? C_LAMP : C_DIM);
+    }
+    cv_blit(0, 28);
+}
+static void fit(char *d, const felucca_font_t *f, const char *s, int32_t w)  /* s, cut where it gets wider than w */
+{
+    uint32_t n = 0;
+    while (s[n] && n < NAMELEN - 1u) {
+        d[n] = s[n];
+        d[++n] = 0;
+        if (text_w(f, d) > w) {
+            d[n - 1u] = 0;
+            return;
+        }
+    }
+    d[n] = 0;
+}
+static void draw_house(void)
+{
+    char t[24] = "";
+    uint32_t i, lit = 0, n = house.n_lamp;
+    const uint32_t now = plat_ms();
+    const int32_t w = house.watt < 0 ? -house.watt : house.watt;
+    for (i = 0; i < n; i++)
+        lit += house.level[i] > 0;
+    if (ui.t_list && now - ui.t_list > 6000u)
+        ui.t_list = 0;
+    if (ui.t_did && now - ui.t_did > 4000u)
+        ui.t_did = 0;
+    if (ui.t_list) {
+        draw_lamps();
+    } else {
+        cv_begin(240, 112, C_BLACK);
+        if (ui.text[0]) {
+            text_box();
+        } else {
+            if (house.watt < 0)
+                text_cat(t, "-");
+            int_cat(t, (uint32_t)w);
+            text_cat(t, " W");
+            cv_text(8, 4, &FONT_M, t, C_WHITE);
+            cv_text(232 - text_w(&FONT_S, MOVEMENT[house.movement]), 2, &FONT_S, MOVEMENT[house.movement],
+                    house.run ? C_HI : C_DIM);
+            t[0] = 0;
+            int_cat(t, lit);
+            text_cat(t, lit == 1u ? " lamp aan" : " lampen aan");
+            cv_text(232 - text_w(&FONT_S, t), 20, &FONT_S, t, lit ? C_LAMP : C_GRAY);
+            cv_rect(8, 42, 224, 4, C_LINE);      /* how hard the house works */
+            cv_rect(8, 42, 224 * house.intensity / 100, 4, RGB(80 + house.intensity * 175 / 100, 220 - house.intensity * 3 / 2, 110));
+            for (i = 0; i < house.n_stat; i++) { /* two columns of three */
+                const int32_t x = 8 + (int32_t)(i & 1u) * 116, y = 52 + (int32_t)(i / 2u) * 20;
+                char v[NAMELEN], l[NAMELEN];
+                fit(v, &FONT_S, house.value[i], 72);
+                fit(l, &FONT_S, house.label[i], 104 - text_w(&FONT_S, v));
+                cv_text(x, y, &FONT_S, l, C_GRAY);
+                cv_text(x + 108 - text_w(&FONT_S, v), y, &FONT_S, v, C_WHITE);
+            }
+        }
+        cv_blit(0, 28);
+    }
+    cv_begin(240, 100, C_BLACK);
+    for (i = 0; i < NLAMP; i++) {        /* the lamps as the white keys: the light stands as high as it is bright */
+        const int32_t x = (int32_t)i * 15, h = i < n && house.level[i] > 0 ? 6 + house.level[i] * 30 / 100 : 0;
+        const int now_on = house.run && house.step == i + 1u;
+        cv_rect(x, 0, 14, 38, i < n && house.lamp[i][0] ? RGB(38, 42, 50) : RGB(16, 18, 22));
+        if (h)
+            cv_rect(x + 1, 37 - h, 12, h, now_on ? C_WHITE : C_LAMP);
+    }
+    if (ui.t_did) {
+        fit(t, &FONT_S, ui.did[0], 170);
+        cv_text(8, 43, &FONT_S, t, C_WHITE);
+        cv_text(232 - text_w(&FONT_S, ui.did[1]), 43, &FONT_S, ui.did[1], C_LAMP);
+    } else {
+        text_mid(43, &FONT_S, !esph_clients() ? "Home Assistant is weg" : house.run ? "PLAY stopt de symfonie" : "PLAY start de symfonie", C_DIM);
+    }
+    for (i = 0; i < NKNOB; i++) {
+        const int32_t x = 8 + (int32_t)i * 58;
+        const int used = i < house.n_knob && house.knob[i][0];
+        fit(t, &FONT_XS, used ? house.knob[i] : "-", 52);
+        cv_text(x, 66, &FONT_XS, t, used ? C_GRAY : C_DIM);
+        cv_rect(x, 82, 50, 8, C_LINE);
+        if (used)
+            cv_rect(x, 82, ui.knob[i] / 2, 8, C_LAMP);
     }
     cv_blit(0, 140);
 }
@@ -602,6 +868,19 @@ void app_frame(void)
     input();
     tune_poll();
     esph_loop();
+    {                                    /* a new connection, or no word yet: ask Home Assistant for the house */
+        const uint8_t c = (uint8_t)(esph_clients() != 0);
+        if (c && !ui.clients) {          /* (it listens a moment after it connects: twice, 3 s apart) */
+            ui.hellos = 2;
+            ui.t_hello = now;
+        }
+        if (c && (ui.hellos || !house.known) && (int32_t)(now - ui.t_hello) >= 0) {
+            ui.hellos -= ui.hellos > 0;
+            ui.t_hello = now + (ui.hellos ? 3000u : 30000u);
+            esph_house(HE_HELLO, 0, 0);
+        }
+        ui.clients = c;
+    }
     ann_tick(now);
     if (ui.msg_until && (int32_t)(now - ui.msg_until) >= 0)
         ui.msg_until = 0;
@@ -614,10 +893,12 @@ void app_frame(void)
     if (ui.page == PG_PASS) {
         if (ui.all)
             draw_pass();
-    } else if (ui.all || now - ui.t_draw >= (ui.page == PG_LIVE ? 100u : 500u)) {
+    } else if (ui.all || now - ui.t_draw >= (ui.page == PG_NETS ? 500u : 100u)) {
         ui.t_draw = now;
         if (ui.page == PG_LIVE)
             draw_live();
+        else if (ui.page == PG_HOUSE)
+            draw_house();
         else
             draw_nets();
     }
@@ -654,6 +935,28 @@ int app_expect(const char *what, int *got)
         *got = (int)text_len(ui.text);
     else if (!strcmp(what, "pass_len"))
         *got = (int)text_len(ui.pass);
+    else if (!strcmp(what, "ha_house"))  /* the events of the house: how many, the last one's */
+        *got = (int)ha.house;
+    else if (!strcmp(what, "ha_what"))
+        *got = ha.what;
+    else if (!strcmp(what, "ha_number"))
+        *got = ha.number;
+    else if (!strcmp(what, "ha_hvalue"))
+        *got = ha.hvalue;
+    else if (!strcmp(what, "ha_hellos"))
+        *got = (int)ha.hellos;
+    else if (!strcmp(what, "ha_symphony"))
+        *got = ha.symphony;
+    else if (!strcmp(what, "playing"))
+        *got = house.run;
+    else if (!strcmp(what, "movement"))
+        *got = house.movement;
+    else if (!strcmp(what, "steps"))
+        *got = (int)house.steps;
+    else if (!strcmp(what, "lamps"))
+        *got = house.n_lamp;
+    else if (!strcmp(what, "knob2"))
+        *got = ui.knob[1];
     else if (!strcmp(what, "tune"))
         *got = tune.p != 0;
     else

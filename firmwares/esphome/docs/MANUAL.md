@@ -42,6 +42,7 @@ Zodra de FM-1 op je wifi zit, toont hij zijn adres.
 | Regelaar 1 tot 4 | K1 tot K4, van 0 tot 100. Ze werken in de twee richtingen |
 | Schermtekst | Wat op het scherm staat, tot 120 tekens. Leegmaken wist het |
 | Deurbel, Klaar | Speelt een deuntje op de FM-1 |
+| Symfonie | Schakelaar: de huissymfonie speelt |
 
 Een voorbeeld: speel een C-akkoord en de lamp gaat aan.
 
@@ -56,12 +57,86 @@ actions:
       entity_id: light.woonkamer
 ```
 
+## De huissymfonie
+
+![Het huis op het scherm](img/screen-huis.png)
+
+Je huis als muziek. **Het verbruik bepaalt hoe intens het stuk is, de lampen die aan zijn maken de melodie.** Met de
+toetsen schakel je lampen, met de regelaars dim je ze, en het scherm toont hoe je huis ervoor staat.
+
+### Instellen
+
+De koppeling met jouw lampen staat in Home Assistant, niet in de firmware. Een verse installatie is dus leeg.
+
+1. [Voeg de blueprint toe aan Home Assistant](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSimonVanherweghe%2Ffm1%2Fblob%2Fmain%2Ffirmwares%2Fesphome%2Fhomeassistant%2Fhuissymfonie.yaml).
+2. Maak er een automatisering van en kies je lampen, regelaars, verbruik en wat op het scherm komt. Wat je leeg laat,
+   doet niets.
+3. Bewaar. Binnen een halve minuut verschijnt het huis op de FM-1.
+
+Je hoeft de FM-1 zelf niet te kiezen als je er maar een hebt. Later iets wisselen doe je in dezelfde automatisering; de
+FM-1 volgt vanzelf.
+
+**Met een presetbestand:** de ingevulde automatisering is gewoon tekst. Kies in de editor **Bewerken als YAML** om ze te
+bewaren of te plakken. Er staan de namen van je lampen in, dus deel ze niet zomaar.
+
+```yaml
+alias: Huissymfonie
+use_blueprint:
+  path: SimonVanherweghe/huissymfonie.yaml
+  input:
+    lampen: [light.keuken, light.eettafel]       # witte toetsen, tot 16
+    zwart: [light.alle_lampen, scene.film]       # zwarte toetsen, tot 11
+    regelaars: [light.eettafel]                  # K1 tot K4
+    verbruik: [sensor.verbruik]                  # in W of kW
+    rust: 200                                    # W: de muziek is het kalmst
+    storm: 5000                                  # W: de muziek is het hevigst
+    status:                                      # tot 6 waarden op het scherm
+      - naam: Buiten
+        entiteit: weather.home
+```
+
+### Spelen
+
+| Wat | Doet |
+| --- | --- |
+| PLAY | Start en stopt de symfonie. In Home Assistant is dat de schakelaar **Symfonie** |
+| Witte toetsen | Elk een lamp, van links naar rechts. De toets licht op als de lamp aan is, en je hoort haar noot |
+| Zwarte toetsen | Een groep, scène of script |
+| K1 tot K4 | Dimmen, of het volume van een speaker, een rolluik, een ventilator |
+| SELECT draaien | Toont welke lamp op welke toets zit |
+| HOME | Wisselt tussen het huis en het gewone scherm, waar de toetsen en akkoorden weer de entiteiten van hierboven zijn |
+
+![Welke lamp op welke toets](img/screen-lampen.png)
+
+### De muziek
+
+Elke lamp heeft haar eigen noot: links laag, rechts hoog. De melodie gaat in zestien stappen langs alle lampen. Een lamp
+die aan is klinkt, een lamp die uit is laat een stilte. Hoe feller de lamp, hoe luider. Is alles donker, dan blijft er
+af en toe een verre noot over.
+
+Het verbruik bepaalt het tempo, hoe open de klank is, en welk deel speelt:
+
+| Deel | Intensiteit | Klank |
+| --- | --- | --- |
+| I Nachtstuk | tot 25 % | Trage akkoorden, een bas en de lampen |
+| II Andante | tot 55 % | De melodie krijgt een lagere tweede stem |
+| III Allegro | tot 80 % | Gebroken akkoorden en een zachte pauk |
+| IV Storm | vanaf 80 % | Donkerder akkoorden en een pauk op de tel |
+
+Een nieuw deel begint altijd bij het begin van een zin, dus tot tien seconden na de verandering.
+
+### Privé
+
+De namen en standen van je lampen komen over je wifi en blijven enkel in het geheugen tot je de FM-1 uitzet. Ze staan
+niet in de firmware en worden niet bewaard. Omdat de verbinding niet versleuteld is, kan wie op je wifi zit ze wel zien.
+
 ## Goed om te weten
 
 - **De verbinding met Home Assistant is nog niet versleuteld.** Wie op je wifi zit, kan meelezen en de FM-1 bedienen.
   Gebruik hem dus op je thuisnetwerk, en niet voor iets als een deurslot of een alarm.
 - Bluetooth MIDI staat uit in deze firmware: de radio is er voor de wifi.
-- Na het opstarten staan de regelaars op 0 en is de tekst leeg.
+- Na het opstarten staan de regelaars op 0, is de tekst leeg en speelt de symfonie niet.
+- Staat er een Schermtekst, dan komt die in de plaats van het verbruik en de status. Maak hem leeg om het huis weer te zien.
 - Updaten doe je met de installer, niet vanuit Home Assistant of het ESPHome-dashboard.
 - De toetsen klinken zacht mee. Het volume regel je met MASTER.
 

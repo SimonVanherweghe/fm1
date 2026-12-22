@@ -15,6 +15,9 @@ void esph_key(int key, int down);                            /* 0 (F3) .. 26 (G5
 void esph_button(int b);                                     /* B_*: pressed */
 void esph_knob(int k, int value);                            /* knob 0..3 turned: 0..100 */
 void esph_chord(const char *name);                           /* "" when let go */
+enum { HE_HELLO, HE_WHITE, HE_BLACK, HE_KNOB };
+void esph_house(int what, int number, int value);            /* the event esphome.fm1_huis: HE_*, 1.., a knob's 0..100 */
+void esph_symphony(int on);                                  /* it plays or not: the switch in Home Assistant */
 int esph_clients(void);                                      /* Home Assistant connections */
 /* the memory ESPHome and lwIP allocate from (port/device/libc.c): the app's, in the pool */
 extern uint32_t esph_heap[];
@@ -28,6 +31,12 @@ void fm1p_ip_out(const uint8_t *ip, uint32_t n);             /* an IPv4 packet t
 void fm1p_text(const char *s);                               /* the text on the screen */
 void fm1p_knob(int k, int value);                            /* Home Assistant set a knob */
 void fm1p_tune(int n);
+/* the house, as Home Assistant's actions huis_lampen and huis_status tell it: each list entry by entry, then its length */
+enum { HL_LAMP, HL_KNOB, HL_ROOM, HL_STATUS };
+void fm1p_house(int list, int i, const char *name, int level, const char *value);   /* level: -1 not known, 0 off .. 100 */
+void fm1p_house_n(int list, int n);
+void fm1p_power(int watt, int intensity);                    /* intensity 0..100 */
+void fm1p_symphony(int on);
 void fm1p_die(const char *why);                              /* no way on (out of memory): the crash screen */
 #define ESPH_MTU 544u                                        /* wifi_own.c's transmit buffer: 576 B, 32 of headers */
 #ifdef __cplusplus

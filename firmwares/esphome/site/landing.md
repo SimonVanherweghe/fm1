@@ -3,6 +3,10 @@
 Je M-VAVE FM-1 als ESPHome-apparaat in Home Assistant. Toetsen, knoppen, regelaars en akkoorden sturen je
 automatiseringen aan, en Home Assistant zet tekst op het scherm en speelt een deuntje.
 
+Nieuw: de **huissymfonie**. Je verbruik bepaalt hoe intens de muziek is, de lampen die aan zijn maken de melodie, en de
+toetsen en regelaars bedienen je lampen.
+
+![Het huis op het scherm](manual/img/screen-huis.png "Huissymfonie")
 ![Een tekst van Home Assistant](manual/img/screen-tekst.png "ESPHOME")
 
 Dit is versie {{VERSION}}, een proefversie. Installeren is op eigen risico; de installer kan de firmware van M-VAVE
