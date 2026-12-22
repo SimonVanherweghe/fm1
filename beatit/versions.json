@@ -1,0 +1,12 @@
+[
+ {
+  "version": "0.1.0",
+  "date": "2026-12-22 08:58",
+  "commit": "d1302b70437f7b4361ea62c0d4ea5139a0bb0777",
+  "changes": [
+   "beatit: nieuwe firmware, muziek op je stappen en je hartslag",
+   "klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site"
+  ],
+  "package": "beatit-0.1.0.fwsc"
+ }
+]
