@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.5.0",
+  "date": "2026-12-22 19:15",
+  "commit": "b4bd641cad58702d9fb559818eb107807924232e",
+  "changes": [
+   "esphome: everything in English: screens, manual, blueprint and the entities in Home Assistant (new names)"
+  ],
+  "package": "m-bootloader-2.4.fwsc"
+ },
+ {
   "version": "0.4.0",
   "date": "2026-12-22 18:18",
   "commit": "342e932e80058490b650c53d1201f583bb3f258d",

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESPHOME: ESPHome: manual</title>
+<meta name="description" content="ESPHome: manual for ESPHOME, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="fm1-look">
+:root,:root[data-theme="light"]{--paper:#ffffff;--sheet:#f3f6f9;--rule:#d5dee7;--ink:#16242f;--muted:#546575;--hot:#4a6c8c;--hot-t:#e1eaf3;--cool:#4a6c8c;--cool-t:#f3f6f9;--hot-ink:#335a80;--logo:#15485d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}
+h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">ESPHOME</a>
+<h1>ESPHome: manual</h1>
+<p>With this firmware your M-VAVE FM-1 is an ESPHome device. Home Assistant finds it on your Wi-Fi by itself. <strong>The keys, buttons, knobs and chords become entities</strong> you build automations on, and Home Assistant puts text on the screen, turns the knobs and plays a tune.</p>
+<div class="figs"><figure class="shot"><img src="img/screen-tekst.png" alt="A text from Home Assistant" loading="lazy"><figcaption>A text from Home Assistant</figcaption></figure></div>
+<p>This is a <strong>trial version</strong>. It has been tested in a simulator, and with the software Home Assistant uses to talk to ESPHome.</p>
+<h2 id="on-your-wi-fi">On your Wi-Fi</h2>
+<div class="figs"><figure class="shot"><img src="img/screen-netwerken.png" alt="The networks nearby" loading="lazy"><figcaption>The networks nearby</figcaption></figure></div>
+<ol><li>Press <strong>GLO</strong>. After a few seconds the networks are in the list.</li><li>Pick yours with <strong>SELECT</strong> and press <strong>SEL</strong>.</li><li>Type the password on the keys. The screen shows which key is which character. <strong>SEL</strong> switches between small letters, capitals, digits and punctuation. <strong>OCT-</strong> erases the last character.</li><li>Press <strong>PLAY</strong>.</li></ol>
+<div class="figs"><figure class="shot"><img src="img/screen-wachtwoord.png" alt="Typing the password" loading="lazy"><figcaption>Typing the password</figcaption></figure></div>
+<p>The FM-1 remembers the network and connects to it by itself the next time. It does not keep the password, only the key calculated from it, and that stays on your FM-1. The network has to be 2.4 GHz, with WPA2.</p>
+<h2 id="in-home-assistant">In Home Assistant</h2>
+<p>Once the FM-1 is on your Wi-Fi, it shows its address.</p>
+<div class="figs"><figure class="shot"><img src="img/screen-verbonden.png" alt="Ready to be added" loading="lazy"><figcaption>Ready to be added</figcaption></figure></div>
+<ol><li>In Home Assistant, go to <strong>Settings &gt; Devices &amp; services</strong>. The FM-1 is among the discovered devices.</li><li>Click <strong>Add</strong>. If it is not there, choose the <strong>ESPHome</strong> integration yourself and enter the address on the screen, with port 6053.</li><li>The top right of the FM-1 now says <strong>Home Assistant</strong>, and PLAY lights up.</li></ol>
+<div class="table" tabindex="0" role="region" aria-label="Table: In Home Assistant (Entity, What it is)"><table><thead><tr><th>Entity</th><th>What it is</th></tr></thead><tbody><tr><td>Key</td><td>An event for every key, with the note: <code>f3</code> to <code>g5</code></td></tr><tr><td>Button</td><td>An event for every button: <code>play</code>, <code>rec</code>, <code>sel</code>, <code>arp</code>, <code>oct+</code> ... All buttons but GLO</td></tr><tr><td>Chord</td><td>The chord you are holding: <code>Cmaj7</code>, <code>Am</code>, <code>G7</code> ... Empty when you let go</td></tr><tr><td>Knob 1 to 4</td><td>K1 to K4, from 0 to 100. They work both ways</td></tr><tr><td>Screen text</td><td>What is on the screen, up to 120 characters. Emptying it clears the screen</td></tr><tr><td>Doorbell, Done</td><td>Play a tune on the FM-1</td></tr><tr><td>Symphony</td><td>Switch: the house symphony plays</td></tr></tbody></table></div>
+<p>An example: play a C chord and the light comes on.</p>
+<pre tabindex="0" role="region" aria-label="Command: In Home Assistant"><code>triggers:
+  - trigger: state
+    entity_id: sensor.fm_1_chord       # look up the right name at the device
+    to: "C"
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.living_room</code></pre>
+<h3 id="updating-from-0-4-or-older">Updating from 0.4 or older</h3>
+<p>Until 0.4 the entities had Dutch names (Toets, Knop, Akkoord, Regelaar, Schermtekst, Deurbel, Klaar, Symfonie). Home Assistant knows an ESPHome entity by its name, so after the update it adds new ones. If you use the old ones in an automation or on a dashboard, choose the new ones there. You can delete the old ones once they are unavailable.</p>
+<p>The house symphony keeps working as it is: its event, its actions and the blueprint's settings have not changed. To get the blueprint's texts in English too, choose <strong>Re-import blueprint</strong> in Home Assistant.</p>
+<h2 id="the-house-symphony">The house symphony</h2>
+<div class="figs"><figure class="shot"><img src="img/screen-huis.png" alt="The house on the screen" loading="lazy"><figcaption>The house on the screen</figcaption></figure></div>
+<p>Your house as music. <strong>The power use sets how intense the piece is, and every light that is on is a player.</strong> You choose from five symphonies. The keys switch your lights, the knobs dim them, and the screen shows how your house is doing.</p>
+<h3 id="setting-it-up">Setting it up</h3>
+<p>The link with your lights is in Home Assistant, not in the firmware. So a fresh installation is empty.</p>
+<ol><li><a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSimonVanherweghe%2Ffm1%2Fblob%2Fmain%2Ffirmwares%2Fesphome%2Fhomeassistant%2Fhuissymfonie.yaml">Add the blueprint to Home Assistant</a>.</li><li>Make an automation from it and choose your lights, knobs, power use and what goes on the screen. Whatever you leave empty does nothing.</li><li>Save. Within half a minute the house appears on the FM-1.</li></ol>
+<p>You do not have to choose the FM-1 itself if you have only one. To change something later, use the same automation; the FM-1 follows by itself.</p>
+<p><strong>With a preset file:</strong> the filled-in automation is plain text. Choose <strong>Edit in YAML</strong> in the editor to keep it or to paste one. It holds the names of your lights, so think before you share it. The settings have Dutch keys; keep them as they are.</p>
+<pre tabindex="0" role="region" aria-label="Command: Setting it up"><code>alias: House symphony
+use_blueprint:
+  path: SimonVanherweghe/huissymfonie.yaml
+  input:
+    lampen: [light.kitchen, light.dining_table]  # white keys, up to 16
+    zwart: [light.all_lights, scene.movie]       # black keys, up to 11
+    regelaars: [light.dining_table]              # K1 to K4
+    verbruik: [sensor.power_use]                 # in W or kW
+    rust: 200                                    # W: the music is at its calmest
+    storm: 5000                                  # W: the music is at its wildest
+    status:                                      # up to 6 values on the screen
+      - naam: Outside
+        entiteit: weather.home</code></pre>
+<h3 id="playing">Playing</h3>
+<div class="table" tabindex="0" role="region" aria-label="Table: Playing (What, Does)"><table><thead><tr><th>What</th><th>Does</th></tr></thead><tbody><tr><td>PLAY</td><td>Starts and stops the symphony. In Home Assistant that is the switch <strong>Symphony</strong></td></tr><tr><td>White keys</td><td>A light each, from left to right. The key lights up when the light is on, and you hear its instrument</td></tr><tr><td>Black keys</td><td>A group, scene or script</td></tr><tr><td>K1 to K4</td><td>Dim, or set a speaker's volume, a blind, a fan</td></tr><tr><td>Turning PRESET, or SEL</td><td>Chooses another symphony</td></tr><tr><td>Turning SELECT</td><td>Shows which light is on which key, and which instrument it plays</td></tr><tr><td>HOME</td><td>Switches between the house and the ordinary screen, where the keys and chords are the entities above again</td></tr></tbody></table></div>
+<div class="figs"><figure class="shot"><img src="img/screen-lampen.png" alt="Which light is on which key" loading="lazy"><figcaption>Which light is on which key</figcaption></figure></div>
+<h3 id="choosing-the-symphony">Choosing the symphony</h3>
+<div class="figs"><figure class="shot"><img src="img/screen-symfonie.png" alt="Choosing a symphony" loading="lazy"><figcaption>Choosing a symphony</figcaption></figure></div>
+<p>Turn <strong>PRESET</strong> or press <strong>SEL</strong> while the house is on the screen. The music fades for a moment and goes on in the new symphony. The FM-1 remembers your choice.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Choosing the symphony (Symphony, Sound)"><table><thead><tr><th>Symphony</th><th>Sound</th></tr></thead><tbody><tr><td>Night Light</td><td>Slow and wide: piano, harp, strings and flute</td></tr><tr><td>Clockwork</td><td>Short patterns on marimba and piano that slide past each other</td></tr><tr><td>Neon City</td><td>Synths, a driving bass and a drum machine</td></tr><tr><td>Blue Room</td><td>Jazz with swing: vibraphone, walking bass, electric piano and brushes</td></tr><tr><td>Winter Waltz</td><td>Three beats: music box, pizzicato, orchestra and bells</td></tr></tbody></table></div>
+<h3 id="the-music">The music</h3>
+<p><strong>Every light is a player.</strong> In each symphony it has its own instrument and its own role: the melody, an answer to it, chords, broken chords, the bass or the drums. Turn SELECT to see which light plays what. When a light goes on, its player joins in with a run. When it goes off, the player drops out. The brighter the light, the louder.</p>
+<p>The players listen to each other:</p>
+<ul><li>The melody is made by all the lights that are on. So another combination gives another melody.</li><li>When two lights have the melody, they take turns, play together, or one follows the other in canon.</li><li>A light with an answer waits for a silence and then repeats the end of the melody.</li><li>When nothing changes in the house, the melody still changes little by little. The chords and the key change too.</li></ul>
+<p>A white bar above a key shows that the light is playing now. With many lights on, they take turns. When all is dark, the house itself goes on playing softly.</p>
+<p>The power use sets the tempo, how open the sound is, how many players play at once, and which movement plays:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: The music (Movement, Intensity, Sound)"><table><thead><tr><th>Movement</th><th>Intensity</th><th>Sound</th></tr></thead><tbody><tr><td>I Nocturne</td><td>up to 25 %</td><td>Few players, a lot of space</td></tr><tr><td>II Andante</td><td>up to 55 %</td><td>A quiet ensemble</td></tr><tr><td>III Allegro</td><td>up to 80 %</td><td>Busier melody and rhythm</td></tr><tr><td>IV Storm</td><td>from 80 %</td><td>Almost everyone plays, with full drums or timpani</td></tr></tbody></table></div>
+<p>A new movement always starts at the beginning of a phrase, so up to twenty seconds after the change. If the FM-1 runs short of computing power, for example together with a Bluetooth speaker, it leaves out a few notes by itself.</p>
+<h3 id="privacy">Privacy</h3>
+<p>The names and states of your lights come over your Wi-Fi and stay only in memory until you switch the FM-1 off. They are not in the firmware and are not saved. Because the connection is not encrypted, anyone on your Wi-Fi can see them.</p>
+<h2 id="on-a-bluetooth-speaker">On a Bluetooth speaker</h2>
+<div class="figs"><figure class="shot"><img src="img/screen-speaker.png" alt="A speaker connected" loading="lazy"><figcaption>A speaker connected</figcaption></figure></div>
+<p>The FM-1's sound can go to a Bluetooth speaker or headphones, while the Wi-Fi and Home Assistant stay connected. <strong>This is a trial:</strong> Wi-Fi and Bluetooth share one antenna, and together they have not been tested on a real FM-1 yet. So the sound may stutter, or the connection with Home Assistant may drop for a moment.</p>
+<ol><li>Put the speaker in pairing mode. Its manual tells you how.</li><li>Press <strong>GLO</strong> for the networks and <strong>GLO</strong> again for the speakers. After a few seconds they are in the list.</li><li>Pick yours with <strong>SELECT</strong> and press <strong>SEL</strong>. The first time this can take half a minute.</li><li>When it says <strong>Playing on the speaker</strong>, press <strong>HOME</strong> and start the symphony with PLAY.</li></ol>
+<div class="table" tabindex="0" role="region" aria-label="Table: On a Bluetooth speaker (What, Does)"><table><thead><tr><th>What</th><th>Does</th></tr></thead><tbody><tr><td>SEL on the speaker that is playing</td><td>Disconnects it</td></tr><tr><td>OCT-</td><td>Forgets the speaker</td></tr><tr><td>BT next to the name at the top</td><td>The sound goes to the speaker. In red: it dropped out and the FM-1 is trying again</td></tr></tbody></table></div>
+<ul><li>While the speaker plays, the FM-1 itself is silent. MASTER also sets the volume on the speaker.</li><li>You hear everything up to half a second later. That is fine for the symphony, but not for playing yourself.</li><li>The FM-1 remembers four speakers, but does not connect by itself after switching on. That way it does not take over your speaker. Press GLO twice and then SEL; the last speaker is at the top.</li><li>If the speaker drops out, the FM-1 keeps trying for a good two minutes. After that Bluetooth goes off.</li><li>A speaker that only works over Wi-Fi will not work.</li><li>Does it stutter? Move the FM-1 closer to the speaker and to your router. If that does not help, disconnect the speaker: then the antenna is all the Wi-Fi's again.</li></ul>
+<h2 id="good-to-know">Good to know</h2>
+<ul><li><strong>The connection with Home Assistant is not encrypted yet.</strong> Anyone on your Wi-Fi can read along and control the FM-1. So use it on your home network, and not for things like a door lock or an alarm.</li><li>Bluetooth MIDI is off in this firmware. Bluetooth is only for a speaker, and is off as long as there is none.</li><li>After switching on, the knobs are at 0, the text is empty and the symphony is not playing.</li><li>A Screen text takes the place of the power use and the status. Empty it to see the house again.</li><li>Update with the installer, not from Home Assistant or the ESPHome dashboard.</li><li>The keys sound softly as you play. MASTER sets the volume.</li></ul>
+<h2 id="changing-it-yourself">Changing it yourself</h2>
+<p>The names, the entities and the rest are in <code>firmwares/esphome/esphome.yaml</code>, an ordinary ESPHome file. After a change GitHub builds the firmware again. Many parts of ESPHome that need no hardware of their own should work, but only what is here has been tested. Never put a password or a key in that file, because it is public.</p>
+<h2 id="licence">Licence</h2>
+<p>ESPHome is GPL-3.0, and so this firmware as a whole is too. The source code is on <a href="https://github.com/SimonVanherweghe/fm1/tree/main/firmwares/esphome">GitHub</a>. lwIP is by the Swedish Institute of Computer Science (Adam Dunkels and others), under a BSD licence; the text is in <a href="https://github.com/SimonVanherweghe/fm1/blob/main/firmwares/esphome/port/lwip/COPYING">port/lwip/COPYING</a>.</p>
+</main>
+</div>
+</body>
+</html>

@@ -57,6 +57,12 @@
   button.plain { background: none; color: var(--fg); border: 1px solid var(--dim); }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
+<style id="fm1-look">
+:root,:root[data-theme="light"]{--bg:#ffffff;--fg:#16242f;--dim:#546575;--accent:#4a6c8c;--on-accent:#ffffff;--bad:#a3271b;--focus:#1f6fd1;--logo:#15485d;--link:#335a80;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--fg:#e9eff5;--dim:#9fb1c2;--accent:#8db4d8;--on-accent:#0f1d2a;--bad:#ff8a73;--focus:#79adff;--logo:#b9d6e8;--link:#9cc3e6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--fg:#e9eff5;--dim:#9fb1c2;--accent:#8db4d8;--on-accent:#0f1d2a;--bad:#ff8a73;--focus:#79adff;--logo:#b9d6e8;--link:#9cc3e6;color-scheme:dark}
+h1,h2{color:var(--logo)}a{color:var(--link)}
+</style>
 </head>
 <body>
 <main>

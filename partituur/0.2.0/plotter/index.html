@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect the plotter</title>
+<style>
+:root{--bg:#fff;--card:#f3f6f9;--line:#d5dee7;--fg:#16242f;--dim:#546575;--hi:#335a80;--ok:#335a80}   /* publish_site.py's LOOKS go over it */
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}h1{font-size:28px;margin:8px 0 4px}a{color:var(--hi)}
+.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.card h2{font-size:18px;margin:0 0 4px}.card p{margin:4px 0}.state{font-weight:600}.ok{color:var(--ok)}
+button{font:inherit;font-weight:600;padding:12px 16px;border:0;border-radius:10px;background:var(--hi);color:#fff;margin-top:8px}
+button:disabled{background:var(--line);color:var(--dim)}li{margin:4px 0}
+</style>
+<style id="fm1-look">
+:root,:root[data-theme="light"]{--bg:#ffffff;--card:#f3f6f9;--line:#d5dee7;--fg:#16242f;--dim:#546575;--hi:#335a80;--accent:#4a6c8c;--on-accent:#ffffff;--ok:#335a80;--logo:#15485d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--card:#18222c;--line:#2b3946;--fg:#e9eff5;--dim:#9fb1c2;--hi:#9cc3e6;--accent:#8db4d8;--on-accent:#0f1d2a;--ok:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--card:#18222c;--line:#2b3946;--fg:#e9eff5;--dim:#9fb1c2;--hi:#9cc3e6;--accent:#8db4d8;--on-accent:#0f1d2a;--ok:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}
+h1,h2{color:var(--logo)}button{border-radius:99px;background:var(--accent);color:var(--on-accent)}
+</style>
+</head>
+<body><main>
+<p><a href="../manual/">Manual</a></p>
+<h1>Connect the plotter</h1>
+<p class="dim">This page passes on what PARTITUUR draws on the FM-1 to an HP 7475A. Leave it open while you play.</p>
+<p id="no" hidden>This browser cannot do it. Use Chrome or Edge on a computer.</p>
+<div class="card"><h2>1. FM-1</h2>
+<p>Connect the FM-1, with PARTITUUR on it, by USB cable.</p>
+<p class="state" id="s-fm1">not connected yet</p>
+<button id="b-fm1">Connect the FM-1</button></div>
+<div class="card"><h2>2. Plotter</h2>
+<p>Plug the USB-to-RS232 cable into this computer and switch the plotter on. Then choose the serial port.</p>
+<p class="state" id="s-plot">not connected yet</p>
+<button id="b-plot">Choose the port</button></div>
+<div class="card"><h2>3. Play</h2>
+<p id="s-all">When both are connected, the FM-1 says "plotter ready".</p>
+<p class="dim">Sent to the plotter: <span id="n-out">0</span> bytes. Answer from the plotter: <span id="n-in">0</span> bytes.</p>
+<ul class="dim"><li>"plotter silent" on the FM-1: the plotter does not answer. Check the cable and the switches
+(<a href="../manual/">manual</a>).</li>
+<li>The page does not find the FM-1? Close other music programs: on Windows only one program at a time can use it.</li></ul></div>
+<script>
+"use strict";
+/* A pipe between two cables: SysEx 7D 50 01 <bytes> from the FM-1 to the serial port, what the plotter says back as
+ * 7D 50 02 <bytes>, and once a second 7D 50 03 <1: the port is open>, which the FM-1 answers with 7D 50 04
+ * (firmwares/partituur/plotter.h). */
+const $ = id => document.getElementById(id);
+let midi = null, fm1 = null, seen = 0, port = null, writer = null, nOut = 0, nIn = 0;
+
+function show() {
+  const f = Date.now() - seen < 3500;
+  $("s-fm1").textContent = f ? "connected" : midi ? "no FM-1 with PARTITUUR found" : "not connected yet";
+  $("s-fm1").classList.toggle("ok", f);
+  $("b-fm1").disabled = !!midi;
+  $("s-plot").textContent = writer ? "port open (9600 baud)" : "not connected yet";
+  $("s-plot").classList.toggle("ok", !!writer);
+  $("b-plot").disabled = !!writer;
+  $("n-out").textContent = nOut;
+  $("n-in").textContent = nIn;
+}
+function send(bytes) {
+  if (!midi) return;
+  const m = [0xF0, 0x7D, 0x50, ...bytes, 0xF7];
+  let to = [...midi.outputs.values()].filter(o => o.state === "connected");
+  const named = to.filter(o => /partituur/i.test(o.name || ""));
+  if (named.length) to = named;
+  if (fm1 && bytes[0] === 2 && to.some(o => o.name === fm1)) to = to.filter(o => o.name === fm1);
+  for (const o of to) try { o.send(m); } catch (e) { console.warn(e); }
+}
+function onMidi(e) {
+  const d = e.data;
+  if (d.length < 5 || d[0] !== 0xF0 || d[1] !== 0x7D || d[2] !== 0x50) return;
+  seen = Date.now();
+  fm1 = e.target.name;
+  if (d[3] === 1 && writer) {
+    const b = d.slice(4, d[d.length - 1] === 0xF7 ? -1 : undefined);
+    nOut += b.length;
+    writer.write(b).catch(closed);
+  }
+}
+async function startMidi() {
+  try {
+    const m = await navigator.requestMIDIAccess({ sysex: true });
+    const hook = () => { for (const i of m.inputs.values()) i.onmidimessage = onMidi; };
+    m.onstatechange = hook;
+    midi = m;
+    hook();
+    beat();
+  } catch (e) { $("s-fm1").textContent = "no permission for MIDI: " + e.message; }
+}
+function closed() {
+  const p = port;
+  port = writer = null;
+  show();
+  send([3, 0]);
+  if (p) p.close().catch(() => {});
+}
+async function openPort(p) {
+  try {
+    await p.open({ baudRate: 9600, dataBits: 8, stopBits: 1, parity: "none", flowControl: "none" });
+    await p.setSignals({ dataTerminalReady: true, requestToSend: true }).catch(() => {});
+  } catch (e) { $("s-plot").textContent = "the port does not open: " + e.message; return; }
+  port = p;
+  writer = p.writable.getWriter();
+  beat();
+  const r = p.readable.getReader();
+  try {
+    for (;;) {
+      const { value, done } = await r.read();
+      if (done) break;
+      nIn += value.length;
+      const b = [...value].map(c => c & 0x7F).filter(c => c === 13 || c >= 32);
+      for (let i = 0; i < b.length; i += 24) send([2, ...b.slice(i, i + 24)]);
+    }
+  } catch (e) { console.warn(e); }
+  r.releaseLock();
+  if (port === p) {
+    try { writer.releaseLock(); } catch (e) { console.warn(e); }
+    closed();
+  }
+}
+function beat() { send([3, writer ? 1 : 0]); show(); }
+
+if (!navigator.serial || !navigator.requestMIDIAccess) {
+  $("no").hidden = false;
+  $("b-fm1").disabled = $("b-plot").disabled = true;
+} else {
+  $("b-fm1").addEventListener("click", startMidi);
+  $("b-plot").addEventListener("click", async () => {
+    try { await openPort(await navigator.serial.requestPort()); } catch (e) { if (e.name !== "NotFoundError") console.warn(e); }
+  });
+  /* a worker's clock: a page in the background has its own timers slowed down */
+  const w = new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),1000)"], { type: "text/javascript" })));
+  w.onmessage = beat;
+  navigator.serial.getPorts().then(ps => { if (ps.length === 1) openPort(ps[0]); });
+  navigator.permissions.query({ name: "midi", sysex: true }).then(p => { if (p.state === "granted") startMidi(); }, () => {});
+}
+</script>
+</main></body></html>

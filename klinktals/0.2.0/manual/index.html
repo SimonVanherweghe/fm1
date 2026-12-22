@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KLINKTALS: KLINKTALS: manual</title>
+<meta name="description" content="KLINKTALS: manual for KLINKTALS, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="fm1-look">
+:root,:root[data-theme="light"]{--paper:#ffffff;--sheet:#f3f6f9;--rule:#d5dee7;--ink:#16242f;--muted:#546575;--hot:#4a6c8c;--hot-t:#e1eaf3;--cool:#4a6c8c;--cool-t:#f3f6f9;--hot-ink:#335a80;--logo:#15485d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}
+h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">KLINKTALS</a>
+<h1>KLINKTALS: manual</h1>
+<p>KLINKTALS turns your M-VAVE FM-1 into a practice device for learning to play music by ear. It plays a key, then a note, a short tune, a bass line or a chord. You play it back on the keys. Step by step you build the ear you need to work out songs you know at the piano by yourself.</p>
+<div class="figs"><figure class="shot"><img src="img/overview.png" alt="The menu, a theory page, a question and a right answer" loading="lazy"><figcaption>The menu, a theory page, a question and a right answer</figcaption></figure></div>
+<h2 id="the-method">The method</h2>
+<p>The lessons follow established methods of ear training:</p>
+<ul><li><strong>Functional ear training</strong> (Alain Benbassat): you hear every note in the context of a key, not on its own. You learn to recognise its <em>role</em> (do, re, mi, fa, sol, la, si ... or 1, 2, 3 ...). After a right answer you hear the note move home (to do), so you learn to feel the pull of each note.</li><li><strong>Kodály</strong>: the order of the notes. First do, sol, mi and la, then re (the pentatonic scale), and only then fa and si with their half steps.</li><li><strong>Gordon (Music Learning Theory)</strong>: hear first, name later. Short patterns, call and response.</li><li><strong>How pop and jazz musicians learn</strong> (Lucy Green, the jazz tradition): playing back hooks, bass lines and licks by ear.</li></ul>
+<h2 id="controls">Controls</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: Controls (Button, What it does)"><table><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>Your answer. A MIDI keyboard on USB or the TRS input works too.</td></tr><tr><td>SELECT (knob)</td><td>Picks a lesson in the menu, turns the theory pages, picks a row in the options</td></tr><tr><td>OCT- / OCT+</td><td>In the menu: previous / next series. In FREE PLAY: shift the octave</td></tr><tr><td>PLAY</td><td>Starts a lesson, plays the question again, plays the example of a theory page</td></tr><tr><td>ENV</td><td>Plays the full cadence (the key) and then the question again</td></tr><tr><td>EDIT</td><td>Hint: the answer is played slowly and shown on the keys (the question then does not count as right)</td></tr><tr><td>FX</td><td>The theory of the series</td></tr><tr><td>GLO</td><td>Options</td></tr><tr><td>HOME</td><td>Back to the menu</td></tr><tr><td>REC</td><td>On the result screen: the same lesson once more</td></tr><tr><td>MASTER</td><td>Volume</td></tr></tbody></table></div>
+<h2 id="a-lesson">A lesson</h2>
+<ol><li>Pick a lesson with SELECT and press PLAY. You see what the lesson asks.</li><li>Press PLAY. First you hear the key (a cadence, or briefly the chord of do), then the question.</li><li>"Your turn": play it back. Each box turns yellow when you have that note right.</li><li>A mistake? The FM-1 shows what you played ("You: D#, 1 semitone too high"), plays the answer for you and lights the right keys. Then you try again. That question no longer counts towards your score.</li><li>After 10 questions: 8 right = 1 star and passed, 9 = 2 stars, 10 = 3 stars. PLAY goes on to the next lesson.</li></ol>
+<p>Your progress is saved, also when you switch the FM-1 off.</p>
+<p>In the lessons on single notes, the notes of the lesson are dimly lit on the keyboard on the screen while you answer (not on the real keys): that way you also learn where they are.</p>
+<h2 id="the-series">The series</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: The series (Series, Lessons, What you learn)"><table><thead><tr><th>Series</th><th>Lessons</th><th>What you learn</th></tr></thead><tbody><tr><td>1 HOME KEY</td><td>1.1 - 1.7</td><td>One note in a key: do and sol, do mi sol, la, re (pentatonic), low sol and la, fa and si, any key</td></tr><tr><td>2 MOTIFS</td><td>2.1 - 2.6</td><td>Two, three and four notes in a row</td></tr><tr><td>3 POP HOOKS</td><td>3.1 - 3.4</td><td>Short hooks with rhythm, with leaps, in minor, longer hooks</td></tr><tr><td>4 BASS</td><td>4.1 - 4.5</td><td>Hearing the roots of chords: I and V, I IV V, the pop four (I V vi IV), all chords</td></tr><tr><td>5 CHORDS</td><td>5.1 - 5.4</td><td>Playing chords back in any position: major, minor, on any note</td></tr><tr><td>6 BLUES</td><td>6.1 - 6.5</td><td>Minor pentatonic, the blue note, licks, the blues bass, seventh chords</td></tr><tr><td>7 JAZZ</td><td>7.1 - 7.6</td><td>Chord tones, chromatic notes, ii-V-I, guide tones, maj7/m7/7, bebop enclosures</td></tr><tr><td>8 FREE</td><td>8.1</td><td>Free play: the screen shows note, interval and chord</td></tr></tbody></table></div>
+<p>Every series has theory pages (FX): the keyboard, do-re-mi, half and whole steps, the pentatonic scale, minor, chords and how they are built, the pop four, the blues, seventh chords, ii-V-I and guide tones. On those pages the keys in question light up and PLAY plays the example.</p>
+<h2 id="options-glo">Options (GLO)</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: Options (GLO) (Option, Values)"><table><thead><tr><th>Option</th><th>Values</th></tr></thead><tbody><tr><td>Key</td><td>always C (A for minor) / a new one each round / a new one each question</td></tr><tr><td>Octave</td><td>any (every C is right when C is asked) / counts</td></tr><tr><td>Context</td><td>short (the chord of do before each question; the full cadence in a new key) / full cadence before each question</td></tr><tr><td>Tempo</td><td>slow / normal / fast</td></tr><tr><td>Progress</td><td>PLAY erases all the stars</td></tr></tbody></table></div>
+<p>HOME saves the options.</p>
+<h2 id="free-play">FREE PLAY</h2>
+<p>Play what you like. The screen shows the last note, the interval between two notes (minor third, fifth ...) and the name of the chord with its notes (Cm7: C Eb G Bb). Handy for working out a song: the melody first, then the bass, then the chord.</p>
+<h2 id="tips">Tips</h2>
+<ul><li>Ten minutes a day works better than an hour a week.</li><li>Sing the note in your head (or out loud) before you look for it.</li><li>Use ENV when you have lost the key.</li><li>Also play back short pieces of songs you know: that is exactly what these lessons train.</li></ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARTITUUR: PARTITUUR: manual</title>
+<meta name="description" content="PARTITUUR: manual for PARTITUUR, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="fm1-look">
+:root,:root[data-theme="light"]{--paper:#ffffff;--sheet:#f3f6f9;--rule:#d5dee7;--ink:#16242f;--muted:#546575;--hot:#4a6c8c;--hot-t:#e1eaf3;--cool:#4a6c8c;--cool-t:#f3f6f9;--hot-ink:#335a80;--logo:#15485d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}
+h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">PARTITUUR</a>
+<h1>PARTITUUR: manual</h1>
+<p>PARTITUUR writes the sheet music of what you play on your M-VAVE FM-1, on an HP 7475A pen plotter. You play to a metronome. Each time a beat is over, its notes go to the plotter, which draws them while you play on.</p>
+<div class="figs"><figure class="shot"><img src="img/voorbeeld.png" alt="Eight bars, as the plotter draws them" loading="lazy"><figcaption>Eight bars, as the plotter draws them</figcaption></figure></div>
+<p>The plotter is slower than you are: it runs behind, and goes on drawing for a while after you stop. Nothing is lost.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul><li>An HP 7475A with a serial port (RS-232, option 001), paper (A4 or A3) and a pen in slot 1.</li><li>A USB-to-RS232 adapter (FTDI, Prolific PL2303, CH340, CP210x or CDC).</li><li>A cable from the adapter (9 pins) to the plotter (25 pins). See <em>The cable</em>.</li><li><strong>One of these two</strong>: a computer with Chrome or Edge, or a USB-C hub with its own power supply.</li></ul>
+<p>Plugging the adapter straight into the FM-1 does not work: the FM-1's USB port does not give 5 volts.</p>
+<h2 id="the-cable">The cable</h2>
+<p>An ordinary extension cable or a 9-to-25-pin adapter is usually wired differently. HP's own cable is the <strong>HP 24542G</strong>. You can also make one yourself:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: The cable (Adapter (DB9), Plotter (DB25), Signal)"><table><thead><tr><th>Adapter (DB9)</th><th>Plotter (DB25)</th><th>Signal</th></tr></thead><tbody><tr><td>2</td><td>2</td><td>plotter to FM-1</td></tr><tr><td>3</td><td>3</td><td>FM-1 to plotter</td></tr><tr><td>5</td><td>7</td><td>ground</td></tr><tr><td>8 (and 6)</td><td>20</td><td>plotter ready</td></tr><tr><td>4</td><td>5 and 6</td><td>FM-1 ready</td></tr><tr><td>1</td><td>4</td><td></td></tr><tr><td>7</td><td>8</td><td></td></tr></tbody></table></div>
+<p>The first three wires are required. PARTITUUR itself asks the plotter how much room is left in its memory.</p>
+<h2 id="the-switches-on-the-back-of-the-plotter">The switches on the back of the plotter</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: The switches on the back of the plotter (Switch, Position, Meaning)"><table><thead><tr><th>Switch</th><th>Position</th><th>Meaning</th></tr></thead><tbody><tr><td>S1</td><td>0</td><td>no parity</td></tr><tr><td>S2</td><td>does not matter</td><td></td></tr><tr><td>Y/D</td><td>D</td><td>directly connected</td></tr><tr><td>US/MET</td><td>MET</td><td>metric paper</td></tr><tr><td>A3/A4</td><td>A4</td><td>(or A3, as in the options)</td></tr><tr><td>B4 B3 B2 B1</td><td>1 0 1 0</td><td>9600 baud</td></tr></tbody></table></div>
+<p>Then switch the plotter off and on again. On the front, ENTER and SIZE change between A4 and A3.</p>
+<h2 id="connecting-through-a-computer">Connecting through a computer</h2>
+<p>This is how PARTITUUR is set up.</p>
+<ol><li>Connect the FM-1 to the computer, and the adapter with the plotter too.</li><li>Open the page <a href="../plotter/">Connect the plotter</a> in Chrome or Edge.</li><li>Click <em>Connect the FM-1</em> and allow MIDI. Click <em>Choose the port</em> and pick the adapter.</li><li>The FM-1 now says "plotter ready". Leave the page open.</li></ol>
+<h2 id="connecting-without-a-computer">Connecting without a computer</h2>
+<ol><li>In the options (GLO), choose <em>Plotter via: USB adapter</em>.</li><li>Plug the powered hub into the FM-1, and the adapter into the hub.</li><li>After a few seconds it says "plotter ready".</li></ol>
+<p>The FM-1 always starts as a USB device and switches over after 4 seconds without a computer. So on a computer it simply keeps working, also to install an update.</p>
+<p>This direct connection has only been tested in a simulation. If it does not work, use the computer.</p>
+<h2 id="a-test-sheet-first">A test sheet first</h2>
+<p>Load paper and press <strong>FX</strong>. The plotter draws four bars with every kind of note. That shows you at once whether the cable, the switches and the pen are right.</p>
+<h2 id="playing">Playing</h2>
+<ol><li>Choose the tempo, the time, the key and the staff.</li><li>Press <strong>PLAY</strong>. You hear a bar of count-in, then the recording starts.</li><li>Play to the metronome. You see the score grow on the screen.</li><li>Press <strong>PLAY</strong> to stop. After 8 silent bars the recording stops by itself.</li></ol>
+<p>When the sheet is full, the plotter puts the pen away. The screen asks "new sheet: SAVE". You can play on in the meantime. Load a new sheet and press <strong>SAVE</strong>. A new piece also starts on a new sheet.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: Playing (Button, What it does)"><table><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody><tr><td>Keys</td><td>Play. A MIDI keyboard on the TRS input works too</td></tr><tr><td>PLAY</td><td>Starts and stops the recording</td></tr><tr><td>FX</td><td>The test sheet</td></tr><tr><td>REC</td><td>Draws the last piece once more</td></tr><tr><td>SAVE</td><td>There is a new sheet in the plotter</td></tr><tr><td>HOME</td><td>Stops plotting (the plotter still draws what it already holds)</td></tr><tr><td>GLO</td><td>Options</td></tr><tr><td>OCT- / OCT+</td><td>Octave</td></tr><tr><td>K1, SELECT, ALGO</td><td>Tempo</td></tr><tr><td>K2, PRESET</td><td>Time</td></tr><tr><td>K3</td><td>Key</td></tr><tr><td>K4</td><td>Staff</td></tr><tr><td>MASTER</td><td>Volume</td></tr></tbody></table></div>
+<h2 id="options-glo">Options (GLO)</h2>
+<p>SELECT picks a row, ALGO changes the value, HOME saves.</p>
+<div class="figs"><figure class="shot"><img src="img/screen-opties.png" alt="The options" loading="lazy"><figcaption>The options</figcaption></figure></div>
+<div class="table" tabindex="0" role="region" aria-label="Table: Options (GLO) (Option, Values)"><table><thead><tr><th>Option</th><th>Values</th></tr></thead><tbody><tr><td>Tempo</td><td>40 to 200</td></tr><tr><td>Time</td><td>2/4, 3/4, 4/4</td></tr><tr><td>Key</td><td>from 5 flats to 5 sharps, major / minor</td></tr><tr><td>Staff</td><td>treble, bass, piano (two staves, split at middle C)</td></tr><tr><td>Finest note</td><td>8ths, 8ths + triplets, 16ths, 16ths + triplets</td></tr><tr><td>Metronome</td><td>on, or count-in only</td></tr><tr><td>Paper</td><td>A4, A3 (as on the plotter)</td></tr><tr><td>Plotter via</td><td>computer, USB adapter</td></tr><tr><td>Pens</td><td>1 for all, or 1 for the staves and 2 for the notes</td></tr><tr><td>Speed</td><td>fast, half, slow (for pens that skip)</td></tr></tbody></table></div>
+<p>Do not choose a finer note than you need: the coarser, the neater the score when you do not play exactly on the beat.</p>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul><li>It does not follow your tempo: you play to the metronome.</li><li>Each staff has one voice. A long note under a moving melody on the same staff is written shorter.</li><li>No fingering, dynamics, slurs, text or repeat signs.</li></ul>
+<h2 id="if-it-does-not-work">If it does not work</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: If it does not work (On the screen, What to do)"><table><thead><tr><th>On the screen</th><th>What to do</th></tr></thead><tbody><tr><td>no computer</td><td>Open the page <em>Connect the plotter</em> and open both connections</td></tr><tr><td>no adapter</td><td>Does the hub have its own power supply? Is the adapter in the hub?</td></tr><tr><td>unknown adapter</td><td>PARTITUUR does not know this type. Use the computer</td></tr><tr><td>plotter silent</td><td>The plotter does not answer: is it on, is the cable right (wires 2 and 3), are the switches at 9600 baud?</td></tr><tr><td>the plotter draws nonsense, or ERROR is lit</td><td>The switches for baud and parity</td></tr><tr><td>the drawing runs off the sheet</td><td>Set A4 or A3 the same on the plotter and in the options</td></tr></tbody></table></div>
+<p>To test the plotter without the FM-1: hold P1 and P2 while you switch it on, and it draws its own test plot. Do not leave pens in the plotter: they dry out.</p>
+</main>
+</div>
+</body>
+</html>

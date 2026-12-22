@@ -13,6 +13,12 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 60px}h1{font-size:28px;marg
 button{font:inherit;font-weight:600;padding:12px 16px;border:0;border-radius:10px;background:var(--hi);color:#111;margin-top:8px}
 button:disabled{background:var(--line);color:var(--dim)}li{margin:4px 0}
 </style>
+<style id="fm1-look">
+:root,:root[data-theme="light"]{--bg:#ffffff;--card:#f3f6f9;--line:#d5dee7;--fg:#16242f;--dim:#546575;--hi:#335a80;--accent:#4a6c8c;--on-accent:#ffffff;--ok:#335a80;--logo:#15485d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--card:#18222c;--line:#2b3946;--fg:#e9eff5;--dim:#9fb1c2;--hi:#9cc3e6;--accent:#8db4d8;--on-accent:#0f1d2a;--ok:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--card:#18222c;--line:#2b3946;--fg:#e9eff5;--dim:#9fb1c2;--hi:#9cc3e6;--accent:#8db4d8;--on-accent:#0f1d2a;--ok:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}
+h1,h2{color:var(--logo)}button{border-radius:99px;background:var(--accent);color:var(--on-accent)}
+</style>
 </head>
 <body><main>
 <p><a href="../manual/">Handleiding</a></p>

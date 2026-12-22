@@ -1,13 +1,26 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PARTITUUR</title><style>
-:root{color-scheme:dark;--bg:#111;--card:#1c1c1c;--line:#2c2c2c;--fg:#eee;--dim:#999;--hi:#f5a623}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px 16px 60px}h1{font-size:28px;margin:8px 0 4px}h2{font-size:20px;margin:0}
-a{color:var(--hi)}.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
-padding:14px;margin:14px 0;display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit}
-.card img{width:96px;height:96px;border-radius:8px;image-rendering:pixelated;flex:none}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.btn{display:inline-block;padding:12px 16px;border-radius:10px;
-background:var(--line);color:var(--fg);text-decoration:none;font-weight:600}.btn.main{background:var(--hi);color:#111}
-.hero{width:100%;max-width:360px;border-radius:12px;image-rendering:pixelated;display:block;margin:12px 0}
-.ver{border-top:1px solid var(--line);padding:12px 0}.ver ul{margin:6px 0 0;padding-left:20px}
-.tag{font-size:12px;background:var(--hi);color:#111;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
-</style></head><body><main><p><a href="../">← alle firmwares</a></p><h1>PARTITUUR</h1><p class="dim">een penplotter tekent de partituur van wat je speelt</p><img class="hero" src="screen.png" alt=""><div class="btns"><a class="btn main" href="0.1.1/install/">Installeer 0.1.1</a><a class="btn" href="0.1.1/emu/">Probeer in de browser</a><a class="btn" href="0.1.1/manual/">Handleiding</a><a class="btn" href="0.1.1/plotter/">Plotter verbinden</a></div><p class="dim">Installeren: Chrome of Edge (ook Chrome op Android), de FM-1 met USB verbonden.</p><h2>Versies</h2><div class="ver"><b>0.1.1</b><span class=tag>nieuwst</span> <span class="dim">2026-12-21 22:15 UTC</span><br><a href="0.1.1/install/">installeer</a> · <a href="0.1.1/emu/">probeer</a> · <a href="0.1.1/firmware/m-bootloader-2.4.fwsc">.fwsc</a><ul><li>partituur: bouwt nu ook voor het toestel (adapter voor de plotter ingelezen)</li><li>partituur: nieuwe firmware, een HP 7475A tekent de partituur van wat je speelt</li><li>klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site</li></ul></div></main></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PARTITUUR</title><style>@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/Barlow-400.woff2)}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/Barlow-600.woff2)}
+@font-face{font-family:"BarlowSemiCondensed";font-weight:700;font-display:swap;src:url(../fonts/BarlowSemiCondensed-700.woff2)}
+:root,:root[data-theme="light"]{--bg:#ffffff;--card:#f3f6f9;--line:#d5dee7;--fg:#16242f;--dim:#546575;--key:#4a6c8c;--on-key:#ffffff;--logo:#15485d;--link:#335a80;--tint:#e1eaf3;--bad:#a3271b;--focus:#1f6fd1;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--card:#18222c;--line:#2b3946;--fg:#e9eff5;--dim:#9fb1c2;--key:#8db4d8;--on-key:#0f1d2a;--logo:#b9d6e8;--link:#9cc3e6;--tint:#22384c;--bad:#ff8a73;--focus:#79adff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--card:#18222c;--line:#2b3946;--fg:#e9eff5;--dim:#9fb1c2;--key:#8db4d8;--on-key:#0f1d2a;--logo:#b9d6e8;--link:#9cc3e6;--tint:#22384c;--bad:#ff8a73;--focus:#79adff;color-scheme:dark}
+
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1,h2{font-family:BarlowSemiCondensed,Barlow,system-ui,sans-serif;font-weight:700;color:var(--logo);line-height:1.15}
+h1{font-size:38px;letter-spacing:.01em;margin:6px 0}h2{font-size:24px;margin:0}p{margin:10px 0}
+a{color:var(--link);text-underline-offset:3px}.dim{color:var(--dim)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.keys{display:flex;gap:1.2%;background:#4a6c8c;border-radius:16px;padding:10px 12px;margin:20px 0 26px}
+.keys i{flex:1;height:52px;border-radius:99px;background:#5b7d9e;box-shadow:0 2px 3px #2c465f;position:relative}
+.keys i::after{content:"";position:absolute;left:calc(50% - 1.5px);top:28%;height:44%;width:3px;border-radius:2px;background:#2f4257}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;display:flex;
+gap:18px;align-items:center;text-decoration:none;color:inherit}.card:hover{border-color:var(--key);background:var(--tint)}
+.card img,.hero{image-rendering:pixelated;display:block;background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px}
+.card img{width:112px;height:112px;flex:none}.hero{width:100%;max-width:340px;margin:18px 0}.card .dim{margin:4px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.btn{display:inline-block;padding:11px 20px;border-radius:99px;
+background:var(--tint);color:var(--link);text-decoration:none;font-weight:600}
+.btn.main{background:var(--key);color:var(--on-key)}.btn:hover{box-shadow:0 0 0 2px var(--key)}
+.vers{margin:36px 0 12px}.ver{border-top:1px solid var(--line);padding:14px 0}.ver ul{margin:6px 0 0;padding-left:20px}
+.tag{font-size:13px;font-weight:600;background:var(--key);color:var(--on-key);border-radius:99px;padding:1px 9px;margin:0 4px}
+</style></head><body><main><p><a href="../">← All firmwares</a></p><h1>PARTITUUR</h1><p class="dim">a pen plotter draws the sheet music of what you play</p><img class="hero" src="screen.png" alt=""><div class="btns"><a class="btn main" href="0.2.0/install/">Install 0.2.0</a><a class="btn" href="0.2.0/emu/">Try it in the browser</a><a class="btn" href="0.2.0/manual/">Manual</a><a class="btn" href="0.2.0/plotter/">Connect the plotter</a></div><p class="dim">To install: Chrome or Edge (Chrome on Android too), with the FM-1 connected by USB.</p><h2 class="vers">Versions</h2><div class="ver"><b>0.2.0</b><span class=tag>latest</span> <span class="dim">2026-12-22 19:15 UTC</span><br><a href="0.2.0/install/">install</a> · <a href="0.2.0/emu/">try</a> · <a href="0.2.0/firmware/partituur-0.2.0.fwsc">.fwsc</a><ul><li>partituur: everything in English, screens, manual and plotter page</li></ul></div><div class="ver"><b>0.1.1</b> <span class="dim">2026-12-21 22:15 UTC</span><br><a href="0.1.1/install/">install</a> · <a href="0.1.1/emu/">try</a> · <a href="0.1.1/firmware/m-bootloader-2.4.fwsc">.fwsc</a><ul><li>partituur: now builds for the device too (the plotter&#x27;s adapter included)</li><li>partituur: new firmware, an HP 7475A draws the sheet music of what you play</li><li>klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site</li></ul></div></main></body></html>
