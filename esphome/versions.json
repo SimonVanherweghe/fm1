@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.3.0",
+  "date": "2026-12-22 16:03",
+  "commit": "5081ad67773aa7fb25ee829cdb425d024635190c",
+  "changes": [
+   "esphome: het geluid kan naar een Bluetooth-speaker, naast de wifi (proef)"
+  ],
+  "package": "esphome-0.3.0.fwsc"
+ },
+ {
   "version": "0.2.0",
   "date": "2026-12-22 15:31",
   "commit": "45c0990d8e347e1e33857dfeff920027914a2488",
