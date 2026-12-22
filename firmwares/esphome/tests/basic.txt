@@ -1,0 +1,107 @@
+# ESPHOME in the host simulator: the Wi-Fi's password typed on the keys, and what ESPHome is told (its stand-in:
+# ha_fake.h; the real ESPHome with Home Assistant's client: tests/api_test.sh). The simulated network: base/host/wifi_air.c
+wifi_net THUISNET geheim-12 6
+wait 1500
+expect page 0
+expect ha_addr 0
+# a password of the simulated network, typed: g e h e i m - 1 2
+tap GLO
+wait 4000
+expect page 1
+expect wifi_found 1
+tap SEL
+wait 100
+expect page 2
+tapkey 6 100
+wait 50
+tap PLAY
+wait 50
+expect page 2
+tapkey 4 100
+tapkey 7 100
+tapkey 4 100
+tapkey 8 100
+tapkey 12 100
+tapkey 0 100
+expect pass_len 7
+tap OCT-
+wait 50
+expect pass_len 6
+tapkey 26 100
+tap SEL
+tap SEL
+wait 50
+tapkey 1 100
+tapkey 2 100
+wait 50
+expect pass_len 9
+# (no key typed goes to Home Assistant)
+expect ha_keys 0
+expect ha_buttons 0
+tap PLAY
+wait 9000
+expect page 0
+expect pass_len 0
+expect wifi_state 5
+expect ha_addr >0
+expect wifi_saved 1
+# Home Assistant connects
+sysex F0 7D 45 01 01 F7
+wait 200
+tapkey 19 100
+wait 100
+expect ha_key 19
+expect ha_keys 1
+tap REC
+wait 50
+expect ha_button 11
+expect ha_buttons 1
+turn K3 5
+wait 50
+expect ha_knob 2
+expect ha_value 10
+# Home Assistant turns a knob, writes, and plays
+sysex F0 7D 45 03 00 40 F7
+wait 50
+expect knob1 64
+sysex F0 7D 45 02 50 69 7A 7A 61 F7
+wait 50
+expect text_len 5
+sysex F0 7D 45 04 01 F7
+wait 100
+expect tune 1
+wait 3000
+expect tune 0
+# chords: C (key 7 is C), Cmaj7, Am with its third below, and let go
+key 7 down 100
+key 11 down 100
+key 14 down 100
+wait 150
+expect ha_chord 1
+key 18 down 100
+wait 150
+expect ha_chord 3
+key 7 up
+key 11 up
+key 14 up
+key 18 up
+wait 150
+expect ha_chord 0
+key 7 down 100
+key 11 down 100
+key 16 down 100
+wait 150
+expect ha_chord 2
+key 7 up
+key 11 up
+key 16 up
+wait 150
+# after a restart the network is joined by itself
+reboot
+wait 9000
+expect wifi_state 5
+expect ha_addr >0
+# and the network gone: said so
+wifi_net off
+wait 20000
+expect ha_addr 0

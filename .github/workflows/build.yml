@@ -58,7 +58,10 @@ jobs:
         mkdir -p build/out
         for pv in ${{ needs.plan.outputs.list }}; do
           p=${pv%%=*}; v=${pv#*=}
-          python3 base/tools/build.py "firmwares/$p" --release "$v"
+          (  # (a firmware with tools of its own fetches them: esphome)
+            if [ -f "firmwares/$p/toolchain.sh" ]; then . "firmwares/$p/toolchain.sh"; fi
+            python3 base/tools/build.py "firmwares/$p" --release "$v"
+          )
           cp "firmwares/$p/build/$p-$v.fwsc" build/out/
         done
       test: tools/run_tests.sh

@@ -1,0 +1,37 @@
+# The manual's screenshots (docs/img): python3 base/tools/build.py firmwares/esphome --host, then
+#   firmwares/esphome/build/host/esphome_host firmwares/esphome/tests/screens.txt firmwares/esphome/docs/img
+wifi_net Thuis geheim-12 6
+wait 1500
+shot screen-start.png
+tap GLO
+wait 4000
+shot screen-netwerken.png
+tap SEL
+wait 100
+tapkey 6 100
+tapkey 4 100
+tapkey 7 100
+wait 100
+shot screen-wachtwoord.png
+tapkey 4 100
+tapkey 8 100
+tapkey 12 100
+tapkey 26 100
+tap SEL
+tap SEL
+tapkey 1 100
+tapkey 2 100
+tap PLAY
+wait 9000
+shot screen-verbonden.png
+sysex F0 7D 45 01 01 F7
+sysex F0 7D 45 03 00 40 F7
+sysex F0 7D 45 03 01 20 F7
+sysex F0 7D 45 03 02 5A F7
+sysex F0 7D 45 02 44 65 20 77 61 73 20 69 73 20 6B 6C 61 61 72 F7
+key 7 down 100
+key 11 down 100
+key 14 down 100
+key 18 down 100
+wait 300
+shot screen-tekst.png

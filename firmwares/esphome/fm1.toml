@@ -1,0 +1,26 @@
+# ESPHOME's build settings (base/tools/build.py; base/README.md lists every key)
+name = "ESPHOME"
+id_prefix = "FM-1_77"          # package identity: dev FM-1_7700, releases FM-1_77XXYYZZ
+usb_manufacturer = "Simon"
+usb_product = "ESPHOME FM-1"
+o2 = []
+words = "words.tsv"
+toolchain = "open"             # ESPHome needs a C++20 compiler: pi32v2-llvm (toolchain.sh fetches it)
+conf_gen = "port/build_port.py device"   # ESPHome from esphome.yaml: gives the asm = [...] it made; nothing for the simulator
+ble = true                     # the radio is the own Bluetooth stack's; Bluetooth itself is switched off once it runs
+ble_stack = "own"
+wifi = true
+wifi_stack = "own"             # fm1-base's own Wi-Fi: nothing of JieLi's
+licence = "GPL-3.0-only"       # ESPHome's C++ is GPL-3.0: the firmware as a whole is
+usb_audio_in = false
+usb_audio_out = false
+# the site and firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md)
+tagline = "de FM-1 in Home Assistant, met ESPHome"
+repo = "https://github.com/SimonVanherweghe/fm1"
+credits = "Built on ESPHome (GPL-3.0), lwIP, fm1-base (Charles Vestal), felucca-bsp (Hugelton Instruments), Henri David's Bluetooth and Wi-Fi stack and pi32v2-llvm (jvitkauskas)."
+author = "Simon"
+description = "The FM-1 as an ESPHome device: Home Assistant finds it on your Wi-Fi by itself. Keys, buttons, chords and four knobs become entities for your automations, and Home Assistant writes on the screen, turns the knobs and plays a tune. The Wi-Fi password is typed on the keys. Dutch on screen."
+tags = ["utility"]
+install = "https://simonvanherweghe.github.io/fm1/esphome/"   # the site: every version, installer, emulator
+site = "https://simonvanherweghe.github.io/fm1/esphome/"
+screenshot = "docs/img/screen-tekst.png"   # (relative to this folder)

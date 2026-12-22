@@ -1,0 +1,60 @@
+# De ESPHome-kant van de FM-1. Dit is een gewoon ESPHome-bestand: de onderdelen onder "platform: fm1" zijn de FM-1 zelf
+# (components/fm1), de rest is van ESPHome. Na een wijziging bouwt GitHub de firmware opnieuw.
+# Zet hier nooit een wachtwoord of sleutel in: deze map is openbaar. De wifi geef je in op de FM-1.
+esphome:
+  name: fm1
+  friendly_name: FM-1
+  name_add_mac_suffix: true
+
+external_components:
+  - source: components
+
+host:                          # tools: port/build_port.py maakt hier de FM-1 van (port/platform)
+
+logger:
+  baud_rate: 0                 # geen seriele poort: Home Assistant kan het log lezen
+  level: INFO
+
+api:
+  reboot_timeout: 0s           # zonder Home Assistant blijft de FM-1 gewoon aan
+
+fm1:
+
+event:
+  - platform: fm1
+    name: Toets
+    type: keys                 # welke toets: f3 .. g5
+  - platform: fm1
+    name: Knop
+    type: buttons              # welke knop: fx, sel, env ...
+
+text_sensor:
+  - platform: fm1
+    name: Akkoord              # Cmaj7, Am ... zolang je het vasthoudt
+
+number:
+  - platform: fm1
+    name: Regelaar 1
+    knob: 1
+  - platform: fm1
+    name: Regelaar 2
+    knob: 2
+  - platform: fm1
+    name: Regelaar 3
+    knob: 3
+  - platform: fm1
+    name: Regelaar 4
+    knob: 4
+
+text:
+  - platform: fm1
+    name: Schermtekst          # wat Home Assistant op het scherm zet
+    mode: text
+
+button:
+  - platform: fm1
+    name: Deurbel
+    tune: 1
+  - platform: fm1
+    name: Klaar
+    tune: 2
