@@ -171,52 +171,52 @@ static const int8_t *const S_JAZZPROG[] = {PR_J1, PR_J2, PR_J3, PR_J4, PR_J5};
 #define CHD_L(c, n, g, cx, fl, p) {c, n, g, L_CHORD, cx, 0, fl, p, NP(p), 0, 0, 0}
 
 static const lesson_t LESSONS[] = {
-    /* 1 THUIS: one tone in a key */
-    NOTE_L("1.1", "Do en sol", "Je hoort de toonsoort,\ndan 1 toon: do of sol.\nSpeel hem na.", CX_MAJ, 1, 0, P_DO_SOL),
-    NOTE_L("1.2", "Do mi sol", "Het majeurakkoord:\ndo, mi en sol (1 3 5).", CX_MAJ, 1, 0, P_TRIAD),
-    NOTE_L("1.3", "Erbij: la", "La (6) komt erbij.\nsol-mi-la: het oudste\nmotiefje ter wereld.", CX_MAJ, 1, 0, P_SML),
-    NOTE_L("1.4", "Pentatonisch", "Re (2) erbij: de pentatonische\ntoonladder 1 2 3 5 6.\nDe basis van pop.", CX_MAJ, 1, 0, P_PENTA),
-    NOTE_L("1.5", "Lage sol en la", "Nu ook onder do:\nlage sol (5) en la (6).", CX_MAJ, 1, 0, P_PENTA_LOW),
-    NOTE_L("1.6", "Fa en si", "De volledige majeurladder:\nfa (4) en si (7) erbij.\nDe halve tonen!", CX_MAJ, 1, 0, P_MAJOR),
-    NOTE_L("1.7", "Elke toonsoort", "Elke vraag een nieuwe\ntoonsoort. Do verschuift,\nde rollen blijven.", CX_MAJ, 1, F_KEYS, P_MAJOR_WIDE),
-    /* 2 MOTIEFJES: two to four tones */
-    NOTE_L("2.1", "Do re mi", "Twee tonen na elkaar,\nmet stapjes: do re mi.", CX_MAJ, 2, F_STEP, P_DRM),
-    NOTE_L("2.2", "2 tonen penta", "Twee tonen uit de\npentatonische ladder.", CX_MAJ, 2, 0, P_PENTA),
-    NOTE_L("2.3", "3 tonen stappen", "Drie tonen die stapsgewijs\nbewegen in majeur.", CX_MAJ, 3, F_STEP, P_MAJOR),
-    NOTE_L("2.4", "3 tonen penta", "Drie tonen pentatonisch,\nook met sprongen.", CX_MAJ, 3, 0, P_PENTA),
-    NOTE_L("2.5", "4 tonen penta", "Vier tonen. Zing ze eerst\nin je hoofd terug.", CX_MAJ, 4, 0, P_PENTA_LOW),
-    NOTE_L("2.6", "4 tonen majeur", "Vier tonen in majeur,\nin wisselende toonsoorten.", CX_MAJ, 4, F_STEP | F_KEYS, P_MAJOR_WIDE),
+    /* 1 HOME KEY: one tone in a key */
+    NOTE_L("1.1", "Do and sol", "You hear the key,\nthen 1 note: do or sol.\nPlay it back.", CX_MAJ, 1, 0, P_DO_SOL),
+    NOTE_L("1.2", "Do mi sol", "The major chord:\ndo, mi and sol (1 3 5).", CX_MAJ, 1, 0, P_TRIAD),
+    NOTE_L("1.3", "Adding la", "La (6) joins in.\nsol-mi-la: the oldest\nlittle tune in the world.", CX_MAJ, 1, 0, P_SML),
+    NOTE_L("1.4", "Pentatonic", "Re (2) too: the pentatonic\nscale 1 2 3 5 6.\nThe basis of pop.", CX_MAJ, 1, 0, P_PENTA),
+    NOTE_L("1.5", "Low sol and la", "Now below do as well:\nlow sol (5) and la (6).", CX_MAJ, 1, 0, P_PENTA_LOW),
+    NOTE_L("1.6", "Fa and si", "The full major scale:\nfa (4) and si (7) too.\nThe half steps!", CX_MAJ, 1, 0, P_MAJOR),
+    NOTE_L("1.7", "Any key", "A new key for each\nquestion. Do moves,\nthe roles stay.", CX_MAJ, 1, F_KEYS, P_MAJOR_WIDE),
+    /* 2 MOTIFS: two to four tones */
+    NOTE_L("2.1", "Do re mi", "Two notes in a row,\nby step: do re mi.", CX_MAJ, 2, F_STEP, P_DRM),
+    NOTE_L("2.2", "2 notes penta", "Two notes from the\npentatonic scale.", CX_MAJ, 2, 0, P_PENTA),
+    NOTE_L("2.3", "3 notes by step", "Three notes moving\nby step, in major.", CX_MAJ, 3, F_STEP, P_MAJOR),
+    NOTE_L("2.4", "3 notes penta", "Three pentatonic notes,\nwith leaps too.", CX_MAJ, 3, 0, P_PENTA),
+    NOTE_L("2.5", "4 notes penta", "Four notes. Sing them\nback in your head first.", CX_MAJ, 4, 0, P_PENTA_LOW),
+    NOTE_L("2.6", "4 notes major", "Four notes in major,\nin changing keys.", CX_MAJ, 4, F_STEP | F_KEYS, P_MAJOR_WIDE),
     /* 3 POP HOOKS */
-    PHR_L("3.1", "Hooks rond do", "Korte hooks met ritme.\nDe tonen tellen, het\nritme speel je gewoon mee.", CX_MAJ, 0, S_POP_A, 0),
-    PHR_L("3.2", "Hooks met sprongen", "Hooks die springen,\nook onder do.", CX_MAJ, 0, S_POP_B, 0),
-    PHR_L("3.3", "Mineur hooks", "Mineur: dezelfde ladder,\nmaar thuis is nu la.\nDonkerder, typisch pop.", CX_MIN, 0, S_MINOR, 0),
-    PHR_L("3.4", "Lange hooks", "Langere hooks in\nwisselende toonsoorten.", CX_MAJ, F_KEYS, S_LONG, 0),
-    /* 4 BAS: the roots of chords */
-    ROOT_L("4.1", "Bas: I en V", "Je hoort 4 akkoorden.\nSpeel de bas: de grondtoon\nvan elk akkoord (I of V).", CX_MAJ, 0, C_I_V),
-    ROOT_L("4.2", "Bas: I IV V", "De drie hoofdakkoorden\nvan pop, rock en blues.", CX_MAJ, 0, C_I_IV_V),
-    FIX_L("4.3", "De popvier", "I V vi IV en zijn\nfamilie: duizenden songs.", CX_MAJ, 0, S_POPPROG),
-    ROOT_L("4.4", "Alle akkoorden", "Ook ii, iii en vi:\nalle akkoorden van\nde toonsoort.", CX_MAJ, 0, C_DIATONIC),
-    FIX_L("4.5", "Popvier, elke key", "De popvier in\nwisselende toonsoorten.", CX_MAJ, F_KEYS, S_POPPROG),
-    /* 5 AKKOORDEN SPELEN */
-    CHD_L("5.1", "I IV V spelen", "Speel het akkoord na,\nin elke ligging. Laat los\nom te controleren.", CX_MAJ, 0, C_I_IV_V),
-    CHD_L("5.2", "ii iii vi spelen", "De mineurakkoorden\nvan de toonsoort.", CX_MAJ, 0, C_MINORS),
-    CHD_L("5.3", "Alle drieklanken", "Majeur en mineur door\nelkaar, in de toonsoort.", CX_MAJ, 0, C_DIATONIC),
-    CHD_L("5.4", "Op elke toon", "Majeur of mineur op\neen willekeurige toon.", CX_MAJ, F_ANYROOT, C_MAJMIN),
+    PHR_L("3.1", "Hooks around do", "Short hooks with rhythm.\nThe notes count, the\nrhythm just comes along.", CX_MAJ, 0, S_POP_A, 0),
+    PHR_L("3.2", "Hooks with leaps", "Hooks that leap,\nalso below do.", CX_MAJ, 0, S_POP_B, 0),
+    PHR_L("3.3", "Minor hooks", "Minor: the same scale,\nbut home is now la.\nDarker, typical pop.", CX_MIN, 0, S_MINOR, 0),
+    PHR_L("3.4", "Long hooks", "Longer hooks in\nchanging keys.", CX_MAJ, F_KEYS, S_LONG, 0),
+    /* 4 BASS: the roots of chords */
+    ROOT_L("4.1", "Bass: I and V", "You hear 4 chords.\nPlay the bass: the root\nof each chord (I or V).", CX_MAJ, 0, C_I_V),
+    ROOT_L("4.2", "Bass: I IV V", "The three main chords\nof pop, rock and blues.", CX_MAJ, 0, C_I_IV_V),
+    FIX_L("4.3", "The pop four", "I V vi IV and its\nfamily: thousands of songs.", CX_MAJ, 0, S_POPPROG),
+    ROOT_L("4.4", "All chords", "Also ii, iii and vi:\nall the chords\nof the key.", CX_MAJ, 0, C_DIATONIC),
+    FIX_L("4.5", "Pop four, any key", "The pop four in\nchanging keys.", CX_MAJ, F_KEYS, S_POPPROG),
+    /* 5 CHORDS */
+    CHD_L("5.1", "Play I IV V", "Play the chord back,\nin any position. Let go\nto check it.", CX_MAJ, 0, C_I_IV_V),
+    CHD_L("5.2", "Play ii iii vi", "The minor chords\nof the key.", CX_MAJ, 0, C_MINORS),
+    CHD_L("5.3", "All triads", "Major and minor mixed,\nwithin the key.", CX_MAJ, 0, C_DIATONIC),
+    CHD_L("5.4", "On any note", "Major or minor on\nany note at all.", CX_MAJ, F_ANYROOT, C_MAJMIN),
     /* 6 BLUES */
-    NOTE_L("6.1", "Mineur penta", "1 b3 4 5 b7 boven een\nbluesgroove. Hoor de\nspanning van b3 en b7.", CX_BLUES, 1, 0, P_MINPENTA),
-    NOTE_L("6.2", "Blue note b5", "De bluestoonladder:\nb5 erbij.", CX_BLUES, 1, 0, P_BLUES),
-    PHR_L("6.3", "Blues licks", "Klassieke bluesfrasen.\nSpeel ze na.", CX_BLUES, 0, S_BLUES, 0),
-    FIX_L("6.4", "Bluesbas", "Grondtonen van de\n12-maten blues:\nI7 IV7 V7.", CX_BLUES, 0, S_BLUESPROG),
-    CHD_L("6.5", "7-akkoorden", "Het dominant septiem-\nakkoord: 1 3 5 b7.\nSpeel het na.", CX_BLUES, 0, C_BLUES7),
+    NOTE_L("6.1", "Minor penta", "1 b3 4 5 b7 over a\nblues groove. Hear the\ntension of b3 and b7.", CX_BLUES, 1, 0, P_MINPENTA),
+    NOTE_L("6.2", "Blue note b5", "The blues scale:\nb5 joins in.", CX_BLUES, 1, 0, P_BLUES),
+    PHR_L("6.3", "Blues licks", "Classic blues phrases.\nPlay them back.", CX_BLUES, 0, S_BLUES, 0),
+    FIX_L("6.4", "Blues bass", "Roots of the\n12-bar blues:\nI7 IV7 V7.", CX_BLUES, 0, S_BLUESPROG),
+    CHD_L("6.5", "7th chords", "The dominant seventh\nchord: 1 3 5 b7.\nPlay it back.", CX_BLUES, 0, C_BLUES7),
     /* 7 JAZZ */
-    NOTE_L("7.1", "Akkoordtonen", "1 3 5 7 van maj7,\nboven een ii-V-I.", CX_JAZZ, 1, 0, P_CHORDTONES),
-    NOTE_L("7.2", "Chromatisch", "Alle 12 tonen.\nOok de 'verkeerde'\nklinken in jazz.", CX_JAZZ, 1, 0, P_CHROMA),
-    FIX_L("7.3", "ii-V-I bas", "Grondtonen van jazz-\nreeksen, elke vraag\neen andere toonsoort.", CX_JAZZ, F_KEYS, S_JAZZPROG),
-    PHR_L("7.4", "Gidstonen", "Terts en septiem van\nDm7 G7 Cmaj7: de lijn\ndie de akkoorden draagt.", CX_JAZZ, 0, S_GUIDE, ACC_251),
-    CHD_L("7.5", "7-akkoorden", "maj7, m7 en 7.\nSpeel ze na.", CX_JAZZ, 0, C_JAZZ7),
-    PHR_L("7.6", "Bebop", "Omspelingen en loopjes\nuit de bebop.", CX_JAZZ, 0, S_JAZZ, 0),
-    /* 8 VRIJ */
-    {"8.1", "Vrij spelen", "Speel wat je wil. Het\nscherm toont noot,\ninterval en akkoord.", L_FREE, CX_MAJ, 0, 0, 0, 0, 0, 0, 0},
+    NOTE_L("7.1", "Chord tones", "1 3 5 7 of maj7,\nover a ii-V-I.", CX_JAZZ, 1, 0, P_CHORDTONES),
+    NOTE_L("7.2", "Chromatic", "All 12 notes.\nEven the 'wrong' ones\nsound good in jazz.", CX_JAZZ, 1, 0, P_CHROMA),
+    FIX_L("7.3", "ii-V-I bass", "Roots of jazz\nprogressions, a new key\nfor each question.", CX_JAZZ, F_KEYS, S_JAZZPROG),
+    PHR_L("7.4", "Guide tones", "Third and seventh of\nDm7 G7 Cmaj7: the line\nthat carries the chords.", CX_JAZZ, 0, S_GUIDE, ACC_251),
+    CHD_L("7.5", "7th chords", "maj7, m7 and 7.\nPlay them back.", CX_JAZZ, 0, C_JAZZ7),
+    PHR_L("7.6", "Bebop", "Enclosures and runs\nfrom bebop.", CX_JAZZ, 0, S_JAZZ, 0),
+    /* 8 FREE */
+    {"8.1", "Free play", "Play what you like. The\nscreen shows note,\ninterval and chord.", L_FREE, CX_MAJ, 0, 0, 0, 0, 0, 0, 0},
 };
 #define NLESSONS N(LESSONS)
 
@@ -242,59 +242,59 @@ static const int8_t D_GUIDE[] = {5, 12, 5, 11, 4, 11, END};
 static const int8_t D_ENCL[] = {2, -1, 0, END};
 
 static const page_t PG_U1[] = {
-    {"Relatief gehoor", "Je leert niet elke toon\nonthouden, maar zijn ROL:\nhoe hij klinkt tegenover\n'thuis' (do). Zo herken\nje melodieen in elke\ntoonsoort. Zo leren ook\nde meeste pop- en\njazzmuzikanten.", D_C, 0},
-    {"Het klavier", "Witte toetsen:\nC D E F G A B, steeds\nopnieuw. C ligt net links\nvan de groep van twee\nzwarte toetsen.\nPLAY: de C's op de FM-1.", D_C, 0},
-    {"Do re mi = 1 2 3", "do re mi fa sol la si do\ndo = 1   re = 2   mi = 3\nfa = 4   sol = 5   la = 6\nsi = 7   en weer do.\nIn C majeur: de witte\ntoetsen C D E F G A B C.", D_WHITE, 0},
-    {"Halve en hele tonen", "Een halve toon is de\nvolgende toets, wit of\nzwart. Majeur: heel heel\nHALF heel heel heel HALF.\nDe halve tonen zitten\ntussen mi-fa en si-do.", D_HALF, 0},
-    {"Pentatonisch", "Laat fa en si weg:\n1 2 3 5 6 (do re mi sol\nla). Geen halve tonen,\ndus klinkt alles samen.\nDe meeste pophooks en\nfolkliedjes passen erin.", D_PENTA, 0},
-    {"Sol-mi-la", "Kinderen over de hele\nwereld zingen eerst\nsol-mi en sol-mi-la.\nDaarom begint de cursus\nmet do, sol, mi en la.", D_SML, 0},
-    {"Zo oefen je", "1. Luister naar de\n   toonsoort (cadens).\n2. Zing de toon in je\n   hoofd, voel naar waar\n   hij 'thuis' wil.\n3. Zoek hem op de toetsen.\nNa een juist antwoord hoor\nje hem naar do lopen.", 0, 0},
+    {"Relative pitch", "You do not learn to\nremember each note, but its\nROLE: how it sounds against\n'home' (do). So you know a\nmelody in any key. This is\nhow most pop and jazz\nplayers learn too.", D_C, 0},
+    {"The keyboard", "White keys:\nC D E F G A B, over and\nover. C sits just left of\nthe group of two\nblack keys.\nPLAY: the C's on the FM-1.", D_C, 0},
+    {"Do re mi = 1 2 3", "do re mi fa sol la si do\ndo = 1   re = 2   mi = 3\nfa = 4   sol = 5   la = 6\nsi = 7   and do again.\nIn C major: the white\nkeys C D E F G A B C.", D_WHITE, 0},
+    {"Half and whole steps", "A half step is the very\nnext key, white or black.\nMajor: whole whole HALF\nwhole whole whole HALF.\nThe half steps are\nmi-fa and si-do.", D_HALF, 0},
+    {"Pentatonic", "Leave out fa and si:\n1 2 3 5 6 (do re mi sol\nla). No half steps, so\nit all sounds good\ntogether. Most pop hooks\nand folk songs fit in it.", D_PENTA, 0},
+    {"Sol-mi-la", "Children all over the\nworld first sing\nsol-mi and sol-mi-la.\nThat is why the course\nstarts with do, sol, mi\nand la.", D_SML, 0},
+    {"How to practise", "1. Listen to the key\n   (the cadence).\n2. Sing the note in your\n   head, feel where it\n   wants to go: 'home'.\n3. Find it on the keys.\nAfter a right answer you\nhear it move to do.", 0, 0},
 };
 static const page_t PG_U2[] = {
-    {"Melodie", "Een melodie is een rij\ntonen met een richting:\nomhoog, omlaag of gelijk.\nStap = naastliggende toon\nin de ladder. Sprong =\ngroter. Let eerst op de\nrichting, dan op de rol.", 0, 0},
-    {"Onthouden", "Zing het motief na in je\nhoofd voor je speelt.\nBegin bij de eerste toon:\nwelke rol heeft die?\nDe rest volgt per stap.\nPLAY speelt opnieuw,\nzo vaak je wil.", 0, 0},
+    {"Melody", "A melody is a row of notes\nwith a direction: up, down\nor the same. Step = the\nnext note of the scale.\nLeap = further. Listen for\nthe direction first, then\nfor the role.", 0, 0},
+    {"Remembering", "Sing the motif in your\nhead before you play.\nStart with the first note:\nwhat is its role?\nThe rest follows step by\nstep. PLAY repeats it, as\noften as you like.", 0, 0},
 };
 static const page_t PG_U3[] = {
-    {"Hooks", "Een hook is een kort\nmelodietje dat blijft\nhangen. Vaak pentatonisch,\nmet herhaling. Leer\nliedjes die je kent op\ndezelfde manier: kort\nstuk, luisteren, naspelen.", D_PENTA, 0},
-    {"Mineur", "Zelfde witte toetsen,\nmaar 'thuis' is A (la):\nA B C D E F G = A mineur.\nIn de lessen noemen we\nmineur-thuis gewoon 1.\nMineur: kleine terts b3.", D_MINOR, 0},
-    {"Ritme", "Het toestel controleert\nde tonen, niet het ritme.\nMaar speel toch mee in\nhet ritme: zo leer je de\nhele frase, zoals je ze\nzingt.", 0, 0},
+    {"Hooks", "A hook is a short tune\nthat sticks. Often it is\npentatonic and repeats.\nLearn songs you know the\nsame way: a short piece,\nlisten, play it back.", D_PENTA, 0},
+    {"Minor", "The same white keys, but\n'home' is A (la):\nA B C D E F G = A minor.\nIn the lessons, home in\nminor is simply 1.\nMinor: a minor third, b3.", D_MINOR, 0},
+    {"Rhythm", "The FM-1 checks the notes,\nnot the rhythm. Do play\nalong in rhythm: that way\nyou learn the whole\nphrase, as you would\nsing it.", 0, 0},
 };
 static const page_t PG_U4[] = {
-    {"Akkoorden", "Een akkoord = tonen om de\nandere uit de ladder\nopgestapeld (tertsen).\nOp do: C E G = C majeur.", D_TRIAD, 1},
-    {"Akkoorden in C", "Elke toon heeft zijn\nakkoord: I ii iii IV V vi\nC  Dm Em  F  G  Am\nHoofdletter = majeur,\nklein = mineur.\nPLAY: C Dm Em F.", D_CHORDS, 0},
-    {"De popvier", "I V vi IV: in C is dat\nC G Am F. Draai de volg-\norde en je hebt honderden\nhits. Leer de bas te horen\nen je kan de akkoorden\nvan bijna elk popnummer\nvinden.", D_POP4, 0},
-    {"De bas", "De bas speelt meestal\nde grondtoon: de naam\nvan het akkoord.\nLuister naar de laagste\ntoon en zoek hem.", 0, 0},
+    {"Chords", "A chord = every other note\nof the scale, stacked up\n(in thirds).\nOn do: C E G = C major.", D_TRIAD, 1},
+    {"Chords in C", "Every note has its chord:\nI  ii iii IV V  vi\nC  Dm Em  F  G  Am\nCapital = major,\nsmall = minor.\nPLAY: C Dm Em F.", D_CHORDS, 0},
+    {"The pop four", "I V vi IV: in C that is\nC G Am F. Change the order\nand you have hundreds of\nhits. Learn to hear the\nbass, and you can find the\nchords of almost any\npop song.", D_POP4, 0},
+    {"The bass", "The bass mostly plays the\nroot: the name of the\nchord. Listen for the\nlowest note and find it.", 0, 0},
 };
 static const page_t PG_U5[] = {
-    {"Majeur akkoord", "Grondtoon + 4 halve tonen\n(grote terts) + 3 halve\ntonen (kleine terts).\nC E G. Klinkt open,\nvrolijk.", D_TRIAD, 1},
-    {"Mineur akkoord", "Grondtoon + 3 + 4.\nA C E = Am.\nKlinkt donkerder.\nHet verschil zit enkel\nin de middelste toon.", D_AM, 1},
-    {"Omkeringen", "Dezelfde tonen in een\nandere volgorde: E G C\nis ook C. Elke ligging\ntelt, ook gebroken\nspelen. Laat alle toetsen\nlos om te controleren.", D_INV, 1},
+    {"Major chord", "Root + 4 half steps\n(a major third) + 3 half\nsteps (a minor third).\nC E G. Sounds open,\nhappy.", D_TRIAD, 1},
+    {"Minor chord", "Root + 3 + 4.\nA C E = Am.\nSounds darker.\nThe only difference is\nthe middle note.", D_AM, 1},
+    {"Inversions", "The same notes in another\norder: E G C is C too.\nAny position counts, and\nso does one note at a\ntime. Let go of all keys\nto check it.", D_INV, 1},
 };
 static const page_t PG_U6[] = {
-    {"De blues", "12 maten:\nI  I  I  I\nIV IV I  I\nV  IV I  V\nIn C: C7 F7 G7.\nBasis van rock, soul,\nfunk en jazz.", 0, 0},
-    {"Mineur pentatonisch", "1 b3 4 5 b7\nIn C: C Eb F G Bb.\nDe toonladder van bijna\nelke gitaarsolo, ook\nboven een majeurakkoord.", D_MINPENTA, 0},
-    {"Blue note", "Voeg b5 toe (Gb in C):\nde bluestoonladder.\nb3 en b5 schuiven graag\nnaar 3 en 5.", D_BLUES, 0},
-    {"Septiemakkoord", "Majeur + kleine septiem:\nC E G Bb = C7.\nIn de blues is elk\nakkoord een 7-akkoord.", D_C7, 1},
+    {"The blues", "12 bars:\nI  I  I  I\nIV IV I  I\nV  IV I  V\nIn C: C7 F7 G7.\nThe basis of rock, soul,\nfunk and jazz.", 0, 0},
+    {"Minor pentatonic", "1 b3 4 5 b7\nIn C: C Eb F G Bb.\nThe scale of almost every\nguitar solo, over a major\nchord too.", D_MINPENTA, 0},
+    {"Blue note", "Add b5 (Gb in C):\nthe blues scale.\nb3 and b5 like to slide\nto 3 and 5.", D_BLUES, 0},
+    {"Seventh chord", "Major + a minor seventh:\nC E G Bb = C7.\nIn the blues every chord\nis a 7th chord.", D_C7, 1},
 };
 static const page_t PG_U7[] = {
-    {"Septiemen", "Jazz stapelt verder:\nCmaj7 = C E G B\nDm7   = D F A C\nG7    = G B D F\nPLAY: Cmaj7.", D_CMAJ7, 1},
-    {"ii - V - I", "Dm7 G7 Cmaj7: de\nbasisbeweging van jazz.\nDe bas springt telkens\neen kwart omhoog\n(of kwint omlaag).", D_DM7, 1},
-    {"Gidstonen", "De terts en septiem\nbepalen het akkoord.\nDm7 G7 Cmaj7:\nF+C, F+B, E+B. Ze bewegen\nmet halve tonen: zo\nklinkt jazz soepel.", D_GUIDE, 0},
-    {"Naderingstonen", "Een akkoordtoon kan je\n'omspelen': van boven en\nvan onder, chromatisch.\nD B C omcirkelt C.\nTypisch bebop.", D_ENCL, 0},
-    {"Akkoorden zoeken", "Tip: in VRIJ spelen toont\nhet scherm welk akkoord\nje vasthoudt. Handig om\neen liedje uit te\nzoeken.", D_G7, 1},
+    {"Sevenths", "Jazz stacks further:\nCmaj7 = C E G B\nDm7   = D F A C\nG7    = G B D F\nPLAY: Cmaj7.", D_CMAJ7, 1},
+    {"ii - V - I", "Dm7 G7 Cmaj7: the basic\nmove of jazz.\nThe bass leaps up a\nfourth each time\n(or down a fifth).", D_DM7, 1},
+    {"Guide tones", "The third and the seventh\nmake the chord.\nDm7 G7 Cmaj7:\nF+C, F+B, E+B. They move\nby half steps: that is\nwhy jazz sounds smooth.", D_GUIDE, 0},
+    {"Approach notes", "You can 'enclose' a chord\ntone: from above and from\nbelow, chromatically.\nD B C circles C.\nTypical bebop.", D_ENCL, 0},
+    {"Finding chords", "Tip: in FREE PLAY the\nscreen shows which chord\nyou are holding. Handy\nfor working out a song.", D_G7, 1},
 };
 static const page_t PG_U8[] = {
-    {"Vrij spelen", "Het scherm toont de\nnoot, het interval\ntussen 2 tonen en de\nnaam van het akkoord.\nOCT- en OCT+ schuiven.\nZoek liedjes uit die je\nkent: eerst de melodie,\ndan de bas.", 0, 0},
+    {"Free play", "The screen shows the note,\nthe interval between 2\nnotes and the name of the\nchord. OCT- and OCT+\nshift. Work out songs you\nknow: the melody first,\nthen the bass.", 0, 0},
 };
 
 static const unit_t UNITS[] = {
-    {"THUIS", 0, 7, PG_U1, N(PG_U1)},
-    {"MOTIEFJES", 7, 6, PG_U2, N(PG_U2)},
+    {"HOME KEY", 0, 7, PG_U1, N(PG_U1)},
+    {"MOTIFS", 7, 6, PG_U2, N(PG_U2)},
     {"POP HOOKS", 13, 4, PG_U3, N(PG_U3)},
-    {"BAS", 17, 5, PG_U4, N(PG_U4)},
-    {"AKKOORDEN", 22, 4, PG_U5, N(PG_U5)},
+    {"BASS", 17, 5, PG_U4, N(PG_U4)},
+    {"CHORDS", 22, 4, PG_U5, N(PG_U5)},
     {"BLUES", 26, 5, PG_U6, N(PG_U6)},
     {"JAZZ", 31, 6, PG_U7, N(PG_U7)},
-    {"VRIJ", 37, 1, PG_U8, N(PG_U8)},
+    {"FREE", 37, 1, PG_U8, N(PG_U8)},
 };
 #define NUNITS N(UNITS)

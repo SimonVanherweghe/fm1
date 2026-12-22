@@ -1,91 +1,91 @@
-# KLINKTALS: handleiding
+# KLINKTALS: manual
 
-KLINKTALS maakt van je M-VAVE FM-1 een oefentoestel om muziek op gehoor te leren spelen. Het toestel speelt een
-toonsoort, dan een toon, een melodietje, een baslijn of een akkoord. Jij speelt het na op de toetsen. Zo bouw je
-stap voor stap het gehoor op dat je nodig hebt om liedjes die je kent zelf op piano uit te zoeken.
+KLINKTALS turns your M-VAVE FM-1 into a practice device for learning to play music by ear. It plays a key, then a note,
+a short tune, a bass line or a chord. You play it back on the keys. Step by step you build the ear you need to work out
+songs you know at the piano by yourself.
 
-![Het menu, een theoriepagina, een vraag en een juist antwoord](img/overview.png)
+![The menu, a theory page, a question and a right answer](img/overview.png)
 
-## De methode
+## The method
 
-De lessen volgen bestaande methodes voor gehoortraining:
+The lessons follow established methods of ear training:
 
-- **Functionele gehoortraining** (Alain Benbassat): je hoort elke toon in de context van een toonsoort, niet los.
-  Je leert zijn *rol* herkennen (do, re, mi, fa, sol, la, si ... of 1, 2, 3 ...). Na een juist antwoord hoor je de toon naar huis (do)
-  lopen, zodat je de 'trek' van elke toon leert voelen.
-- **Kodály**: de volgorde van de tonen. Eerst do, sol, mi en la, dan re (de pentatonische ladder), pas daarna fa en
-  si met hun halve tonen.
-- **Gordon (Music Learning Theory)**: eerst horen, dan pas benoemen. Korte patronen, roepen en antwoorden.
-- **Hoe pop- en jazzmuzikanten leren** (Lucy Green, de jazztraditie): hooks, baslijnen en licks naspelen op gehoor.
+- **Functional ear training** (Alain Benbassat): you hear every note in the context of a key, not on its own. You learn
+  to recognise its *role* (do, re, mi, fa, sol, la, si ... or 1, 2, 3 ...). After a right answer you hear the note move
+  home (to do), so you learn to feel the pull of each note.
+- **Kodály**: the order of the notes. First do, sol, mi and la, then re (the pentatonic scale), and only then fa and si
+  with their half steps.
+- **Gordon (Music Learning Theory)**: hear first, name later. Short patterns, call and response.
+- **How pop and jazz musicians learn** (Lucy Green, the jazz tradition): playing back hooks, bass lines and licks by ear.
 
-## Bediening
+## Controls
 
-| Knop | Wat |
+| Button | What it does |
 | --- | --- |
-| Toetsen | Je antwoord. Een MIDI-keyboard op USB of de TRS-ingang werkt ook. |
-| SELECT (draaiknop) | Kies een les in het menu, blader door theoriepagina's, kies een rij in de opties |
-| OCT- / OCT+ | In het menu: vorige / volgende reeks. In VRIJ SPELEN: octaaf schuiven |
-| PLAY | Start een les, speel de vraag opnieuw, speel het voorbeeld van een theoriepagina |
-| ENV | Speel de hele cadens (de toonsoort) en dan de vraag opnieuw |
-| EDIT | Hint: het antwoord wordt traag voorgespeeld en op de toetsen getoond (de vraag telt dan niet als juist) |
-| FX | De uitleg (theorie) van de reeks |
-| GLO | Opties |
-| HOME | Terug naar het menu |
-| REC | Op het resultaatscherm: dezelfde les nog eens |
+| Keys | Your answer. A MIDI keyboard on USB or the TRS input works too. |
+| SELECT (knob) | Picks a lesson in the menu, turns the theory pages, picks a row in the options |
+| OCT- / OCT+ | In the menu: previous / next series. In FREE PLAY: shift the octave |
+| PLAY | Starts a lesson, plays the question again, plays the example of a theory page |
+| ENV | Plays the full cadence (the key) and then the question again |
+| EDIT | Hint: the answer is played slowly and shown on the keys (the question then does not count as right) |
+| FX | The theory of the series |
+| GLO | Options |
+| HOME | Back to the menu |
+| REC | On the result screen: the same lesson once more |
 | MASTER | Volume |
 
-## Een les
+## A lesson
 
-1. Kies een les met SELECT en druk PLAY. Je ziet wat de les vraagt.
-2. Druk PLAY. Eerst hoor je de toonsoort (een cadens, of kort het akkoord van do), dan de vraag.
-3. "Jouw beurt": speel het na. Elk vakje wordt geel als je die toon juist hebt.
-4. Fout? Het toestel toont wat je speelde ("Jij: D#, 1 halve toon te hoog"), speelt het antwoord voor en licht de
-   juiste toetsen op. Daarna probeer je opnieuw. Die vraag telt niet meer mee voor je score.
-5. Na 10 vragen: 8 juist = 1 ster en geslaagd, 9 = 2 sterren, 10 = 3 sterren. PLAY gaat naar de volgende les.
+1. Pick a lesson with SELECT and press PLAY. You see what the lesson asks.
+2. Press PLAY. First you hear the key (a cadence, or briefly the chord of do), then the question.
+3. "Your turn": play it back. Each box turns yellow when you have that note right.
+4. A mistake? The FM-1 shows what you played ("You: D#, 1 semitone too high"), plays the answer for you and lights the
+   right keys. Then you try again. That question no longer counts towards your score.
+5. After 10 questions: 8 right = 1 star and passed, 9 = 2 stars, 10 = 3 stars. PLAY goes on to the next lesson.
 
-Je voortgang wordt bewaard, ook als je het toestel uitzet.
+Your progress is saved, also when you switch the FM-1 off.
 
-Bij de toonlessen zie je tijdens het antwoorden de tonen van de les zwak oplichten op het schermklavier (niet op de
-echte toetsen): zo leer je ook waar ze liggen.
+In the lessons on single notes, the notes of the lesson are dimly lit on the keyboard on the screen while you answer (not
+on the real keys): that way you also learn where they are.
 
-## De reeksen
+## The series
 
-| Reeks | Lessen | Wat je leert |
+| Series | Lessons | What you learn |
 | --- | --- | --- |
-| 1 THUIS | 1.1 - 1.7 | Eén toon in een toonsoort: do en sol, do mi sol, la, re (pentatonisch), lage sol en la, fa en si, elke toonsoort |
-| 2 MOTIEFJES | 2.1 - 2.6 | Twee, drie en vier tonen na elkaar |
-| 3 POP HOOKS | 3.1 - 3.4 | Korte hooks met ritme, met sprongen, in mineur, langere hooks |
-| 4 BAS | 4.1 - 4.5 | De grondtonen van akkoorden horen: I en V, I IV V, de popvier (I V vi IV), alle akkoorden |
-| 5 AKKOORDEN | 5.1 - 5.4 | Akkoorden naspelen in elke ligging: majeur, mineur, op elke toon |
-| 6 BLUES | 6.1 - 6.5 | Mineur pentatonisch, de blue note, licks, de bluesbas, septiemakkoorden |
-| 7 JAZZ | 7.1 - 7.6 | Akkoordtonen, chromatiek, ii-V-I, gidstonen, maj7/m7/7, bebop-omspelingen |
-| 8 VRIJ | 8.1 | Vrij spelen: het scherm toont noot, interval en akkoord |
+| 1 HOME KEY | 1.1 - 1.7 | One note in a key: do and sol, do mi sol, la, re (pentatonic), low sol and la, fa and si, any key |
+| 2 MOTIFS | 2.1 - 2.6 | Two, three and four notes in a row |
+| 3 POP HOOKS | 3.1 - 3.4 | Short hooks with rhythm, with leaps, in minor, longer hooks |
+| 4 BASS | 4.1 - 4.5 | Hearing the roots of chords: I and V, I IV V, the pop four (I V vi IV), all chords |
+| 5 CHORDS | 5.1 - 5.4 | Playing chords back in any position: major, minor, on any note |
+| 6 BLUES | 6.1 - 6.5 | Minor pentatonic, the blue note, licks, the blues bass, seventh chords |
+| 7 JAZZ | 7.1 - 7.6 | Chord tones, chromatic notes, ii-V-I, guide tones, maj7/m7/7, bebop enclosures |
+| 8 FREE | 8.1 | Free play: the screen shows note, interval and chord |
 
-Elke reeks heeft uitlegpagina's (FX): het klavier, do-re-mi, halve en hele tonen, de pentatonische ladder, mineur,
-akkoorden en hun opbouw, de popvier, de blues, septiemakkoorden, ii-V-I en gidstonen. Op die pagina's lichten de
-besproken toetsen op en PLAY speelt het voorbeeld.
+Every series has theory pages (FX): the keyboard, do-re-mi, half and whole steps, the pentatonic scale, minor, chords and
+how they are built, the pop four, the blues, seventh chords, ii-V-I and guide tones. On those pages the keys in question
+light up and PLAY plays the example.
 
-## Opties (GLO)
+## Options (GLO)
 
-| Optie | Waarden |
+| Option | Values |
 | --- | --- |
-| Toonsoort | altijd C (A voor mineur) / per ronde een nieuwe / per vraag een nieuwe |
-| Octaaf | vrij (elke C is goed als C gevraagd wordt) / telt mee |
-| Context | kort (het akkoord van do voor elke vraag; de hele cadens bij een nieuwe toonsoort) / hele cadens voor elke vraag |
-| Tempo | traag / normaal / snel |
-| Voortgang | PLAY wist alle sterren |
+| Key | always C (A for minor) / a new one each round / a new one each question |
+| Octave | any (every C is right when C is asked) / counts |
+| Context | short (the chord of do before each question; the full cadence in a new key) / full cadence before each question |
+| Tempo | slow / normal / fast |
+| Progress | PLAY erases all the stars |
 
-HOME bewaart de opties.
+HOME saves the options.
 
-## VRIJ SPELEN
+## FREE PLAY
 
-Speel wat je wil. Het scherm toont de laatste noot, het interval tussen twee tonen (kleine terts, kwint ...) en
-de naam van het akkoord met zijn tonen (Cm7: C Eb G Bb). Handig om een liedje uit te zoeken: eerst de melodie, dan
-de bas, dan het akkoord.
+Play what you like. The screen shows the last note, the interval between two notes (minor third, fifth ...) and the name
+of the chord with its notes (Cm7: C Eb G Bb). Handy for working out a song: the melody first, then the bass, then the
+chord.
 
 ## Tips
 
-- Tien minuten per dag werkt beter dan een uur per week.
-- Zing de toon in je hoofd (of hardop) voor je hem zoekt.
-- Gebruik ENV als je de toonsoort kwijt bent.
-- Speel daarnaast korte stukjes van liedjes die je kent na: dat is precies wat deze lessen trainen.
+- Ten minutes a day works better than an hour a week.
+- Sing the note in your head (or out loud) before you look for it.
+- Use ENV when you have lost the key.
+- Also play back short pieces of songs you know: that is exactly what these lessons train.

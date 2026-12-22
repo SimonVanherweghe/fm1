@@ -48,9 +48,9 @@ static const char *const NOTE_FL[12] = {"C", "Db", "D", "Eb", "E", "F", "Gb", "G
 static const char *const NOTE_POP[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
 static const char *const DEG_NAME[12] = {"1", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"};
 static const char *const SOLFA[12] = {"do", "do#", "re", "mib", "mi", "fa", "fa#", "sol", "lab", "la", "sib", "si"};
-static const char *const INTERVAL[13] = {"prime", "kleine secunde", "grote secunde", "kleine terts", "grote terts",
-                                         "kwart", "tritonus", "kwint", "kleine sext", "grote sext",
-                                         "kleine septiem", "grote septiem", "octaaf"};
+static const char *const INTERVAL[13] = {"unison", "minor second", "major second", "minor third", "major third",
+                                         "fourth", "tritone", "fifth", "minor sixth", "major sixth",
+                                         "minor seventh", "major seventh", "octave"};
 static const char *const QUAL_SUFFIX[NQUAL] = {"", "m", "dim", "7", "maj7", "m7", "aug", "sus4", "sus2", "m7b5",
                                                "dim7", "6", "m6"};
 static const uint8_t QUAL_N[NQUAL] = {3, 3, 3, 4, 4, 4, 3, 3, 3, 4, 4, 4, 4};
@@ -818,10 +818,10 @@ static void lesson_open(uint32_t i)
         L.free_oct = 0;
         L.last_note = -1;
         go(ST_FREE);
-        say_state("VRIJ SPELEN", "speel");
+        say_state("FREE PLAY", "play");
     } else {
         go(ST_INTRO);
-        say_state(cur()->name, "PLAY om te starten");
+        say_state(cur()->name, "PLAY to start");
     }
 }
 
@@ -882,7 +882,7 @@ static void answer_note(int32_t note, int on)
             L.ch_got = 0;
             play_question(1);
             go(ST_REVEAL);
-            say_state("NIET JUIST", "luister");
+            say_state("NOT RIGHT", "listen");
         }
         return;
     }
@@ -900,7 +900,7 @@ static void answer_note(int32_t note, int on)
         L.wrong_at = L.pos;
         play_question(1);
         go(ST_REVEAL);
-        say_state("NIET JUIST", "luister");
+        say_state("NOT RIGHT", "listen");
     }
 }
 
@@ -1158,7 +1158,7 @@ static void flow(void)
     case ST_PLAY:
         if (!seq_run) {
             go(ST_ANSWER);
-            say_state("JOUW BEURT", "");
+            say_state("YOUR TURN", "");
         }
         break;
     case ST_REVEAL:
@@ -1180,7 +1180,7 @@ static void flow(void)
                     save_store();
                 }
                 go(ST_RESULT);
-                say_state(stars ? "GESLAAGD" : "NOG EENS", "");
+                say_state(stars ? "PASSED" : "TRY AGAIN", "");
             } else {
                 question_start();
             }
@@ -1349,7 +1349,7 @@ static void draw_menu(void)
             stars_draw(196, y + 8, 6, sv.stars[li], C_HI, sel ? C_DIM : C_LINE);
     }
     cv_blit(0, 34);
-    draw_footer("SELECT kies  PLAY start  FX uitleg  GLO opties", 0, 0);
+    draw_footer("SELECT pick  PLAY start  FX theory  GLO options", 0, 0);
 }
 
 static void draw_theory(void)
@@ -1365,28 +1365,28 @@ static void draw_theory(void)
     cv_begin(240, 144, C_BLACK);
     text_lines(8, 2, &FONT_XS, p->text, C_WHITE, 16);
     cv_blit(0, 34);
-    draw_footer(p->demo ? "PLAY speel  SELECT blader  HOME terug" : "SELECT blader  HOME terug", theory_keys(), 0);
+    draw_footer(p->demo ? "PLAY listen  SELECT page  HOME back" : "SELECT page  HOME back", theory_keys(), 0);
 }
 
 static void draw_settings(void)
 {
-    static const char *const ROW[5] = {"Toonsoort", "Octaaf", "Context", "Tempo", "Voortgang"};
-    static const char *const KM[3] = {"altijd C", "per ronde", "per vraag"};
-    static const char *const TP[3] = {"traag", "normaal", "snel"};
+    static const char *const ROW[5] = {"Key", "Octave", "Context", "Tempo", "Progress"};
+    static const char *const KM[3] = {"always C", "each round", "each question"};
+    static const char *const TP[3] = {"slow", "normal", "fast"};
     uint32_t i;
-    draw_header("OPTIES", 0);
+    draw_header("OPTIONS", 0);
     cv_begin(240, 144, C_BLACK);
     for (i = 0; i < 5u; i++) {
         int32_t y = 6 + (int32_t)i * 24;
-        const char *v = i == 0 ? KM[sv.keymode] : i == 1 ? (sv.strict ? "telt mee" : "vrij")
-                        : i == 2 ? (sv.cadence ? "hele cadens" : "kort") : i == 3 ? TP[sv.tempo] : "wis (PLAY)";
+        const char *v = i == 0 ? KM[sv.keymode] : i == 1 ? (sv.strict ? "counts" : "any")
+                        : i == 2 ? (sv.cadence ? "full cadence" : "short") : i == 3 ? TP[sv.tempo] : "erase (PLAY)";
         if (i == L.set_row)
             cv_rect(2, y - 2, 236, 20, C_LINE);
         cv_text(8, y, &FONT_S, ROW[i], i == L.set_row ? C_WHITE : C_GRAY);
         cv_text(110, y, &FONT_S, v, C_HI);
     }
     cv_blit(0, 34);
-    draw_footer("SELECT rij  ALGO waarde  HOME bewaar", 0, 0);
+    draw_footer("SELECT row  ALGO value  HOME save", 0, 0);
 }
 
 static void draw_intro(void)
@@ -1400,13 +1400,13 @@ static void draw_intro(void)
     cv_begin(240, 144, C_BLACK);
     text_lines(10, 8, &FONT_S, l->goal, C_WHITE, 19);
     if (sv.stars[L.lesson]) {
-        cv_text(10, 80, &FONT_S, "beste:", C_GRAY);
+        cv_text(10, 80, &FONT_S, "best:", C_GRAY);
         stars_draw(64, 89, 7, sv.stars[L.lesson], C_HI, C_LINE);
     }
-    cv_text(10, 104, &FONT_S, "8 van 10 juist = geslaagd", C_GRAY);
-    cv_text(10, 124, &FONT_B, "PLAY om te starten", C_HI);
+    cv_text(10, 104, &FONT_S, "8 out of 10 right = passed", C_GRAY);
+    cv_text(10, 124, &FONT_B, "PLAY to start", C_HI);
     cv_blit(0, 34);
-    draw_footer("FX uitleg  HOME menu", 0, 0);
+    draw_footer("FX theory  HOME menu", 0, 0);
 }
 
 static void draw_lesson(void)
@@ -1428,19 +1428,19 @@ static void draw_lesson(void)
     cv_begin(240, 144, C_BLACK);
     /* the key and the status */
     t[0] = 0;
-    text_cat(t, "Toonsoort ");
+    text_cat(t, "Key: ");
     text_cat(t, pc_name(L.tonic, flats));
     if (l->ctx == CX_MIN)
-        text_cat(t, " mineur");
+        text_cat(t, " minor");
     else if (l->ctx == CX_BLUES)
         text_cat(t, " blues");
     cv_text(8, 0, &FONT_XS, t, C_GRAY);
     int_text((int32_t)L.score, s);
-    text_cat(s, " juist");
+    text_cat(s, " right");
     cv_text(232 - text_w(&FONT_XS, s), 0, &FONT_XS, s, C_GRAY);
     {
-        const char *st = L.state == ST_PLAY ? "Luister..." : L.state == ST_ANSWER ? "Jouw beurt"
-                         : L.state == ST_REVEAL ? "Luister nog eens" : "Juist!";
+        const char *st = L.state == ST_PLAY ? "Listen..." : L.state == ST_ANSWER ? "Your turn"
+                         : L.state == ST_REVEAL ? "Listen again" : "Right!";
         uint16_t c = L.state == ST_RIGHT ? C_HI : L.state == ST_REVEAL ? C_AMB : C_WHITE;
         cv_text((240 - text_w(&FONT_M, st)) / 2, 22, &FONT_M, st, c);
     }
@@ -1506,18 +1506,18 @@ static void draw_lesson(void)
         }
         a = d < 0 ? -d : d;
         t[0] = 0;
-        text_cat(t, "Jij: ");
+        text_cat(t, "You: ");
         text_cat(t, pc_name(L.played[L.wrong_at], flats));
         text_cat(t, ", ");
         int_text(a, wb);
         text_cat(t, wb);
-        text_cat(t, a == 1 ? " halve toon te " : " halve tonen te ");
-        text_cat(t, d > 0 ? "hoog" : "laag");
+        text_cat(t, a == 1 ? " semitone too " : " semitones too ");
+        text_cat(t, d > 0 ? "high" : "low");
         cv_text(8, 104, &FONT_XS, t, C_AMB);
     } else if (l->type == L_CHORD && (reveal || L.state == ST_ANSWER)) {
         t[0] = 0;
         if (reveal) {
-            text_cat(t, "Akkoord: ");
+            text_cat(t, "Chord: ");
             text_cat(t, pc_name(L.ch_root, key_flats(L.ch_root)));
             text_cat(t, QUAL_SUFFIX[L.ch_q]);
             if (!(l->flags & F_ANYROOT)) {
@@ -1526,16 +1526,16 @@ static void draw_lesson(void)
                 text_cat(t, ")");
             }
         } else {
-            text_cat(t, "Speel het akkoord, laat dan los");
+            text_cat(t, "Play the chord, then let go");
         }
         cv_text(8, 104, &FONT_XS, t, reveal ? C_HI : C_GRAY);
     } else if (l->type == L_ROOTS) {
-        cv_text(8, 104, &FONT_XS, "Speel de bas van elk akkoord", C_GRAY);
+        cv_text(8, 104, &FONT_XS, "Play the bass of each chord", C_GRAY);
     } else if (L.state == ST_RIGHT && L.exp_n == 1u && l->type == L_NOTE) {
         t[0] = 0;
-        text_cat(t, "Hoor hoe ");
+        text_cat(t, "Hear how ");
         text_cat(t, SOLFA[pc(L.deg[0])]);
-        text_cat(t, pc(L.deg[0]) ? " naar do loopt" : " thuis is");
+        text_cat(t, pc(L.deg[0]) ? " moves to do" : " is home");
         cv_text(8, 104, &FONT_XS, t, C_GRAY);
     }
     /* the score as dots: one per question */
@@ -1551,7 +1551,7 @@ static void draw_lesson(void)
             lit |= keys_of(&nt[k], 1);
     }
     dim = pool_keys();
-    draw_footer(L.state == ST_ANSWER ? "PLAY opnieuw  ENV cadens  EDIT hint" : "PLAY opnieuw  HOME menu",
+    draw_footer(L.state == ST_ANSWER ? "PLAY again  ENV cadence  EDIT hint" : "PLAY again  HOME menu",
                 lit, L.state == ST_ANSWER || L.state == ST_PLAY ? dim : 0);
 }
 
@@ -1570,11 +1570,11 @@ static void draw_result(void)
     text_cat(t, " / 10");
     cv_text((240 - text_w(&FONT_L, t)) / 2, 6, &FONT_L, t, stars ? C_HI : C_WHITE);
     stars_draw(120 - 49, 62, 14, stars, C_HI, C_LINE);
-    cv_text(10, 90, &FONT_S, stars ? "Geslaagd! Volgende les:" : "Nog even oefenen.", C_WHITE);
-    cv_text(10, 110, &FONT_S, stars ? (L.lesson + 1u < NLESSONS ? LESSONS[L.lesson + 1u].name : "klaar!") : "PLAY = opnieuw",
+    cv_text(10, 90, &FONT_S, stars ? "Passed! Next lesson:" : "A bit more practice.", C_WHITE);
+    cv_text(10, 110, &FONT_S, stars ? (L.lesson + 1u < NLESSONS ? LESSONS[L.lesson + 1u].name : "all done!") : "PLAY = again",
             C_HI);
     cv_blit(0, 34);
-    draw_footer(stars ? "PLAY volgende  REC opnieuw  HOME menu" : "PLAY opnieuw  HOME menu", 0, 0);
+    draw_footer(stars ? "PLAY next  REC again  HOME menu" : "PLAY again  HOME menu", 0, 0);
 }
 
 static void draw_free(void)
@@ -1596,7 +1596,7 @@ static void draw_free(void)
     int_text(L.free_oct, s);
     text_cat(t, L.free_oct > 0 ? "+" : "");
     text_cat(t, s);
-    draw_header("VRIJ SPELEN", t);
+    draw_header("FREE PLAY", t);
     cv_begin(240, 144, C_BLACK);
     if (L.last_note >= 0) {
         int_text(L.last_note / 12 - 1, s);
@@ -1631,12 +1631,12 @@ static void draw_free(void)
         }
         cv_text((240 - text_w(&FONT_S, t)) / 2, 84, &FONT_S, t, C_GRAY);
     } else if (n >= 3u) {
-        cv_text((240 - text_w(&FONT_S, "(geen bekend akkoord)")) / 2, 56, &FONT_S, "(geen bekend akkoord)", C_GRAY);
+        cv_text((240 - text_w(&FONT_S, "(no known chord)")) / 2, 56, &FONT_S, "(no known chord)", C_GRAY);
     }
-    cv_text(8, 112, &FONT_XS, "Tip: zoek eerst de melodie,", C_GRAY);
-    cv_text(8, 127, &FONT_XS, "dan de bas, dan het akkoord.", C_GRAY);
+    cv_text(8, 112, &FONT_XS, "Tip: find the melody first,", C_GRAY);
+    cv_text(8, 127, &FONT_XS, "then the bass, then the chord.", C_GRAY);
     cv_blit(0, 34);
-    draw_footer("OCT- OCT+ schuif  HOME menu", 0, 0);
+    draw_footer("OCT- OCT+ shift  HOME menu", 0, 0);
 }
 
 static void draw(void)
