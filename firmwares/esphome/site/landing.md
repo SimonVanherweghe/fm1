@@ -1,24 +1,26 @@
 # ESPHOME
 
-Je M-VAVE FM-1 als ESPHome-apparaat in Home Assistant. Toetsen, knoppen, regelaars en akkoorden sturen je
-automatiseringen aan, en Home Assistant zet tekst op het scherm en speelt een deuntje.
+Your M-VAVE FM-1 as an ESPHome device in Home Assistant. Keys, buttons, knobs and chords drive your automations, and Home
+Assistant puts text on the screen and plays a tune.
 
-De **huissymfonie** maakt muziek van je huis. Je verbruik bepaalt hoe intens ze is, en elke lamp die aan is, is een muzikant
-die naar de andere luistert. Nieuw: kies uit **vijf symfonieën**. De toetsen en regelaars bedienen je lampen. Op proef: het geluid gaat ook naar een **Bluetooth-speaker**.
+The **house symphony** makes music of your house. Your power use sets how intense it is, and every light that is on is a
+player that listens to the others. Choose from **five symphonies**. The keys and knobs control your lights. As a trial, the
+sound can also go to a **Bluetooth speaker**.
 
-![Het huis op het scherm](manual/img/screen-huis.png "Huissymfonie")
-![Een symfonie kiezen](manual/img/screen-symfonie.png "Vijf symfonieën")
-![Een tekst van Home Assistant](manual/img/screen-tekst.png "ESPHOME")
+![The house on the screen](manual/img/screen-huis.png "The house symphony")
+![Choosing a symphony](manual/img/screen-symfonie.png "Five symphonies")
+![A text from Home Assistant](manual/img/screen-tekst.png "ESPHOME")
 
-Dit is versie {{VERSION}}, een proefversie. Installeren is op eigen risico; de installer kan de firmware van M-VAVE
-terugzetten. De verbinding met Home Assistant is nog niet versleuteld.
+This is version {{VERSION}}, a trial version. You install it at your own risk, and the installer can put M-VAVE's own
+firmware back. The connection with Home Assistant is not encrypted yet.
 
-- [Installeer](install/) het vanuit Chrome of Edge, met de FM-1 via USB verbonden.
-- De [Handleiding](manual/) legt de wifi, Home Assistant en de entiteiten uit.
-- [Bekijk het in de browser](emu/): enkel de schermen en de klank, want daar is geen wifi.
-- [Download {{PKG}}](firmware/{{PKG}}) voor de installer op de commandoregel: `python3 base/tools/fm1_install.py {{PKG}}`.
-- [Alle versies](../), en [alle firmwares](../../).
-- Gebouwd op ESPHome, lwIP, fm1-base, felucca-bsp (Felucca, Leo Kuroshita, Hügelton Instruments), de Bluetooth- en
-  wifi-stack van Henri David en pi32v2-llvm (jvitkauskas). GPL-3.0; de [broncode](https://github.com/SimonVanherweghe/fm1).
+- [Install](install/) it from Chrome or Edge, with the FM-1 connected by USB.
+- The [Manual](manual/) explains the Wi-Fi, Home Assistant and the entities. Coming from 0.4 or older? The entities now have
+  English names: see *Updating* there.
+- [See it in the browser](emu/): only the screens and the sound, because there is no Wi-Fi there.
+- [Download {{PKG}}](firmware/{{PKG}}) for the command-line installer: `python3 base/tools/fm1_install.py {{PKG}}`.
+- [All versions](../), and [all firmwares](../../).
+- Built on ESPHome, lwIP, fm1-base, felucca-bsp (Felucca, Leo Kuroshita, Hügelton Instruments), Henri David's Bluetooth and
+  Wi-Fi stack and pi32v2-llvm (jvitkauskas). GPL-3.0; the [source code](https://github.com/SimonVanherweghe/fm1).
 
-M-VAVE, FM-1, Home Assistant en ESPHome zijn (handels)merken van hun eigenaars. Deze firmware is aan geen van hen verbonden.
+M-VAVE, FM-1, Home Assistant and ESPHome are trademarks of their owners. This firmware is not affiliated with any of them.

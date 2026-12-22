@@ -25,5 +25,5 @@ static struct {
 } house;
 
 #define NMOVE 4u
-static const char *const MOVEMENT[NMOVE] = {"I  Nachtstuk", "II  Andante", "III  Allegro", "IV  Storm"};
+static const char *const MOVEMENT[NMOVE] = {"I  Nocturne", "II  Andante", "III  Allegro", "IV  Storm"};
 #include "music.h"

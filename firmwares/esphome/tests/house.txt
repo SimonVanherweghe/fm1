@@ -48,7 +48,7 @@ wait 200
 expect page 3
 expect lamps 3
 expect knob1 50
-# white key 2 is lamp 2, the first black key the room; a key without a lamp does nothing, and none of them is a "Toets"
+# white key 2 is lamp 2, the first black key the room; a key without a lamp does nothing, and none of them is a "Key"
 tapkey 2 100
 wait 50
 expect ha_what 1

@@ -93,18 +93,18 @@ static void spk_poll(uint32_t now)       /* every frame */
     if (st == PLAT_BTA_OFF)
         return;
     if (lost == PLAT_BTA_LOST_STREAMING) {
-        app_say("SPEAKER", "WEG");
-        sp.why = "Verbinding weg";
+        app_say("SPEAKER", "LOST");
+        sp.why = "Connection lost";
         sp.tries = SPK_TRIES;
         sp.t_try = now;
     } else if (lost != PLAT_BTA_LOST_NONE) {
-        sp.why = "Verbinden mislukt";
+        sp.why = "Connecting failed";
     }
     if (spk_busy(st))
         return;
     if (st == PLAT_BTA_REFUSED) {        /* (the link is still up: let it go) */
         if (now - sp.t_state >= 3000u) {
-            sp.why = "De speaker weigert";
+            sp.why = "The speaker refuses";
             sp.wait = 0;
             plat_bta_hangup();
         }
@@ -122,7 +122,7 @@ static void spk_poll(uint32_t now)       /* every frame */
     if (sp.wait) {
         sp.wait = 0;
         if (!sp.why)
-            sp.why = "Geen antwoord";
+            sp.why = "No answer";
     }
     if (ui.page == PG_SPK) {
         plat_bta_scan(2);                /* look again, the list kept */
@@ -133,14 +133,14 @@ static void spk_poll(uint32_t now)       /* every frame */
 static const char *spk_status(int st)
 {
     if (st == PLAT_BTA_STREAMING)
-        return "Speelt op de speaker";
+        return "Playing on the speaker";
     if (spk_busy(st) || (sp.wait && !sp.why))
-        return "Verbinden ...";
+        return "Connecting ...";
     if (sp.tries)
-        return "Speaker weg, probeert opnieuw";
+        return "Speaker lost, trying again";
     if (sp.why)
         return sp.why;
-    return "Zet de speaker in koppelstand";
+    return "Put the speaker in pairing mode";
 }
 static void draw_speakers(void)
 {
@@ -155,7 +155,7 @@ static void draw_speakers(void)
         const uint32_t r = (sp.row > 3u ? sp.row - 3u : 0u) + i;
         const int32_t y = 4 + (int32_t)i * 26;
         const int d = spk_row(r, s);
-        const char *tag = d == 1 && st == PLAT_BTA_STREAMING ? "SPEELT" : d > 0 ? "BEKEND" : "NIEUW";
+        const char *tag = d == 1 && st == PLAT_BTA_STREAMING ? "PLAYING" : d > 0 ? "KNOWN" : "NEW";
         if (!d)
             break;
         if (r == sp.row) {
@@ -166,13 +166,13 @@ static void draw_speakers(void)
         cv_text(228 - text_w(&FONT_XS, tag), y + 7, &FONT_XS, tag, d > 0 ? C_HI : C_GRAY);
     }
     if (!i)
-        text_mid(40, &FONT_B, "zoekt speakers ...", C_WHITE);
+        text_mid(40, &FONT_B, "finding speakers ...", C_WHITE);
     cv_blit(0, 28);
     cv_begin(240, 100, C_BLACK);
     cv_rect(0, 0, 240, 1, C_LINE);
     text_mid(10, &FONT_S, spk_status(st), st == PLAT_BTA_STREAMING ? RGB(80, 220, 120) : C_HI);
-    text_mid(36, &FONT_S, at == 1 && (spk_busy(st) || sp.wait) ? "SELECT kies   SEL stop" : "SELECT kies   SEL verbind", C_WHITE);
-    text_mid(58, &FONT_S, at > 0 ? "OCT- vergeet   HOME terug" : "HOME terug", C_WHITE);
-    text_mid(84, &FONT_XS, "PROEF: WIFI EN BLUETOOTH SAMEN", C_GRAY);
+    text_mid(36, &FONT_S, at == 1 && (spk_busy(st) || sp.wait) ? "SELECT pick   SEL stop" : "SELECT pick   SEL connect", C_WHITE);
+    text_mid(58, &FONT_S, at > 0 ? "OCT- forget   HOME back" : "HOME back", C_WHITE);
+    text_mid(84, &FONT_XS, "TRIAL: WI-FI AND BLUETOOTH TOGETHER", C_GRAY);
     cv_blit(0, 140);
 }

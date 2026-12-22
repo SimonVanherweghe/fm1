@@ -1,210 +1,218 @@
-# ESPHome: handleiding
+# ESPHome: manual
 
-Met deze firmware is je M-VAVE FM-1 een ESPHome-apparaat. Home Assistant vindt hem vanzelf op je wifi. **De toetsen,
-knoppen, regelaars en akkoorden worden entiteiten** waar je automatiseringen op maakt, en Home Assistant zet tekst op het
-scherm, verdraait de regelaars en speelt een deuntje.
+With this firmware your M-VAVE FM-1 is an ESPHome device. Home Assistant finds it on your Wi-Fi by itself. **The keys,
+buttons, knobs and chords become entities** you build automations on, and Home Assistant puts text on the screen, turns the
+knobs and plays a tune.
 
-![Een tekst van Home Assistant](img/screen-tekst.png)
+![A text from Home Assistant](img/screen-tekst.png)
 
-Dit is een **proefversie**. Ze is getest in een simulator en met de software waarmee Home Assistant met ESPHome praat.
+This is a **trial version**. It has been tested in a simulator, and with the software Home Assistant uses to talk to ESPHome.
 
-## Op je wifi
+## On your Wi-Fi
 
-![De netwerken in de buurt](img/screen-netwerken.png)
+![The networks nearby](img/screen-netwerken.png)
 
-1. Druk **GLO**. Na enkele seconden staan de netwerken in de lijst.
-2. Kies het jouwe met **SELECT** en druk **SEL**.
-3. Typ het wachtwoord op de toetsen. Het scherm toont welke toets welk teken is. **SEL** wisselt tussen kleine letters,
-   hoofdletters, cijfers en leestekens. **OCT-** wist het laatste teken.
-4. Druk **PLAY**.
+1. Press **GLO**. After a few seconds the networks are in the list.
+2. Pick yours with **SELECT** and press **SEL**.
+3. Type the password on the keys. The screen shows which key is which character. **SEL** switches between small letters,
+   capitals, digits and punctuation. **OCT-** erases the last character.
+4. Press **PLAY**.
 
-![Het wachtwoord typen](img/screen-wachtwoord.png)
+![Typing the password](img/screen-wachtwoord.png)
 
-De FM-1 onthoudt het netwerk en verbindt er de volgende keer vanzelf mee. Het wachtwoord zelf bewaart hij niet, enkel de
-sleutel die eruit berekend is, en die blijft op je FM-1. Het netwerk moet 2,4 GHz zijn, met WPA2.
+The FM-1 remembers the network and connects to it by itself the next time. It does not keep the password, only the key
+calculated from it, and that stays on your FM-1. The network has to be 2.4 GHz, with WPA2.
 
 ## In Home Assistant
 
-Zodra de FM-1 op je wifi zit, toont hij zijn adres.
+Once the FM-1 is on your Wi-Fi, it shows its address.
 
-![Klaar om toe te voegen](img/screen-verbonden.png)
+![Ready to be added](img/screen-verbonden.png)
 
-1. Ga in Home Assistant naar **Instellingen > Apparaten en diensten**. Daar staat de FM-1 bij de gevonden apparaten.
-2. Klik **Toevoegen**. Staat hij er niet, kies dan zelf de integratie **ESPHome** en geef het adres op het scherm in,
-   met poort 6053.
-3. Rechtsboven op de FM-1 staat nu **Home Assistant**, en PLAY licht op.
+1. In Home Assistant, go to **Settings > Devices & services**. The FM-1 is among the discovered devices.
+2. Click **Add**. If it is not there, choose the **ESPHome** integration yourself and enter the address on the screen, with
+   port 6053.
+3. The top right of the FM-1 now says **Home Assistant**, and PLAY lights up.
 
-| Entiteit | Wat |
+| Entity | What it is |
 | --- | --- |
-| Toets | Gebeurtenis bij elke toets, met de noot: `f3` tot `g5` |
-| Knop | Gebeurtenis bij elke knop: `play`, `rec`, `sel`, `arp`, `oct+` ... Alle knoppen behalve GLO |
-| Akkoord | Het akkoord dat je vasthoudt: `Cmaj7`, `Am`, `G7` ... Leeg als je loslaat |
-| Regelaar 1 tot 4 | K1 tot K4, van 0 tot 100. Ze werken in de twee richtingen |
-| Schermtekst | Wat op het scherm staat, tot 120 tekens. Leegmaken wist het |
-| Deurbel, Klaar | Speelt een deuntje op de FM-1 |
-| Symfonie | Schakelaar: de huissymfonie speelt |
+| Key | An event for every key, with the note: `f3` to `g5` |
+| Button | An event for every button: `play`, `rec`, `sel`, `arp`, `oct+` ... All buttons but GLO |
+| Chord | The chord you are holding: `Cmaj7`, `Am`, `G7` ... Empty when you let go |
+| Knob 1 to 4 | K1 to K4, from 0 to 100. They work both ways |
+| Screen text | What is on the screen, up to 120 characters. Emptying it clears the screen |
+| Doorbell, Done | Play a tune on the FM-1 |
+| Symphony | Switch: the house symphony plays |
 
-Een voorbeeld: speel een C-akkoord en de lamp gaat aan.
+An example: play a C chord and the light comes on.
 
 ```yaml
 triggers:
   - trigger: state
-    entity_id: sensor.fm_1_akkoord     # zoek de juiste naam bij het apparaat
+    entity_id: sensor.fm_1_chord       # look up the right name at the device
     to: "C"
 actions:
   - action: light.turn_on
     target:
-      entity_id: light.woonkamer
+      entity_id: light.living_room
 ```
 
-## De huissymfonie
+### Updating from 0.4 or older
 
-![Het huis op het scherm](img/screen-huis.png)
+Until 0.4 the entities had Dutch names (Toets, Knop, Akkoord, Regelaar, Schermtekst, Deurbel, Klaar, Symfonie). Home
+Assistant knows an ESPHome entity by its name, so after the update it adds new ones. If you use the old ones in an
+automation or on a dashboard, choose the new ones there. You can delete the old ones once they are unavailable.
 
-Je huis als muziek. **Het verbruik bepaalt hoe intens het stuk is, en elke lamp die aan is, is een muzikant.** Je kiest uit
-vijf symfonieën. Met de toetsen schakel je lampen, met de regelaars dim je ze, en het scherm toont hoe je huis ervoor
-staat.
+The house symphony keeps working as it is: its event, its actions and the blueprint's settings have not changed. To get the
+blueprint's texts in English too, choose **Re-import blueprint** in Home Assistant.
 
-### Instellen
+## The house symphony
 
-De koppeling met jouw lampen staat in Home Assistant, niet in de firmware. Een verse installatie is dus leeg.
+![The house on the screen](img/screen-huis.png)
 
-1. [Voeg de blueprint toe aan Home Assistant](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSimonVanherweghe%2Ffm1%2Fblob%2Fmain%2Ffirmwares%2Fesphome%2Fhomeassistant%2Fhuissymfonie.yaml).
-2. Maak er een automatisering van en kies je lampen, regelaars, verbruik en wat op het scherm komt. Wat je leeg laat,
-   doet niets.
-3. Bewaar. Binnen een halve minuut verschijnt het huis op de FM-1.
+Your house as music. **The power use sets how intense the piece is, and every light that is on is a player.** You choose
+from five symphonies. The keys switch your lights, the knobs dim them, and the screen shows how your house is doing.
 
-Je hoeft de FM-1 zelf niet te kiezen als je er maar een hebt. Later iets wisselen doe je in dezelfde automatisering; de
-FM-1 volgt vanzelf.
+### Setting it up
 
-**Met een presetbestand:** de ingevulde automatisering is gewoon tekst. Kies in de editor **Bewerken als YAML** om ze te
-bewaren of te plakken. Er staan de namen van je lampen in, dus deel ze niet zomaar.
+The link with your lights is in Home Assistant, not in the firmware. So a fresh installation is empty.
+
+1. [Add the blueprint to Home Assistant](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSimonVanherweghe%2Ffm1%2Fblob%2Fmain%2Ffirmwares%2Fesphome%2Fhomeassistant%2Fhuissymfonie.yaml).
+2. Make an automation from it and choose your lights, knobs, power use and what goes on the screen. Whatever you leave empty
+   does nothing.
+3. Save. Within half a minute the house appears on the FM-1.
+
+You do not have to choose the FM-1 itself if you have only one. To change something later, use the same automation; the
+FM-1 follows by itself.
+
+**With a preset file:** the filled-in automation is plain text. Choose **Edit in YAML** in the editor to keep it or to paste
+one. It holds the names of your lights, so think before you share it. The settings have Dutch keys; keep them as they are.
 
 ```yaml
-alias: Huissymfonie
+alias: House symphony
 use_blueprint:
   path: SimonVanherweghe/huissymfonie.yaml
   input:
-    lampen: [light.keuken, light.eettafel]       # witte toetsen, tot 16
-    zwart: [light.alle_lampen, scene.film]       # zwarte toetsen, tot 11
-    regelaars: [light.eettafel]                  # K1 tot K4
-    verbruik: [sensor.verbruik]                  # in W of kW
-    rust: 200                                    # W: de muziek is het kalmst
-    storm: 5000                                  # W: de muziek is het hevigst
-    status:                                      # tot 6 waarden op het scherm
-      - naam: Buiten
+    lampen: [light.kitchen, light.dining_table]  # white keys, up to 16
+    zwart: [light.all_lights, scene.movie]       # black keys, up to 11
+    regelaars: [light.dining_table]              # K1 to K4
+    verbruik: [sensor.power_use]                 # in W or kW
+    rust: 200                                    # W: the music is at its calmest
+    storm: 5000                                  # W: the music is at its wildest
+    status:                                      # up to 6 values on the screen
+      - naam: Outside
         entiteit: weather.home
 ```
 
-### Spelen
+### Playing
 
-| Wat | Doet |
+| What | Does |
 | --- | --- |
-| PLAY | Start en stopt de symfonie. In Home Assistant is dat de schakelaar **Symfonie** |
-| Witte toetsen | Elk een lamp, van links naar rechts. De toets licht op als de lamp aan is, en je hoort haar instrument |
-| Zwarte toetsen | Een groep, scène of script |
-| K1 tot K4 | Dimmen, of het volume van een speaker, een rolluik, een ventilator |
-| PRESET draaien, of SEL | Kiest een andere symfonie |
-| SELECT draaien | Toont welke lamp op welke toets zit, en welk instrument ze speelt |
-| HOME | Wisselt tussen het huis en het gewone scherm, waar de toetsen en akkoorden weer de entiteiten van hierboven zijn |
+| PLAY | Starts and stops the symphony. In Home Assistant that is the switch **Symphony** |
+| White keys | A light each, from left to right. The key lights up when the light is on, and you hear its instrument |
+| Black keys | A group, scene or script |
+| K1 to K4 | Dim, or set a speaker's volume, a blind, a fan |
+| Turning PRESET, or SEL | Chooses another symphony |
+| Turning SELECT | Shows which light is on which key, and which instrument it plays |
+| HOME | Switches between the house and the ordinary screen, where the keys and chords are the entities above again |
 
-![Welke lamp op welke toets](img/screen-lampen.png)
+![Which light is on which key](img/screen-lampen.png)
 
-### De symfonie kiezen
+### Choosing the symphony
 
-![Een symfonie kiezen](img/screen-symfonie.png)
+![Choosing a symphony](img/screen-symfonie.png)
 
-Draai aan **PRESET** of druk **SEL** terwijl het huis op het scherm staat. De muziek sterft even weg en gaat verder in de
-nieuwe symfonie. De FM-1 onthoudt je keuze.
+Turn **PRESET** or press **SEL** while the house is on the screen. The music fades for a moment and goes on in the new
+symphony. The FM-1 remembers your choice.
 
-| Symfonie | Klank |
+| Symphony | Sound |
 | --- | --- |
-| Nachtlicht | Traag en wijd: piano, harp, strijkers en fluit |
-| Uurwerk | Korte patronen op marimba en piano die langs elkaar schuiven |
-| Neonstad | Synths, een stuwende bas en een drumcomputer |
-| Blauwe kamer | Jazz met swing: vibrafoon, wandelende bas, e-piano en borstels |
-| Winterwals | Drie tellen: speeldoos, pizzicato, orkest en bellen |
+| Night Light | Slow and wide: piano, harp, strings and flute |
+| Clockwork | Short patterns on marimba and piano that slide past each other |
+| Neon City | Synths, a driving bass and a drum machine |
+| Blue Room | Jazz with swing: vibraphone, walking bass, electric piano and brushes |
+| Winter Waltz | Three beats: music box, pizzicato, orchestra and bells |
 
-### De muziek
+### The music
 
-**Elke lamp is een muzikant.** Ze heeft in elke symfonie een eigen instrument en een eigen rol: de melodie, een antwoord
-daarop, akkoorden, gebroken akkoorden, de bas of de drums. Draai aan SELECT om te zien welke lamp wat speelt. Gaat een lamp
-aan, dan komt haar muzikant erbij met een loopje. Gaat ze uit, dan valt hij weg. Hoe feller de lamp, hoe luider.
+**Every light is a player.** In each symphony it has its own instrument and its own role: the melody, an answer to it,
+chords, broken chords, the bass or the drums. Turn SELECT to see which light plays what. When a light goes on, its player
+joins in with a run. When it goes off, the player drops out. The brighter the light, the louder.
 
-De muzikanten luisteren naar elkaar:
+The players listen to each other:
 
-- De melodie wordt gemaakt door alle lampen die aan zijn. Een andere combinatie geeft dus een andere melodie.
-- Zijn er twee lampen met de melodie, dan wisselen ze af, spelen ze samen, of volgt de ene de andere in canon.
-- Een lamp met een antwoord wacht op een stilte en herhaalt dan het einde van de melodie.
-- Verandert er niets in huis, dan verandert de melodie toch stukje bij beetje. Ook de akkoorden en de toonaard wisselen.
+- The melody is made by all the lights that are on. So another combination gives another melody.
+- When two lights have the melody, they take turns, play together, or one follows the other in canon.
+- A light with an answer waits for a silence and then repeats the end of the melody.
+- When nothing changes in the house, the melody still changes little by little. The chords and the key change too.
 
-Een witte balk boven een toets toont dat die lamp nu speelt. Zijn er veel lampen aan, dan spelen ze om beurten. Is alles
-donker, dan speelt het huis zelf zacht verder.
+A white bar above a key shows that the light is playing now. With many lights on, they take turns. When all is dark, the
+house itself goes on playing softly.
 
-Het verbruik bepaalt het tempo, hoe open de klank is, hoeveel muzikanten tegelijk spelen, en welk deel speelt:
+The power use sets the tempo, how open the sound is, how many players play at once, and which movement plays:
 
-| Deel | Intensiteit | Klank |
+| Movement | Intensity | Sound |
 | --- | --- | --- |
-| I Nachtstuk | tot 25 % | Weinig muzikanten, veel ruimte |
-| II Andante | tot 55 % | Een rustig ensemble |
-| III Allegro | tot 80 % | Drukkere melodie en ritme |
-| IV Storm | vanaf 80 % | Bijna iedereen speelt, met volle drums of pauken |
+| I Nocturne | up to 25 % | Few players, a lot of space |
+| II Andante | up to 55 % | A quiet ensemble |
+| III Allegro | up to 80 % | Busier melody and rhythm |
+| IV Storm | from 80 % | Almost everyone plays, with full drums or timpani |
 
-Een nieuw deel begint altijd bij het begin van een zin, dus tot twintig seconden na de verandering. Komt de FM-1 rekenkracht
-tekort, bijvoorbeeld samen met een Bluetooth-speaker, dan laat hij zelf enkele noten weg.
+A new movement always starts at the beginning of a phrase, so up to twenty seconds after the change. If the FM-1 runs short
+of computing power, for example together with a Bluetooth speaker, it leaves out a few notes by itself.
 
-### Privé
+### Privacy
 
-De namen en standen van je lampen komen over je wifi en blijven enkel in het geheugen tot je de FM-1 uitzet. Ze staan
-niet in de firmware en worden niet bewaard. Omdat de verbinding niet versleuteld is, kan wie op je wifi zit ze wel zien.
+The names and states of your lights come over your Wi-Fi and stay only in memory until you switch the FM-1 off. They are
+not in the firmware and are not saved. Because the connection is not encrypted, anyone on your Wi-Fi can see them.
 
-## Op een Bluetooth-speaker
+## On a Bluetooth speaker
 
-![Een speaker verbonden](img/screen-speaker.png)
+![A speaker connected](img/screen-speaker.png)
 
-Het geluid van de FM-1 kan naar een Bluetooth-speaker of koptelefoon, terwijl de wifi en Home Assistant verbonden
-blijven. **Dit is een proef:** wifi en Bluetooth delen een antenne, en samen zijn ze nog niet op een echte FM-1 getest.
-Het geluid kan dus haperen, of de verbinding met Home Assistant kan even wegvallen.
+The FM-1's sound can go to a Bluetooth speaker or headphones, while the Wi-Fi and Home Assistant stay connected. **This is a
+trial:** Wi-Fi and Bluetooth share one antenna, and together they have not been tested on a real FM-1 yet. So the sound may
+stutter, or the connection with Home Assistant may drop for a moment.
 
-1. Zet de speaker in koppelstand. Hoe dat moet, staat in zijn handleiding.
-2. Druk **GLO** voor de netwerken en nog eens **GLO** voor de speakers. Na enkele seconden staan ze in de lijst.
-3. Kies de jouwe met **SELECT** en druk **SEL**. De eerste keer kan dat een halve minuut duren.
-4. Staat er **Speelt op de speaker**, druk dan **HOME** en start de symfonie met PLAY.
+1. Put the speaker in pairing mode. Its manual tells you how.
+2. Press **GLO** for the networks and **GLO** again for the speakers. After a few seconds they are in the list.
+3. Pick yours with **SELECT** and press **SEL**. The first time this can take half a minute.
+4. When it says **Playing on the speaker**, press **HOME** and start the symphony with PLAY.
 
-| Wat | Doet |
+| What | Does |
 | --- | --- |
-| SEL op de speaker die speelt | Verbreekt de verbinding |
-| OCT- | Vergeet de speaker |
-| BT naast de naam bovenaan | Het geluid gaat naar de speaker. In rood: hij is weggevallen en de FM-1 probeert opnieuw |
+| SEL on the speaker that is playing | Disconnects it |
+| OCT- | Forgets the speaker |
+| BT next to the name at the top | The sound goes to the speaker. In red: it dropped out and the FM-1 is trying again |
 
-- Zolang de speaker speelt, zwijgt de FM-1 zelf. MASTER regelt ook het volume op de speaker.
-- Je hoort alles tot een halve seconde later. Voor de symfonie is dat prima, om zelf op te spelen niet.
-- De FM-1 onthoudt vier speakers, maar verbindt na het opstarten niet vanzelf. Zo neemt hij je speaker niet over.
-  Druk twee keer GLO en dan SEL; de laatste speaker staat bovenaan.
-- Valt de speaker weg, dan probeert de FM-1 het ruim twee minuten opnieuw. Daarna gaat Bluetooth uit.
-- Een speaker die enkel via wifi werkt, lukt niet.
-- Hapert het? Zet de FM-1 dichter bij de speaker en bij je router. Helpt dat niet, verbreek dan de speaker: dan is de
-  antenne weer helemaal voor de wifi.
+- While the speaker plays, the FM-1 itself is silent. MASTER also sets the volume on the speaker.
+- You hear everything up to half a second later. That is fine for the symphony, but not for playing yourself.
+- The FM-1 remembers four speakers, but does not connect by itself after switching on. That way it does not take over your
+  speaker. Press GLO twice and then SEL; the last speaker is at the top.
+- If the speaker drops out, the FM-1 keeps trying for a good two minutes. After that Bluetooth goes off.
+- A speaker that only works over Wi-Fi will not work.
+- Does it stutter? Move the FM-1 closer to the speaker and to your router. If that does not help, disconnect the speaker:
+  then the antenna is all the Wi-Fi's again.
 
-## Goed om te weten
+## Good to know
 
-- **De verbinding met Home Assistant is nog niet versleuteld.** Wie op je wifi zit, kan meelezen en de FM-1 bedienen.
-  Gebruik hem dus op je thuisnetwerk, en niet voor iets als een deurslot of een alarm.
-- Bluetooth MIDI staat uit in deze firmware. Bluetooth dient enkel voor een speaker, en staat uit zolang er geen is.
-- Na het opstarten staan de regelaars op 0, is de tekst leeg en speelt de symfonie niet.
-- Staat er een Schermtekst, dan komt die in de plaats van het verbruik en de status. Maak hem leeg om het huis weer te zien.
-- Updaten doe je met de installer, niet vanuit Home Assistant of het ESPHome-dashboard.
-- De toetsen klinken zacht mee. Het volume regel je met MASTER.
+- **The connection with Home Assistant is not encrypted yet.** Anyone on your Wi-Fi can read along and control the FM-1. So
+  use it on your home network, and not for things like a door lock or an alarm.
+- Bluetooth MIDI is off in this firmware. Bluetooth is only for a speaker, and is off as long as there is none.
+- After switching on, the knobs are at 0, the text is empty and the symphony is not playing.
+- A Screen text takes the place of the power use and the status. Empty it to see the house again.
+- Update with the installer, not from Home Assistant or the ESPHome dashboard.
+- The keys sound softly as you play. MASTER sets the volume.
 
-## Zelf aanpassen
+## Changing it yourself
 
-De namen, de entiteiten en de rest staan in `firmwares/esphome/esphome.yaml`, een gewoon ESPHome-bestand. Na een
-wijziging bouwt GitHub de firmware opnieuw. Veel onderdelen van ESPHome die geen eigen hardware nodig hebben zouden moeten
-werken, maar getest is enkel wat hier staat. Zet nooit een wachtwoord of sleutel in dat bestand, want het is openbaar.
+The names, the entities and the rest are in `firmwares/esphome/esphome.yaml`, an ordinary ESPHome file. After a change
+GitHub builds the firmware again. Many parts of ESPHome that need no hardware of their own should work, but only what is
+here has been tested. Never put a password or a key in that file, because it is public.
 
-## Licentie
+## Licence
 
-ESPHome is GPL-3.0, en dus deze firmware als geheel ook. De broncode staat op
-[GitHub](https://github.com/SimonVanherweghe/fm1/tree/main/firmwares/esphome). lwIP is van het Swedish Institute of
-Computer Science (Adam Dunkels en anderen), onder een BSD-licentie; de tekst staat in
+ESPHome is GPL-3.0, and so this firmware as a whole is too. The source code is on
+[GitHub](https://github.com/SimonVanherweghe/fm1/tree/main/firmwares/esphome). lwIP is by the Swedish Institute of Computer
+Science (Adam Dunkels and others), under a BSD licence; the text is in
 [port/lwip/COPYING](https://github.com/SimonVanherweghe/fm1/blob/main/firmwares/esphome/port/lwip/COPYING).

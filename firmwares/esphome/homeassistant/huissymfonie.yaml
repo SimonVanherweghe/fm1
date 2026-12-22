@@ -1,25 +1,26 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# De blueprint van de huissymfonie: koppelt de FM-1 (firmware ESPHOME, vanaf 0.2) aan jouw lampen en metingen.
-# Hier staat niets van een echt huis in: wat jij invult, blijft in jouw Home Assistant.
+# The house symphony's blueprint: connects the FM-1 (firmware ESPHOME, from 0.2) to your lights and meters.
+# Nothing of a real house is in here: what you fill in stays in your Home Assistant. The inputs, the event and the actions
+# keep their Dutch keys (lampen, zwart, huis_status ...): automations already made with it depend on them.
 blueprint:
-  name: Huissymfonie op de FM-1
+  name: House symphony on the FM-1
   description: >-
-    Je huis als muziek op de M-VAVE FM-1. Het verbruik bepaalt hoe intens het stuk is, elke lamp die aan is, is een
-    muzikant. De witte toetsen schakelen lampen, de zwarte kamers of scènes, de regelaars dimmen, en het scherm toont hoe
-    het huis ervoor staat. Alles wat je niet invult, doet gewoon niets.
+    Your house as music on the M-VAVE FM-1. The power use sets how intense the piece is, and every light that is on is a
+    player. The white keys switch lights, the black ones rooms or scenes, the knobs dim, and the screen shows how the
+    house is doing. Whatever you leave empty simply does nothing.
   domain: automation
   source_url: https://github.com/SimonVanherweghe/fm1/blob/main/firmwares/esphome/homeassistant/huissymfonie.yaml
   homeassistant:
     min_version: 2025.10.0
   input:
     toetsen:
-      name: Toetsen en muzikanten
+      name: Keys and players
       input:
         lampen:
-          name: Lampen op de witte toetsen
+          name: Lights on the white keys
           description: >-
-            Tot 16, van links (F3) naar rechts (G5). De volgorde hier is de volgorde op de toetsen; versleep ze om te
-            wisselen. Elke lamp is ook een muzikant in de symfonie.
+            Up to 16, from left (F3) to right (G5). The order here is the order on the keys; drag them to change it.
+            Every light is also a player in the symphony.
           default: []
           selector:
             entity:
@@ -28,8 +29,8 @@ blueprint:
               filter:
                 - domain: [light, switch, input_boolean, fan]
         zwart:
-          name: Zwarte toetsen
-          description: Tot 11, van links naar rechts. Een groep lampen, een scène, een script of een schakelaar.
+          name: Black keys
+          description: Up to 11, from left to right. A group of lights, a scene, a script or a switch.
           default: []
           selector:
             entity:
@@ -38,13 +39,13 @@ blueprint:
               filter:
                 - domain: [light, switch, input_boolean, fan, scene, script]
     knoppen:
-      name: Regelaars
+      name: Knobs
       input:
         regelaars:
-          name: Regelaars K1 tot K4
+          name: Knobs K1 to K4
           description: >-
-            Tot 4, in volgorde. Een dimbare lamp, het volume van een speaker, een rolluik of een ventilator. Een lamp die
-            niet kan dimmen, gaat uit op 0 en anders aan.
+            Up to 4, in order. A light that dims, a speaker's volume, a blind or a fan. A light that cannot dim goes off
+            at 0 and on otherwise.
           default: []
           selector:
             entity:
@@ -53,13 +54,13 @@ blueprint:
               filter:
                 - domain: [light, switch, input_boolean, media_player, cover, fan]
     energie:
-      name: Energie
+      name: Energy
       input:
         verbruik:
-          name: Verbruik van het huis
+          name: The house's power use
           description: >-
-            Een meting in W of kW van wat het huis nu verbruikt. Kies je er meer, dan worden ze opgeteld. Ze bepaalt het
-            tempo, de klank en welk deel van de symfonie speelt.
+            A sensor in W or kW of what the house uses now. Choose more than one and they are added up. It sets the
+            tempo, the sound and which movement of the symphony plays.
           default: []
           selector:
             entity:
@@ -68,23 +69,23 @@ blueprint:
                 - domain: sensor
                   device_class: power
         rust:
-          name: Rustig huis
-          description: Bij dit verbruik of minder is de muziek het kalmst.
+          name: Quiet house
+          description: At this power or less the music is at its calmest.
           default: 200
           selector:
             number: {min: 10, max: 5000, step: 10, unit_of_measurement: W, mode: box}
         storm:
-          name: Druk huis
-          description: Bij dit verbruik of meer is de muziek het hevigst.
+          name: Busy house
+          description: At this power or more the music is at its wildest.
           default: 5000
           selector:
             number: {min: 100, max: 30000, step: 100, unit_of_measurement: W, mode: box}
     scherm:
-      name: Scherm
+      name: Screen
       input:
         status:
-          name: Status op het scherm
-          description: Tot 6 waarden, elk met een korte naam (Zon, Buiten, Batterij ...).
+          name: Status on the screen
+          description: Up to 6 values, each with a short name (Solar, Outside, Battery ...).
           default: []
           selector:
             object:
@@ -93,17 +94,17 @@ blueprint:
               description_field: entiteit
               fields:
                 naam:
-                  label: Naam
+                  label: Name
                   required: true
                   selector:
                     text:
                 entiteit:
-                  label: Entiteit
+                  label: Entity
                   required: true
                   selector:
                     entity:
                 omkeren:
-                  label: Teken omkeren (een meting die negatief telt)
+                  label: Flip the sign (a sensor that counts negative)
                   selector:
                     boolean:
     toestel:
@@ -111,8 +112,8 @@ blueprint:
       collapsed: true
       input:
         fm1:
-          name: Welke FM-1
-          description: Leeg laten mag, dan is het de FM-1 die Home Assistant kent. Enkel nodig als je er meer dan een hebt.
+          name: Which FM-1
+          description: May stay empty; then it is the FM-1 Home Assistant knows. Only needed if you have more than one.
           default: ""
           selector:
             device:
@@ -148,7 +149,7 @@ variables:
   rust: !input rust
   storm: !input storm
   status: !input status
-  # het toestel, en het begin van zijn acties: esphome.fm1_ en het einde van zijn MAC-adres
+  # the device, and the start of its actions: esphome.fm1_ and the end of its MAC address
   fm1: >-
     {% set ns = namespace(d=fm1_gekozen) %}
     {% if not ns.d %}
@@ -176,14 +177,14 @@ conditions:
 
 actions:
   - choose:
-      # een toets: omschakelen (met aan of uit, want niet elke schakelaar kent omschakelen)
+      # a key: toggle (with on or off, because not every switch knows toggle)
       - conditions: "{{ soort in ['wit', 'zwart'] and doel != '' }}"
         sequence:
           - action: "{{ doel.split('.')[0] }}.turn_{{ 'off' if is_state(doel, 'on') and not doel.startswith('script.') else 'on' }}"
             target:
               entity_id: "{{ doel }}"
             continue_on_error: true
-      # een regelaar
+      # a knob
       - conditions: "{{ soort == 'regelaar' and doel != '' }}"
         sequence:
           - choose:
@@ -228,7 +229,7 @@ actions:
                       entity_id: "{{ doel }}"
                     continue_on_error: true
     default:
-      # de lampen: bij elke wijziging, en als de FM-1 ernaar vraagt
+      # the lights: at every change, and when the FM-1 asks for them
       - if: "{{ trigger.id == 'lampen' or soort == 'hallo' }}"
         then:
           - variables:
@@ -268,7 +269,7 @@ actions:
               regelstanden: "{{ standen[nl:] }}"
               zwart: "{{ namen[nl + nr:] }}"
             continue_on_error: true
-      # het verbruik en het scherm: om de 15 seconden
+      # the power use and the screen: every 15 seconds
       - if: "{{ trigger.id == 'status' or soort == 'hallo' }}"
         then:
           - variables:
@@ -290,13 +291,12 @@ actions:
                     {% if u == 'W' and v | abs >= 1000 %}{% set v = v / 1000 %}{% set u = 'kW' %}{% endif %}
                     {% set v = v | round(0 if u in ['W', '%'] else 1) %}
                     {% set t = (v | int if v == v | int else v) ~ ('' if u in ['%', ''] else ' ') ~ u %}
-                    {% set t = t | replace('.', ',') %}
                   {% elif s in ['unavailable', 'unknown', none] %}
                     {% set t = '-' %}
                   {% elif d == 'binary_sensor' and state_attr(e, 'device_class') in ['door', 'window', 'garage_door', 'opening'] %}
-                    {% set t = 'open' if s == 'on' else 'dicht' %}
+                    {% set t = 'open' if s == 'on' else 'closed' %}
                   {% else %}
-                    {% set t = {'on': 'aan', 'off': 'uit', 'home': 'thuis', 'not_home': 'weg'}.get(s, s) %}
+                    {% set t = {'home': 'home', 'not_home': 'away'}.get(s, s) %}
                   {% endif %}
                   {% set ns.l = ns.l + [t] %}
                 {% endfor %}
@@ -304,7 +304,7 @@ actions:
           - action: "{{ actie }}_status"
             data:
               vermogen: "{{ vermogen }}"
-              # van rust (0) naar storm (100), elke verdubbeling van het verbruik een even grote stap
+              # from quiet (0) to storm (100): each doubling of the power use is an equal step
               intensiteit: >-
                 {% set a = [rust | float, 1] | max %}{% set b = [storm | float, a + 1] | max %}
                 {{ ([0, [100, 100 * log([vermogen | float, a] | max / a) / log(b / a)] | min] | max) | round | int }}

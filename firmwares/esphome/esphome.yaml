@@ -1,6 +1,7 @@
-# De ESPHome-kant van de FM-1. Dit is een gewoon ESPHome-bestand: de onderdelen onder "platform: fm1" zijn de FM-1 zelf
-# (components/fm1), de rest is van ESPHome. Na een wijziging bouwt GitHub de firmware opnieuw.
-# Zet hier nooit een wachtwoord of sleutel in: deze map is openbaar. De wifi geef je in op de FM-1.
+# The ESPHome side of the FM-1. This is an ordinary ESPHome file: the parts under "platform: fm1" are the FM-1 itself
+# (components/fm1), the rest is ESPHome's. After a change GitHub builds the firmware again.
+# Never put a password or a key in here: this folder is public. The Wi-Fi is set on the FM-1. Home Assistant knows an entity
+# by its name: a new name is a new entity there.
 esphome:
   name: fm1
   friendly_name: FM-1
@@ -9,58 +10,58 @@ esphome:
 external_components:
   - source: components
 
-host:                          # tools: port/build_port.py maakt hier de FM-1 van (port/platform)
+host:                          # tools: port/build_port.py makes it the FM-1 (port/platform)
 
 logger:
-  baud_rate: 0                 # geen seriele poort: Home Assistant kan het log lezen
+  baud_rate: 0                 # no serial port: Home Assistant can read the log
   level: INFO
 
 api:
-  reboot_timeout: 0s           # zonder Home Assistant blijft de FM-1 gewoon aan
-  custom_services: true        # de acties huis_lampen en huis_status (components/fm1), voor de huissymfonie
-  homeassistant_services: true # de gebeurtenis esphome.fm1_huis: een toets of een regelaar van het huis
+  reboot_timeout: 0s           # without Home Assistant the FM-1 simply stays on
+  custom_services: true        # the actions huis_lampen and huis_status (components/fm1), for the house symphony
+  homeassistant_services: true # the event esphome.fm1_huis: a key or a knob of the house
 
 fm1:
 
 event:
   - platform: fm1
-    name: Toets
-    type: keys                 # welke toets: f3 .. g5
+    name: Key
+    type: keys                 # which key: f3 .. g5
   - platform: fm1
-    name: Knop
-    type: buttons              # welke knop: fx, sel, env ...
+    name: Button
+    type: buttons              # which button: fx, sel, env ...
 
 text_sensor:
   - platform: fm1
-    name: Akkoord              # Cmaj7, Am ... zolang je het vasthoudt
+    name: Chord                # Cmaj7, Am ... as long as you hold it
 
 number:
   - platform: fm1
-    name: Regelaar 1
+    name: Knob 1
     knob: 1
   - platform: fm1
-    name: Regelaar 2
+    name: Knob 2
     knob: 2
   - platform: fm1
-    name: Regelaar 3
+    name: Knob 3
     knob: 3
   - platform: fm1
-    name: Regelaar 4
+    name: Knob 4
     knob: 4
 
 text:
   - platform: fm1
-    name: Schermtekst          # wat Home Assistant op het scherm zet
+    name: Screen text          # what Home Assistant puts on the screen
     mode: text
 
 button:
   - platform: fm1
-    name: Deurbel
+    name: Doorbell
     tune: 1
   - platform: fm1
-    name: Klaar
+    name: Done
     tune: 2
 
 switch:
   - platform: fm1
-    name: Symfonie             # de huissymfonie speelt (homeassistant/huissymfonie.yaml geeft haar het huis)
+    name: Symphony             # the house symphony plays (homeassistant/huissymfonie.yaml gives it the house)

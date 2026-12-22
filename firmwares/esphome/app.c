@@ -251,7 +251,7 @@ static void did(const char *what, int level)
     ui.did[0][0] = ui.did[1][0] = 0;
     text_cat(ui.did[0], what);
     if (level <= 0 || level >= 100) {
-        text_cat(ui.did[1], level < 0 ? "?" : level ? "aan" : "uit");
+        text_cat(ui.did[1], level < 0 ? "?" : level ? "on" : "off");
     } else {
         int_cat(ui.did[1], (uint32_t)level);
         text_cat(ui.did[1], "%");
@@ -375,7 +375,7 @@ void fm1p_die(const char *why)
     app_panic();
     lcd_fill(0, 0, 240, 240, C_BLACK);
     cv_begin(240, 60, C_BLACK);
-    text_mid(4, &FONT_B, "ESPHome is gestopt", C_WHITE);
+    text_mid(4, &FONT_B, "ESPHome has stopped", C_WHITE);
     text_mid(34, &FONT_S, why, C_GRAY);
     cv_blit(0, 90);
 #ifndef PLAT_HOST
@@ -401,7 +401,7 @@ static void pass_clear(void)
 static void join(const char *pass)
 {
     if (plat_wifi_join(ui.ssid, pass) < 0)
-        app_say("WIFI", "LUKT NIET");
+        app_say("WIFI", "NOT WORKING");
     pass_clear();
     page_to(home());
 }
@@ -473,7 +473,7 @@ static void press(uint32_t b)
         if (text_len(ui.pass) >= 8u)
             join(ui.pass);
         else
-            app_say("WACHTWOORD", "MINSTENS 8 TEKENS");
+            app_say("PASSWORD", "8 OR MORE CHARACTERS");
     }
 }
 static void house_key(uint32_t k)        /* a white key is a lamp, a black one a room or a scene */
@@ -601,7 +601,7 @@ void app_input_only(void) { input(); }
 /* ---- the screens */
 static void header(void)                 /* 240 x 26: the name, and how it stands */
 {
-    static const char *const ST[] = {"wifi uit", "wifi start", "geen wifi", "verbinden", "adres vragen", "wifi", "geen wifi"};
+    static const char *const ST[] = {"Wi-Fi off", "Wi-Fi starts", "no Wi-Fi", "connecting", "getting address", "Wi-Fi", "no Wi-Fi"};
     const uint32_t st = (uint32_t)plat_wifi_state() % 7u;
     const char *s = esph_clients() ? "Home Assistant" : ST[st];
     cv_begin(240, 26, C_BLACK);
@@ -609,7 +609,7 @@ static void header(void)                 /* 240 x 26: the name, and how it stand
         cv_text(8, 5, &FONT_S, ui.msg[0], C_HI);
         cv_text(232 - text_w(&FONT_S, ui.msg[1]), 5, &FONT_S, ui.msg[1], C_WHITE);
     } else {
-        const char *t = ui.page == PG_HOUSE ? "Het huis" : ui.page == PG_SPK ? "Speaker" : "ESPHome";
+        const char *t = ui.page == PG_HOUSE ? "The house" : ui.page == PG_SPK ? "Speaker" : "ESPHome";
         cv_text(8, 5, &FONT_S, t, RGB(24, 188, 242));
         if (plat_bta_state() == PLAT_BTA_STREAMING || sp.tries)      /* the sound is on a speaker, or it dropped out */
             cv_text(16 + text_w(&FONT_S, t), 9, &FONT_XS, "BT", sp.tries ? RGB(255, 120, 90) : C_HI);
@@ -669,8 +669,8 @@ static void draw_live(void)
     if (ui.text[0]) {
         text_box();
     } else if (ui.addr) {
-        text_mid(16, &FONT_M, esph_clients() ? "Klaar" : "Voeg mij toe", C_WHITE);
-        text_mid(50, &FONT_S, esph_clients() ? "Home Assistant is verbonden" : "in Home Assistant: ESPHome", C_GRAY);
+        text_mid(16, &FONT_M, esph_clients() ? "Ready" : "Add me", C_WHITE);
+        text_mid(50, &FONT_S, esph_clients() ? "Home Assistant is connected" : "in Home Assistant: ESPHome", C_GRAY);
         for (i = 0; i < 4u; i++) {
             int_cat(t, ui.addr >> (24u - 8u * i) & 255u);
             if (i < 3u)
@@ -679,17 +679,17 @@ static void draw_live(void)
         text_mid(74, &FONT_S, t, C_HI);
     } else {
         const int st = plat_wifi_state();
-        text_mid(16, &FONT_M, st == WIFI_JOINING || st == WIFI_ADDRESS ? "Verbinden ..." : "Geen wifi", C_WHITE);
-        text_mid(50, &FONT_S, st == WIFI_JOINING || st == WIFI_ADDRESS ? plat_wifi_ssid() : "Druk GLO en kies je netwerk", C_GRAY);
+        text_mid(16, &FONT_M, st == WIFI_JOINING || st == WIFI_ADDRESS ? "Connecting ..." : "No Wi-Fi", C_WHITE);
+        text_mid(50, &FONT_S, st == WIFI_JOINING || st == WIFI_ADDRESS ? plat_wifi_ssid() : "Press GLO, pick your network", C_GRAY);
         if (st == WIFI_FAILED)
             text_mid(74, &FONT_S, plat_wifi_fail() == WIFI_FAIL_KEY || plat_wifi_fail() == WIFI_FAIL_HANDSHAKE
-                     ? "Klopt het wachtwoord?" : "Het netwerk antwoordt niet", RGB(255, 120, 90));
+                     ? "Is the password right?" : "The network does not answer", RGB(255, 120, 90));
     }
     cv_blit(0, 28);
     cv_begin(240, 100, C_BLACK);
     cv_rect(0, 0, 240, 1, C_LINE);
-    cv_text(8, 8, &FONT_XS, "TOETS", C_GRAY);
-    cv_text(128, 8, &FONT_XS, "AKKOORD", C_GRAY);
+    cv_text(8, 8, &FONT_XS, "KEY", C_GRAY);
+    cv_text(128, 8, &FONT_XS, "CHORD", C_GRAY);
     if (ui.last >= 0) {
         t[0] = 0;
         text_cat(t, NOTE[(ui.last + 5) % 12]);
@@ -743,15 +743,15 @@ static void draw_lamps(void)             /* the list: a lamp's key, its name, ho
         text_cat(t, NOTE[(WHITE[r] + 5u) % 12u]);
         int_cat(t, (WHITE[r] + 53u) / 12u - 1u);
         cv_text(10, y + 3, &FONT_S, t, C_GRAY);
-        fit(name, &FONT_S, house.lamp[r], 108);
+        fit(name, &FONT_S, house.lamp[r], 100);
         cv_text(42, y + 3, &FONT_S, name, r == ui.row_lamp ? C_WHITE : C_GRAY);
-        cv_text(148, y + 4, &FONT_XS, player(r), r == ui.row_lamp ? C_HI : C_GRAY);       /* its instrument */
+        cv_text(144, y + 4, &FONT_XS, player(r), r == ui.row_lamp ? C_HI : C_GRAY);       /* its instrument */
         t[0] = 0;
         if (house.level[r] > 0) {
             int_cat(t, (uint32_t)house.level[r]);
             text_cat(t, "%");
         } else {
-            text_cat(t, house.level[r] ? "?" : "uit");
+            text_cat(t, house.level[r] ? "?" : "off");
         }
         cv_text(230 - text_w(&FONT_S, t), y + 3, &FONT_S, t, house.level[r] > 0 ? C_LAMP : C_DIM);
     }
@@ -800,7 +800,7 @@ static void draw_house(void)
                     house.run ? C_HI : C_DIM);
             t[0] = 0;
             int_cat(t, lit);
-            text_cat(t, lit == 1u ? " lamp aan" : " lampen aan");
+            text_cat(t, lit == 1u ? " light on" : " lights on");
             cv_text(232 - text_w(&FONT_S, t), 20, &FONT_S, t, lit ? C_LAMP : C_GRAY);
             cv_rect(8, 42, 224, 4, C_LINE);      /* how hard the house works */
             cv_rect(8, 42, 224 * house.intensity / 100, 4, RGB(80 + house.intensity * 175 / 100, 220 - house.intensity * 3 / 2, 110));
@@ -834,7 +834,7 @@ static void draw_house(void)
         cv_text(8, 43, &FONT_S, t, C_WHITE);
         cv_text(232 - text_w(&FONT_S, ui.did[1]), 43, &FONT_S, ui.did[1], C_LAMP);
     } else {
-        const char *s = !esph_clients() ? "HA is weg" : house.run ? "PLAY stopt" : "PLAY start";
+        const char *s = !esph_clients() ? "HA is gone" : house.run ? "PLAY stops" : "PLAY starts";
         cv_text(8, 43, &FONT_S, SONG[house.song].name, house.run ? C_HI : C_GRAY);
         cv_text(232 - text_w(&FONT_S, s), 43, &FONT_S, s, C_DIM);
     }
@@ -864,18 +864,18 @@ static void draw_nets(void)
         s[24] = 0;
         if (r == ui.row)
             cv_rect(4, y, 232, 24, C_LINE);
-        cv_text(12, y + 3, &FONT_S, s[0] ? s : "(zonder naam)", r == ui.row ? C_WHITE : C_GRAY);
+        cv_text(12, y + 3, &FONT_S, s[0] ? s : "(no name)", r == ui.row ? C_WHITE : C_GRAY);
         if (!sec || plat_wifi_kept(s))
-            cv_text(228 - text_w(&FONT_XS, sec ? "BEKEND" : "OPEN"), y + 7, &FONT_XS, sec ? "BEKEND" : "OPEN", C_HI);
+            cv_text(228 - text_w(&FONT_XS, sec ? "KNOWN" : "OPEN"), y + 7, &FONT_XS, sec ? "KNOWN" : "OPEN", C_HI);
     }
     if (!n)
-        text_mid(40, &FONT_B, "zoekt netwerken ...", C_WHITE);
+        text_mid(40, &FONT_B, "finding networks ...", C_WHITE);
     cv_blit(0, 28);
     cv_begin(240, 100, C_BLACK);
-    text_mid(6, &FONT_S, "SELECT  kies", C_WHITE);
-    text_mid(28, &FONT_S, "SEL  verbind     HOME  terug", C_WHITE);
-    text_mid(50, &FONT_S, "GLO  bluetooth-speaker", C_WHITE);
-    text_mid(80, &FONT_XS, "2,4 GHZ MET WPA2", C_GRAY);
+    text_mid(6, &FONT_S, "SELECT  pick", C_WHITE);
+    text_mid(28, &FONT_S, "SEL  connect     HOME  back", C_WHITE);
+    text_mid(50, &FONT_S, "GLO  Bluetooth speaker", C_WHITE);
+    text_mid(80, &FONT_XS, "2.4 GHZ WITH WPA2", C_GRAY);
     cv_blit(0, 140);
 }
 static void draw_pass(void)
@@ -886,7 +886,7 @@ static void draw_pass(void)
     uint32_t i, w;
     char t[2] = {0, 0};
     cv_begin(240, 60, C_BLACK);
-    cv_text(8, 4, &FONT_XS, "WACHTWOORD VAN", C_GRAY);
+    cv_text(8, 4, &FONT_XS, "PASSWORD FOR", C_GRAY);
     {
         char s[33] = "";
         text_cat(s, ui.ssid);
@@ -916,7 +916,7 @@ static void draw_pass(void)
     cv_blit(0, 92);
     cv_begin(240, 48, C_BLACK);
     text_mid(2, &FONT_S, "SEL  abc ABC 123 #$%", C_WHITE);
-    text_mid(24, &FONT_S, "OCT-  wis     PLAY  verbind", C_WHITE);
+    text_mid(24, &FONT_S, "OCT-  erase     PLAY  connect", C_WHITE);
     cv_blit(0, 192);
 }
 
