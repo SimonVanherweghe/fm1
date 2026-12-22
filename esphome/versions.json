@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.4.0",
+  "date": "2026-12-22 18:18",
+  "commit": "342e932e80058490b650c53d1201f583bb3f258d",
+  "changes": [
+   "esphome: vijf huissymfonieën, te kiezen met PRESET of SEL; elke lamp speelt een eigen instrument"
+  ],
+  "package": "esphome-0.4.0.fwsc"
+ },
+ {
   "version": "0.3.0",
   "date": "2026-12-22 16:03",
   "commit": "5081ad67773aa7fb25ee829cdb425d024635190c",
