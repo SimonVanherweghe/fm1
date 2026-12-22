@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.2.0",
+  "date": "2026-12-22 15:31",
+  "commit": "45c0990d8e347e1e33857dfeff920027914a2488",
+  "changes": [
+   "esphome: huissymfonie: je verbruik en je lampen maken de muziek, toetsen en regelaars bedienen je lampen"
+  ],
+  "package": "esphome-0.2.0.fwsc"
+ },
+ {
   "version": "0.1.0",
   "date": "2026-12-22 14:17",
   "commit": "53d4a0ff8b8dc579bb85e0f96c10c944b7367a7c",
