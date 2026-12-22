@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.2.1",
+  "date": "2026-12-22 19:32",
+  "commit": "c81a3cdf1e57b9c11fbb5f2cffc9d3848df795e2",
+  "changes": [
+   "klinktals: Dutch as an option (GLO, Language); the last Dutch messages in the English version translated"
+  ],
+  "package": "klinktals-0.2.1.fwsc"
+ },
+ {
   "version": "0.2.0",
   "date": "2026-12-22 19:15",
   "commit": "b4bd641cad58702d9fb559818eb107807924232e",
