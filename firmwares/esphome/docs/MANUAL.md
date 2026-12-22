@@ -130,11 +130,39 @@ Een nieuw deel begint altijd bij het begin van een zin, dus tot tien seconden na
 De namen en standen van je lampen komen over je wifi en blijven enkel in het geheugen tot je de FM-1 uitzet. Ze staan
 niet in de firmware en worden niet bewaard. Omdat de verbinding niet versleuteld is, kan wie op je wifi zit ze wel zien.
 
+## Op een Bluetooth-speaker
+
+![Een speaker verbonden](img/screen-speaker.png)
+
+Het geluid van de FM-1 kan naar een Bluetooth-speaker of koptelefoon, terwijl de wifi en Home Assistant verbonden
+blijven. **Dit is een proef:** wifi en Bluetooth delen een antenne, en samen zijn ze nog niet op een echte FM-1 getest.
+Het geluid kan dus haperen, of de verbinding met Home Assistant kan even wegvallen.
+
+1. Zet de speaker in koppelstand. Hoe dat moet, staat in zijn handleiding.
+2. Druk **GLO** voor de netwerken en nog eens **GLO** voor de speakers. Na enkele seconden staan ze in de lijst.
+3. Kies de jouwe met **SELECT** en druk **SEL**. De eerste keer kan dat een halve minuut duren.
+4. Staat er **Speelt op de speaker**, druk dan **HOME** en start de symfonie met PLAY.
+
+| Wat | Doet |
+| --- | --- |
+| SEL op de speaker die speelt | Verbreekt de verbinding |
+| OCT- | Vergeet de speaker |
+| BT naast de naam bovenaan | Het geluid gaat naar de speaker. In rood: hij is weggevallen en de FM-1 probeert opnieuw |
+
+- Zolang de speaker speelt, zwijgt de FM-1 zelf. MASTER regelt ook het volume op de speaker.
+- Je hoort alles tot een halve seconde later. Voor de symfonie is dat prima, om zelf op te spelen niet.
+- De FM-1 onthoudt vier speakers, maar verbindt na het opstarten niet vanzelf. Zo neemt hij je speaker niet over.
+  Druk twee keer GLO en dan SEL; de laatste speaker staat bovenaan.
+- Valt de speaker weg, dan probeert de FM-1 het ruim twee minuten opnieuw. Daarna gaat Bluetooth uit.
+- Een speaker die enkel via wifi werkt, lukt niet.
+- Hapert het? Zet de FM-1 dichter bij de speaker en bij je router. Helpt dat niet, verbreek dan de speaker: dan is de
+  antenne weer helemaal voor de wifi.
+
 ## Goed om te weten
 
 - **De verbinding met Home Assistant is nog niet versleuteld.** Wie op je wifi zit, kan meelezen en de FM-1 bedienen.
   Gebruik hem dus op je thuisnetwerk, en niet voor iets als een deurslot of een alarm.
-- Bluetooth MIDI staat uit in deze firmware: de radio is er voor de wifi.
+- Bluetooth MIDI staat uit in deze firmware. Bluetooth dient enkel voor een speaker, en staat uit zolang er geen is.
 - Na het opstarten staan de regelaars op 0, is de tekst leeg en speelt de symfonie niet.
 - Staat er een Schermtekst, dan komt die in de plaats van het verbruik en de status. Maak hem leeg om het huis weer te zien.
 - Updaten doe je met de installer, niet vanuit Home Assistant of het ESPHome-dashboard.

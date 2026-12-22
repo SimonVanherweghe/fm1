@@ -24,6 +24,19 @@ tapkey 2 100
 tap PLAY
 wait 9000
 shot screen-verbonden.png
+bta add WOONKAMER
+bta add KOPTELEFOON
+tap GLO
+wait 100
+tap GLO
+wait 1500
+tap SEL
+wait 2500
+shot screen-speaker.png
+tap SEL
+wait 50
+tap HOME
+wait 9000
 sysex F0 7D 45 01 01 F7
 sysex F0 7D 45 03 00 40 F7
 sysex F0 7D 45 03 01 20 F7

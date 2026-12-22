@@ -2,7 +2,7 @@
 /* ESPHOME: the FM-1 as an ESPHome device. ESPHome itself (esphome.yaml, components/fm1) is compiled apart by
  * port/build_port.py and runs in this main loop (esph.h); its TCP is lwIP's, over fm1-base's own Wi-Fi (wifi_ip.c). Here:
  * the screens, the Wi-Fi's password typed on the keys, the chord held, the sound of the keys and the tunes. The house and
- * its symphony are in house.h.
+ * its symphony are in house.h, the Bluetooth speaker in speaker.h.
  * Part of the unity build (base/device/unity.c, base/host/plat_host.c), after the platform: gfx.c, announce.c and
  * wifi_own.c are in scope. */
 #include "esph.h"
@@ -155,7 +155,7 @@ static int chord_of(uint32_t keys, char *t)      /* the chord's name in t; 0: no
 }
 
 /* ----------------------------------------------------------- interface --- */
-enum { PG_LIVE, PG_NETS, PG_PASS, PG_HOUSE };
+enum { PG_LIVE, PG_NETS, PG_PASS, PG_HOUSE, PG_SPK };
 #define NSET 4u
 static const char *const SETS[NSET] = {"abcdefghijklmnopqrstuvwxyz-", "ABCDEFGHIJKLMNOPQRSTUVWXYZ_",
                                        "0123456789.,!?@#&+=*/:;()-_", "$%^~`'\"<>[]{}\\| "};
@@ -193,6 +193,8 @@ static void page_to(uint32_t p)
     ui.all = 1;
     plat_wifi_scanning(p == PG_NETS);
 }
+
+#include "speaker.h"
 
 static uint32_t home(void) { return house.known ? PG_HOUSE : PG_LIVE; }
 
@@ -403,8 +405,10 @@ static void press(uint32_t b)
 {
     uint32_t n;
     if (b == B_GLO) {
-        pass_clear();
-        page_to(ui.page == PG_LIVE || ui.page == PG_HOUSE ? PG_NETS : home());
+        pass_clear();                    /* the Wi-Fi, the speaker, and back */
+        page_to(ui.page == PG_LIVE || ui.page == PG_HOUSE ? PG_NETS : ui.page == PG_NETS ? PG_SPK : home());
+        if (ui.page == PG_SPK)
+            spk_open();
         return;
     }
     if (ui.page == PG_LIVE || ui.page == PG_HOUSE) {
@@ -421,6 +425,12 @@ static void press(uint32_t b)
     } else if (ui.page == PG_NETS) {
         if (b == B_SEL)
             choose();
+    } else if (ui.page == PG_SPK) {
+        if (b == B_SEL)
+            spk_choose();
+        else if (b == B_OCTDN)
+            spk_forget();
+        ui.all = 1;
     } else if (b == B_SEL) {
         ui.set = (uint8_t)((ui.set + 1u) % NSET);
         ui.all = 1;
@@ -533,6 +543,14 @@ static void input(void)
             ui.row--;
         ui.all = 1;
     }
+    if (d && ui.page == PG_SPK) {
+        char s[17];
+        for (; d > 0 && sp.row + 1u < SPK_ROWS && spk_row(sp.row + 1u, s); d--)
+            sp.row++;
+        for (; d < 0 && sp.row; d++)
+            sp.row--;
+        ui.all = 1;
+    }
     {
         static const uint8_t WHITE[16] = PLAT_WHITE_KEYS;
         uint32_t lit = keys;
@@ -540,7 +558,7 @@ static void input(void)
             for (i = 0; i < house.n_lamp; i++)
                 lit |= house.level[i] > 0 ? 1u << WHITE[i] : 0u;
         plat_leds(btn | ((house.known ? house.run : esph_clients()) ? 1u << B_PLAY : 0u)
-                  | (ui.page == PG_NETS || ui.page == PG_PASS ? 1u << B_GLO : 0u), lit);
+                  | (ui.page == PG_NETS || ui.page == PG_PASS || ui.page == PG_SPK ? 1u << B_GLO : 0u), lit);
     }
 }
 void app_input_only(void) { input(); }
@@ -556,7 +574,10 @@ static void header(void)                 /* 240 x 26: the name, and how it stand
         cv_text(8, 5, &FONT_S, ui.msg[0], C_HI);
         cv_text(232 - text_w(&FONT_S, ui.msg[1]), 5, &FONT_S, ui.msg[1], C_WHITE);
     } else {
-        cv_text(8, 5, &FONT_S, ui.page == PG_HOUSE ? "Het huis" : "ESPHome", RGB(24, 188, 242));
+        const char *t = ui.page == PG_HOUSE ? "Het huis" : ui.page == PG_SPK ? "Speaker" : "ESPHome";
+        cv_text(8, 5, &FONT_S, t, RGB(24, 188, 242));
+        if (plat_bta_state() == PLAT_BTA_STREAMING || sp.tries)      /* the sound is on a speaker, or it dropped out */
+            cv_text(16 + text_w(&FONT_S, t), 9, &FONT_XS, "BT", sp.tries ? RGB(255, 120, 90) : C_HI);
         cv_text(232 - text_w(&FONT_S, s), 5, &FONT_S, s, esph_clients() ? RGB(80, 220, 120) : C_GRAY);
     }
     cv_rect(0, 25, 240, 1, C_LINE);
@@ -790,9 +811,10 @@ static void draw_nets(void)
         text_mid(40, &FONT_B, "zoekt netwerken ...", C_WHITE);
     cv_blit(0, 28);
     cv_begin(240, 100, C_BLACK);
-    text_mid(20, &FONT_S, "SELECT  kies", C_WHITE);
-    text_mid(42, &FONT_S, "SEL  verbind     HOME  terug", C_WHITE);
-    text_mid(72, &FONT_XS, "2,4 GHZ MET WPA2", C_GRAY);
+    text_mid(6, &FONT_S, "SELECT  kies", C_WHITE);
+    text_mid(28, &FONT_S, "SEL  verbind     HOME  terug", C_WHITE);
+    text_mid(50, &FONT_S, "GLO  bluetooth-speaker", C_WHITE);
+    text_mid(80, &FONT_XS, "2,4 GHZ MET WPA2", C_GRAY);
     cv_blit(0, 140);
 }
 static void draw_pass(void)
@@ -857,7 +879,7 @@ void app_frame(void)
     const uint32_t now = plat_ms(), addr = plat_wifi_addr();
     static uint8_t ble_off;
     if (!ble_off && plat_ble_radio() == BLE_READY) {
-        ble_off = 1;                     /* the radio is Wi-Fi's alone: no Bluetooth MIDI beside it */
+        ble_off = 1;                     /* no Bluetooth MIDI beside the Wi-Fi (the speaker is apart: speaker.h) */
         plat_ble_enable(0);
     }
     if (addr != ui.addr) {
@@ -867,6 +889,7 @@ void app_frame(void)
     }
     input();
     tune_poll();
+    spk_poll(now);
     esph_loop();
     {                                    /* a new connection, or no word yet: ask Home Assistant for the house */
         const uint8_t c = (uint8_t)(esph_clients() != 0);
@@ -893,12 +916,14 @@ void app_frame(void)
     if (ui.page == PG_PASS) {
         if (ui.all)
             draw_pass();
-    } else if (ui.all || now - ui.t_draw >= (ui.page == PG_NETS ? 500u : 100u)) {
+    } else if (ui.all || now - ui.t_draw >= (ui.page == PG_NETS || ui.page == PG_SPK ? 500u : 100u)) {
         ui.t_draw = now;
         if (ui.page == PG_LIVE)
             draw_live();
         else if (ui.page == PG_HOUSE)
             draw_house();
+        else if (ui.page == PG_SPK)
+            draw_speakers();
         else
             draw_nets();
     }
@@ -910,7 +935,7 @@ int app_expect(const char *what, int *got)
 {
     static const char *const CH[] = {"", "C", "Am", "Cmaj7", "G7", "Fsus4"};
     uint32_t i;
-    if (!strcmp(what, "page"))           /* 0 live, 1 the networks, 2 the password */
+    if (!strcmp(what, "page"))           /* 0 live, 1 the networks, 2 the password, 3 the house, 4 the speaker */
         *got = ui.page;
     else if (!strcmp(what, "ha_key"))    /* what ESPHome was told: the last one, and how many */
         *got = ha.key;
@@ -957,6 +982,15 @@ int app_expect(const char *what, int *got)
         *got = house.n_lamp;
     else if (!strcmp(what, "knob2"))
         *got = ui.knob[1];
+    else if (!strcmp(what, "spk_rows")) {      /* the speaker page's list, and its cursor */
+        char s[17];
+        for (i = 0; spk_row(i, s); i++) {
+        }
+        *got = (int)i;
+    } else if (!strcmp(what, "spk_row"))
+        *got = sp.row;
+    else if (!strcmp(what, "spk_tries"))
+        *got = sp.tries;
     else if (!strcmp(what, "tune"))
         *got = tune.p != 0;
     else
