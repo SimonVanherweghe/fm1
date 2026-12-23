@@ -1,0 +1,18 @@
+# Copycat's build settings (base/tools/build.py; base/README.md lists every key)
+name = "COPYCAT"
+id_prefix = "FM-1_78"          # package identity: dev FM-1_7800, releases FM-1_78XXYYZZ
+usb_manufacturer = "Simon"
+usb_product = "COPYCAT FM-1"
+o2 = []
+words = "words.tsv"
+# the site and firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md)
+tagline = "copies a lead sound from the music your phone plays, for you to play on"
+repo = "https://github.com/SimonVanherweghe/fm1"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments)."
+author = "Simon"
+description = "Play a song from your phone, press REC when you hear a lead sound, and the FM-1 finds the note, measures it and builds a synth sound like it. It listens to its own copy, compares it with the original and adjusts it, then shows how alike they are. Hear both one after the other, play the copy on the keys, shape it with the knobs and keep twelve sounds."
+tags = ["synth"]
+install = "https://simonvanherweghe.github.io/fm1/copycat/"   # the site: every version, installer, emulator
+site = "https://simonvanherweghe.github.io/fm1/copycat/"
+screenshot = "docs/img/screen-copy.png"   # (relative to this folder)

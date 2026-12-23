@@ -1,0 +1,104 @@
+# playing: POLY, MONO, GLIDE, the octaves, MIDI, the level
+wait 800
+key 7 down 100
+key 11 down 100
+key 14 down 100
+wait 300
+expect key_7 60
+expect voices 3
+expect sounding 3
+key 7 up
+key 11 up
+key 14 up
+wait 50
+expect voices 0
+wait 1500
+expect sounding 0
+tap OCT+
+key 0 down 100
+wait 50
+expect key_0 65
+key 0 up
+tap OCT-
+# MONO: one at a time, and back to the key still held
+turn ALGO 1
+key 7 down 100
+wait 50
+key 11 down 100
+wait 50
+expect voices 1
+key 11 up
+wait 50
+expect voices 1
+key 7 up
+wait 50
+expect voices 0
+# GLIDE: the same voice goes on
+turn ALGO 1
+wait 1500
+key 7 down 100
+wait 50
+key 14 down 100
+wait 50
+expect sounding 1
+key 14 up
+key 7 up
+wait 1500
+expect sounding 0
+# all eight voices, and more keys than that
+turn ALGO -2
+key 0 down 127
+key 2 down 127
+key 4 down 127
+key 6 down 127
+key 7 down 127
+key 9 down 127
+key 11 down 127
+key 12 down 127
+key 14 down 127
+wait 200
+expect sounding 8
+key 0 up
+key 2 up
+key 4 up
+key 6 up
+key 7 up
+key 9 up
+key 11 up
+key 12 up
+key 14 up
+wait 50
+expect voices 0
+# a MIDI keyboard
+midi 90 40 64
+wait 100
+expect voices 1
+midi 80 40 00
+wait 50
+expect voices 0
+# the pages
+tap ENV
+wait 50
+expect page 1
+turn K4 5
+wait 50
+expect wide 13
+tap LFO
+wait 50
+expect page 2
+tap GLO
+wait 50
+expect page 3
+tap FX
+wait 50
+expect page 5
+tap HOME
+wait 50
+expect page 0
+# four notes at once stay under full scale
+key 0 down 127
+key 4 down 127
+key 7 down 127
+key 12 down 127
+wait 500
+expect peak_db_max -1

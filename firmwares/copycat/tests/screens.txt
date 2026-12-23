@@ -1,0 +1,32 @@
+# The manual's screenshots (docs/img): python3 base/tools/build.py firmwares/copycat --host, then
+#   firmwares/copycat/build/host/copycat_host firmwares/copycat/tests/screens.txt firmwares/copycat/docs/img
+wait 800
+shot screen-start.png
+tap PLAY
+wait 3600
+shot screen-listen.png
+tap REC
+wait 900
+shot screen-work.png
+wait 6000
+shot screen-copy.png
+tap ENV
+wait 100
+shot screen-sound.png
+tap LFO
+wait 1500
+shot screen-move.png
+tap GLO
+wait 100
+shot screen-setup.png
+tap SAVE
+wait 100
+shot screen-save.png
+tap SAVE
+wait 100
+tap FX
+wait 1600
+shot screen-help.png
+tap FX
+wait 100
+shot screen-help2.png
