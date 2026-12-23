@@ -109,6 +109,7 @@ def themed(names):
 # On every page: a bar at the top with the way back (not on the overview itself) and a line at the foot. The bar is as wide
 # as the window: --nav-y and --nav-x are the body's padding, which fm1-base's pages have (LOOKS).
 BLOG = "https://donebysimon.be/"
+SOURCE = "https://github.com/SimonVanherweghe/fm1"
 BAR_CSS = """
 .fm1-nav{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;background:#4a6c8c;color:#fff;
 margin:calc(-1*var(--nav-y,0px)) calc(-1*var(--nav-x,0px)) var(--nav-y,0px);padding:6px 16px;font-size:16px;line-height:1.4}
@@ -132,7 +133,8 @@ def bar(crumbs):
     return f'<nav class="fm1-nav" aria-label="Breadcrumb">{"<i aria-hidden=true>/</i>".join(out)}</nav>\n'
 
 
-FOOTER = f'<footer class="fm1-foot">A thing <a href="{BLOG}">donebysimon.be</a></footer>\n'
+FOOTER = (f'<footer class="fm1-foot">A thing <a href="{BLOG}">donebysimon.be</a><br>'
+          f'<a href="{SOURCE}">Source on GitHub</a></footer>\n')
 
 
 FONTS = ("Barlow-400", "Barlow-600", "BarlowSemiCondensed-700")
