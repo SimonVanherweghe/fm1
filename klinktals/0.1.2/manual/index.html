@@ -83,11 +83,27 @@ nav.contents li { break-inside: avoid; }
 :root,:root[data-theme="light"]{--paper:#ffffff;--sheet:#f3f6f9;--rule:#d5dee7;--ink:#16242f;--muted:#546575;--hot:#4a6c8c;--hot-t:#e1eaf3;--cool:#4a6c8c;--cool-t:#f3f6f9;--hot-ink:#335a80;--logo:#15485d;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}}
 :root[data-theme="dark"]{--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}
-h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}
+body{--nav-y:32px;--nav-x:16px}h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}
+:root,:root[data-theme="light"]{--foot-line:#d5dee7;--foot-fg:#546575;--foot-link:#335a80;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}}
+:root[data-theme="dark"]{--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}
+
+.fm1-nav{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;background:#4a6c8c;color:#fff;
+margin:calc(-1*var(--nav-y,0px)) calc(-1*var(--nav-x,0px)) var(--nav-y,0px);padding:6px 16px;font-size:16px;line-height:1.4}
+.fm1-nav a{color:#fff;font-weight:600;text-decoration:none;padding:6px 0}
+.fm1-nav a:hover{color:#fff;background:none;text-decoration:underline;text-decoration-color:currentColor}
+@media(max-width:480px){.fm1-nav{font-size:15px;gap:2px 6px}}
+.fm1-nav :focus-visible{outline:3px solid #fff;outline-offset:2px}.fm1-nav i{opacity:.65;font-style:normal}
+.fm1-foot{display:block;max-width:none;margin:48px 0 0;padding:18px 16px 28px;border-top:1px solid var(--foot-line);
+text-align:center;font-size:15px;line-height:1.5;color:var(--foot-fg)}
+.fm1-foot a{color:var(--foot-link);text-decoration:underline;text-underline-offset:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .fm1-nav{background:#223a50}}
+:root[data-theme="dark"] .fm1-nav{background:#223a50}
 </style>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
+<nav class="fm1-nav" aria-label="Breadcrumb"><a href="../../../">FM-1 firmwares</a><i aria-hidden=true>/</i><a href="../../">KLINKTALS</a><i aria-hidden=true>/</i><a href="../">0.1.2</a><i aria-hidden=true>/</i><span aria-current="page">Manual</span></nav>
 <div class="page">
 <main id="content" tabindex="-1">
 <a class="home" href="../">KLINKTALS</a>
@@ -115,5 +131,6 @@ h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}figur
 <ul><li>Tien minuten per dag werkt beter dan een uur per week.</li><li>Zing de toon in je hoofd (of hardop) voor je hem zoekt.</li><li>Gebruik ENV als je de toonsoort kwijt bent.</li><li>Speel daarnaast korte stukjes van liedjes die je kent na: dat is precies wat deze lessen trainen.</li></ul>
 </main>
 </div>
+<footer class="fm1-foot">Made by Simon. More of what I make is on my blog, <a href="https://donebysimon.be/">donebysimon.be</a>.<br><a href="https://github.com/SimonVanherweghe/fm1">Source code on GitHub</a></footer>
 </body>
 </html>

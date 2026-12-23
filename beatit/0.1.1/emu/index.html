@@ -80,6 +80,7 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#0f161d;--ink:#e9eff5;--muted:#9fb1c2;--rule:#2b3946;--accent:#9cc3e6;--teal:#8db4d8;--card:#18222c;--bad:#ff8a73;--focus:#79adff;--logo:#b9d6e8;color-scheme:dark}}
 :root[data-theme="dark"]{--ground:#0f161d;--ink:#e9eff5;--muted:#9fb1c2;--rule:#2b3946;--accent:#9cc3e6;--teal:#8db4d8;--card:#18222c;--bad:#ff8a73;--focus:#79adff;--logo:#b9d6e8;color-scheme:dark}
 
+body{--nav-y:28px;--nav-x:16px}
 :root{--panel-lit:#e3f2ff;--panel-lit-ink:#15344f;--panel-lit-white:#e3f2ff;--panel-lit-black:#e3f2ff;
 --panel-dim:#86a9c9;--panel-dim-white:#86a9c9;--panel-dim-black:#86a9c9}
 h1,h2{color:var(--logo)}
@@ -90,9 +91,25 @@ h1,h2{color:var(--logo)}
 .held .btnface,.held .keyface{stroke:#12293d}.latched .btnface,.latched .keyface{stroke:#0c0c0e}
 .hit:focus-visible{outline-color:#1f6fd1;box-shadow:0 0 0 6px #fff}
 .start{background:rgba(255,255,255,.4)}.start button{background:#4a6c8c;color:#fff}
+:root,:root[data-theme="light"]{--foot-line:#d5dee7;--foot-fg:#546575;--foot-link:#335a80;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}}
+:root[data-theme="dark"]{--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}
+
+.fm1-nav{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;background:#4a6c8c;color:#fff;
+margin:calc(-1*var(--nav-y,0px)) calc(-1*var(--nav-x,0px)) var(--nav-y,0px);padding:6px 16px;font-size:16px;line-height:1.4}
+.fm1-nav a{color:#fff;font-weight:600;text-decoration:none;padding:6px 0}
+.fm1-nav a:hover{color:#fff;background:none;text-decoration:underline;text-decoration-color:currentColor}
+@media(max-width:480px){.fm1-nav{font-size:15px;gap:2px 6px}}
+.fm1-nav :focus-visible{outline:3px solid #fff;outline-offset:2px}.fm1-nav i{opacity:.65;font-style:normal}
+.fm1-foot{display:block;max-width:none;margin:48px 0 0;padding:18px 16px 28px;border-top:1px solid var(--foot-line);
+text-align:center;font-size:15px;line-height:1.5;color:var(--foot-fg)}
+.fm1-foot a{color:var(--foot-link);text-decoration:underline;text-underline-offset:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .fm1-nav{background:#223a50}}
+:root[data-theme="dark"] .fm1-nav{background:#223a50}
 </style>
 </head>
 <body>
+<nav class="fm1-nav" aria-label="Breadcrumb"><a href="../../../">FM-1 firmwares</a><i aria-hidden=true>/</i><a href="../../">BEATIT</a><i aria-hidden=true>/</i><a href="../">0.1.1</a><i aria-hidden=true>/</i><span aria-current="page">Emulator</span></nav>
 <header>
   <h1>BEATIT</h1>
 </header>
@@ -813,5 +830,6 @@ $("reset").addEventListener("click", () => {
   }
 });
 </script>
+<footer class="fm1-foot">Made by Simon. More of what I make is on my blog, <a href="https://donebysimon.be/">donebysimon.be</a>.<br><a href="https://github.com/SimonVanherweghe/fm1">Source code on GitHub</a></footer>
 </body>
 </html>
