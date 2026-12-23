@@ -1,0 +1,12 @@
+[
+ {
+  "version": "0.1.0",
+  "date": "2026-12-23 15:19",
+  "commit": "da9ec5cadc9e0a9166db8481b81942cf633e1692",
+  "changes": [
+   "copycat: new firmware, copies a lead sound from the music a phone plays and puts it on the keys",
+   "klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site"
+  ],
+  "package": "copycat-0.1.0.fwsc"
+ }
+]
