@@ -106,6 +106,37 @@ def themed(names):
             f':root[data-theme="dark"]{block(DARK, "dark")}\n')
 
 
+# On every page: a bar at the top with the way back (not on the overview itself) and a line at the foot. The bar is as wide
+# as the window: --nav-y and --nav-x are the body's padding, which fm1-base's pages have (LOOKS).
+BLOG = "https://donebysimon.be/"
+SOURCE = "https://github.com/SimonVanherweghe/fm1"
+BAR_CSS = """
+.fm1-nav{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;background:#4a6c8c;color:#fff;
+margin:calc(-1*var(--nav-y,0px)) calc(-1*var(--nav-x,0px)) var(--nav-y,0px);padding:6px 16px;font-size:16px;line-height:1.4}
+.fm1-nav a{color:#fff;font-weight:600;text-decoration:none;padding:6px 0}
+.fm1-nav a:hover{color:#fff;background:none;text-decoration:underline;text-decoration-color:currentColor}
+@media(max-width:480px){.fm1-nav{font-size:15px;gap:2px 6px}}
+.fm1-nav :focus-visible{outline:3px solid #fff;outline-offset:2px}.fm1-nav i{opacity:.65;font-style:normal}
+.fm1-foot{display:block;max-width:none;margin:48px 0 0;padding:18px 16px 28px;border-top:1px solid var(--foot-line);
+text-align:center;font-size:15px;line-height:1.5;color:var(--foot-fg)}
+.fm1-foot a{color:var(--foot-link);text-decoration:underline;text-underline-offset:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .fm1-nav{background:#223a50}}
+:root[data-theme="dark"] .fm1-nav{background:#223a50}
+"""
+FOOT = {"foot-line": "line", "foot-fg": "dim", "foot-link": "link"}
+
+
+def bar(crumbs):
+    """the way back: [(name, link)], the page itself last (no link)"""
+    out = [f'<a href="{link}">{html.escape(name)}</a>' for name, link in crumbs[:-1]]
+    out.append(f'<span aria-current="page">{html.escape(crumbs[-1][0])}</span>')
+    return f'<nav class="fm1-nav" aria-label="Breadcrumb">{"<i aria-hidden=true>/</i>".join(out)}</nav>\n'
+
+
+FOOTER = (f'<footer class="fm1-foot">Made by Simon. More of what I make is on my blog, <a href="{BLOG}">donebysimon.be</a>.<br>'
+          f'<a href="{SOURCE}">Source code on GitHub</a></footer>\n')
+
+
 FONTS = ("Barlow-400", "Barlow-600", "BarlowSemiCondensed-700")
 
 
@@ -113,7 +144,7 @@ def css(up):
     """our own pages' style; up: the way to the site's top, where the fonts are"""
     faces = "".join(f'@font-face{{font-family:"{f.split("-")[0]}";font-weight:{f.split("-")[1]};font-display:swap;'
                     f'src:url({up}fonts/{f}.woff2)}}\n' for f in FONTS)
-    return faces + themed({c: c for c in LIGHT}) + """
+    return faces + themed({c: c for c in LIGHT} | FOOT) + BAR_CSS + """
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 Barlow,system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
 h1,h2{font-family:BarlowSemiCondensed,Barlow,system-ui,sans-serif;font-weight:700;color:var(--logo);line-height:1.15}
@@ -135,13 +166,14 @@ background:var(--tint);color:var(--link);text-decoration:none;font-weight:600}
 """
 
 
-def page(title, body, up=""):
+def page(title, body, up="", nav=""):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f"<title>{html.escape(title)}</title><style>{css(up)}</style></head><body><main>{body}</main></body></html>\n")
+            f"<title>{html.escape(title)}</title><style>{css(up)}</style></head><body>{nav}<main>{body}</main>\n{FOOTER}</body></html>\n")
 
 
 # fm1-base's pages keep their own style sheet; ours goes after it, in one marked block that a later run replaces.
+OVERVIEW = "FM-1 firmwares"
 MARK = '<style id="fm1-look">'
 INSTALLER = themed({"bg": "bg", "fg": "fg", "dim": "dim", "accent": "key", "on-accent": "on-key", "bad": "bad",
                     "focus": "focus", "logo": "logo", "link": "link"}) + "h1,h2{color:var(--logo)}a{color:var(--link)}"
@@ -154,6 +186,7 @@ LOOKS = {
     # the emulator: also the drawn FM-1 (fm1Panel's shapes, found by the fill it gives them) in white and blue
     "emu": themed({"ground": "bg", "ink": "fg", "muted": "dim", "rule": "line", "accent": "link", "teal": "key",
                    "card": "card", "bad": "bad", "focus": "focus", "logo": "logo"}) + """
+body{--nav-y:28px;--nav-x:16px}
 :root{--panel-lit:#e3f2ff;--panel-lit-ink:#15344f;--panel-lit-white:#e3f2ff;--panel-lit-black:#e3f2ff;
 --panel-dim:#86a9c9;--panel-dim-white:#86a9c9;--panel-dim-black:#86a9c9}
 h1,h2{color:var(--logo)}
@@ -167,19 +200,42 @@ h1,h2{color:var(--logo)}
     # the manual and the version's front page
     "": themed({"paper": "bg", "sheet": "card", "rule": "line", "ink": "fg", "muted": "dim", "hot": "key", "hot-t": "tint",
                 "cool": "key", "cool-t": "card", "hot-ink": "link", "logo": "logo"})
-    + "h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}"
+    + "body{--nav-y:32px;--nav-x:16px}h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}"
       "figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}",
 }
 LANG_BUTTON = '<button type="button" class="lang" id="lang" lang="ja">'     # (hidden, not removed: its script uses it)
 
 
+PAGE_NAMES = {"install": "Install", "emu": "Emulator", "manual": "Manual", "backup": "Backup"}
+
+
+def crumbs_of(rel, text):
+    """the way back from a version's page (rel: NAME/X.Y.Z/index.html or NAME/X.Y.Z/PAGE/index.html)"""
+    name, version, *rest = rel.parts[:-1]
+    names = [OVERVIEW, conf(name).get("name", name.upper()), version]
+    if rest:
+        m = re.search(r"<title>(.*?)</title>", text, re.S)
+        names.append(PAGE_NAMES.get(rest[-1]) or (html.unescape(m[1]) if m else rest[-1]))
+    return [(n, "../" * (len(names) - 1 - i)) for i, n in enumerate(names)]
+
+
+def framed(text, crumbs):
+    """a page with our bar first (after its link to skip to the content) and our line at its foot, once"""
+    text = re.sub(r'<nav class="fm1-nav".*?</nav>\n|<footer class="fm1-foot">.*?</footer>\n', "", text, flags=re.S)
+    text = re.sub(r'<body[^>]*>\n?(?:<a class="skip".*?</a>\n)?', lambda m: m[0] + bar(crumbs), text, count=1, flags=re.S)
+    head, end, tail = text.rpartition("</body>")
+    return head + FOOTER + end + tail if end else text
+
+
 def restyle(site):
-    """fm1-base's pages, of every version on the site: our colours, no Japanese button (done twice is the same)"""
+    """fm1-base's pages, of every version on the site: our colours, bar and foot, no Japanese button (done twice is the
+    same)"""
     for p in sorted(site.glob("*/*/**/index.html")):
         old = p.read_text(encoding="utf-8")
         new = re.sub(re.escape(MARK) + ".*?</style>\n", "", old, flags=re.S)
         look = LOOKS.get(p.parent.name, LOOKS[""])
-        new = new.replace("</head>", f"{MARK}\n{look}\n</style>\n</head>", 1)
+        new = new.replace("</head>", f"{MARK}\n{look}\n{themed(FOOT)}{BAR_CSS}</style>\n</head>", 1)
+        new = framed(new, crumbs_of(p.relative_to(site), new))
         new = new.replace(LANG_BUTTON, LANG_BUTTON[:-1] + " hidden>")
         if p.parent.name == "install" and LANG_BUTTON[:-1] + " hidden>" not in new:
             print(f"::warning::{p}: no language button found: did fm1-base's installer change?")
@@ -218,7 +274,7 @@ def write_pages(site):
         hero = '<img class="hero" src="screen.png" alt="">' if shot else ""
         own = "".join(f'<a class="btn" href="{latest["version"]}/{d.name}/">{html.escape(t)}</a>'
                       for d, t in own_pages(name) if (site / name / latest["version"] / d.name).is_dir())
-        body = (f'<p><a href="../">← All firmwares</a></p><h1>{html.escape(title)}</h1>'
+        body = (f'<h1>{html.escape(title)}</h1>'
                 f'<p class="dim">{html.escape(c.get("tagline", ""))}</p>'
                 f'{hero}'
                 f'<div class="btns"><a class="btn main" href="{latest["version"]}/install/">Install {latest["version"]}</a>'
@@ -226,7 +282,7 @@ def write_pages(site):
                 f'<a class="btn" href="{latest["version"]}/manual/">Manual</a>{own}</div>'
                 f'<p class="dim">To install: Chrome or Edge (Chrome on Android too), with the FM-1 connected by USB.</p>'
                 f'<h2 class="vers">Versions</h2>{"".join(rows)}')
-        (site / name / "index.html").write_text(page(title, body, "../"))
+        (site / name / "index.html").write_text(page(title, body, "../", bar([(OVERVIEW, "../"), (title, "")])))
         card_shot = f'<img src="{name}/screen.png" alt="">' if shot else ""
         cards.append(f'<a class="card" href="{name}/">{card_shot}'
                      f'<div><h2>{html.escape(title)}</h2><div class="dim">{html.escape(c.get("tagline", ""))}</div>'
