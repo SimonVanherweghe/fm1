@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.3.0",
+  "date": "2026-12-26 12:27",
+  "commit": "c6d6d2c26b67126f17deaeec0186dcb5b036b5e6",
+  "changes": [
+   "nonstop: minimal techno and drum and bass; choose the kind of set before it starts"
+  ],
+  "package": "nonstop-0.3.0.fwsc"
+ },
+ {
   "version": "0.2.0",
   "date": "2026-12-26 12:08",
   "commit": "1669ccae2ccab94b918d513f0654aee29201de67",
