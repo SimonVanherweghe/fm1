@@ -1,0 +1,23 @@
+# an hour by itself, a whole wave of energy: tracks go on being made, up to the peak and down again
+wait 1500
+master 4096
+tap GLO
+turn K3 -1
+wait 20
+turn K3 -1
+wait 20
+tap HOME
+tap PLAY
+wait 2430000
+expect run 1
+expect energy >85
+expect mixes >3
+expect kicks <2
+wait 1140000
+expect secs >3560
+expect energy <45
+expect mixes >5
+peakreset
+wait 25000
+expect peak_db_max -1
+expect peak_db_min -12

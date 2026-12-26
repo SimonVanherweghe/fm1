@@ -1,0 +1,63 @@
+# LAYERS: sixteen layers by hand, and by itself
+wait 1500
+master 4096
+tap ARP
+tap SEQ
+wait 100
+expect auto 0
+expect mode 1
+tap PLAY
+wait 3000
+expect layers_a 3
+expect layers_b 0
+# nothing changes unless the hand does it
+wait 60000
+expect layers_a 3
+expect layers_b 0
+# A's lead and B's stab with it; B's kick takes the place of A's
+tapkey 9 100
+wait 100
+tapkey 24 100
+wait 2500
+expect on_5 1
+expect on_14 1
+tapkey 14 100
+wait 2500
+expect on_8 1
+expect on_0 0
+expect kicks 1
+# another version of a layer, and back
+tapkey 9 100
+wait 2500
+expect on_5 0
+turn PRESET 1
+wait 2500
+expect ver_a_lead 1
+turn PRESET -1
+wait 2500
+expect ver_a_lead 0
+tap SEL
+wait 2500
+expect on_5 1
+# by itself: it moves over to other layers, always with one kick (but in a break)
+tap ARP
+wait 400000
+expect tracks >2
+expect kicks <2
+peakreset
+wait 20000
+expect peak_db_max -1
+expect peak_db_min -14
+# back to whole tracks: one deck goes on
+tap SEQ
+wait 2500
+expect mode 0
+expect kicks 1
+# the tempo by hand
+tap GLO
+turn K1 60
+wait 30000
+expect bpm 155
+turn K1 -60
+wait 100000
+expect bpm <140

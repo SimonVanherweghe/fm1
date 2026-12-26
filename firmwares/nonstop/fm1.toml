@@ -1,0 +1,18 @@
+# Nonstop's build settings (base/tools/build.py; base/README.md lists every key)
+name = "NONSTOP"
+id_prefix = "FM-1_79"          # package identity: dev FM-1_7900, releases FM-1_79XXYYZZ
+usb_manufacturer = "Simon"
+usb_product = "NONSTOP FM-1"
+o2 = []
+words = "words.tsv"
+# the site and firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md)
+tagline = "hours of techno that makes itself, for you to mix"
+repo = "https://github.com/SimonVanherweghe/fm1"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments)."
+author = "Simon"
+description = "A techno set that never ends and never repeats. The FM-1 makes up the tracks: kick, bass, hats, clap, percussion, lead, stabs and pads, in six styles, with intros, breaks and drops. You are the DJ: mix whole tracks between two decks, or switch their sixteen layers on and off one by one, with filter, echo, reverb, rolls and builds over the mix. Or let AUTO play the whole night."
+tags = ["synth", "generative", "groovebox"]
+install = "https://simonvanherweghe.github.io/fm1/nonstop/"   # the site: every version, installer, emulator
+site = "https://simonvanherweghe.github.io/fm1/nonstop/"
+screenshot = "docs/img/screen-tracks.png"   # (relative to this folder)

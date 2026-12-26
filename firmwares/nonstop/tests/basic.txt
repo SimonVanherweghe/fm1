@@ -1,0 +1,99 @@
+# Nonstop in the host simulator: tools/run_tests.sh nonstop (from the repository's root)
+wait 1500
+master 4096
+expect run 0
+expect mode 0
+expect auto 1
+expect mixes 0
+# a set begins: deck A, a layer more every 8 bars
+tap PLAY
+wait 3000
+expect run 1
+expect live 0
+expect bar_b -1
+expect kicks 1
+expect energy <25
+peakreset
+wait 60000
+expect layers_a >3
+expect peak_db_max -1
+expect peak_db_min -6
+# AUTO mixes the next track in under the outro (some eight minutes on), and never two kicks at once
+wait 440000
+expect mixes >0
+expect live 1
+expect bar_a -1
+expect kicks 1
+# the hand: a mix now, finished at once, then a cut
+tap REC
+wait 16000
+expect mix 1
+expect kicks <2
+tap REC
+wait 200
+expect mix 0
+expect live 0
+wait 4000
+tap REC
+wait 50
+tap REC
+wait 2500
+expect live 1
+expect kicks 1
+# the fader by hand: the other deck joins
+turn K1 -10
+wait 2500
+expect xf 80
+expect bar_a >-1
+turn K1 -40
+wait 2500
+expect xf 0
+expect live 0
+# a layer out and in by its key: at the next bar
+wait 40000
+expect on_0 1
+tapkey 0 100
+wait 2500
+expect on_0 0
+tapkey 0 100
+wait 2500
+expect on_0 1
+# the rolls, the brake, and back
+key 5 down
+wait 300
+expect tape 1
+key 5 up
+wait 300
+expect tape 0
+key 22 down
+wait 300
+expect tape 2
+key 22 up
+wait 300
+expect tape 0
+# keep a track; it is written when the music stops, and there after a power-off
+tap SAVE
+wait 100
+expect page 5
+tap SAVE
+wait 100
+expect kept 1
+expect store_writes 0
+tap PLAY
+wait 500
+expect run 0
+expect store_writes 1
+reboot
+wait 1500
+expect kept 1
+tap SAVE
+wait 50
+turn SELECT -5
+wait 50
+tap SEL
+wait 200
+expect seed_same 1
+tap PLAY
+wait 3000
+expect run 1
+expect seed_same 1

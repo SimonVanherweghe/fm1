@@ -1,0 +1,33 @@
+# The manual's screenshots (docs/img): python3 base/tools/build.py firmwares/nonstop --host, then
+#   firmwares/nonstop/build/host/nonstop_host firmwares/nonstop/tests/screens.txt firmwares/nonstop/docs/img
+wait 1500
+master 4096
+tap GLO
+turn K2 7
+wait 50
+shot screen-set.png
+tap HOME
+tap PLAY
+wait 200000
+tap REC
+wait 33000
+shot screen-tracks.png
+tap SEQ
+wait 60000
+shot screen-layers.png
+tap FX
+turn K1 8
+turn K2 15
+wait 1700
+shot screen-effects.png
+tap EDIT
+turn SELECT 5
+wait 100
+shot screen-layer.png
+tap ENV
+wait 100
+shot screen-eq.png
+tap HOME
+tap HOME
+wait 100
+shot screen-help.png
