@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.3.1",
+  "date": "2026-12-26 12:32",
+  "commit": "a22a9250e6203b3e470ae94c7720ab34ba0339a2",
+  "changes": [
+   "nonstop: no track or name comes back by itself; SAVE keeps the track you hear"
+  ],
+  "package": "nonstop-0.3.1.fwsc"
+ },
+ {
   "version": "0.3.0",
   "date": "2026-12-26 12:27",
   "commit": "c6d6d2c26b67126f17deaeec0186dcb5b036b5e6",
