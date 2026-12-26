@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.5.0",
+  "date": "2026-12-26 13:29",
+  "commit": "08e3accc2ba9d7a25ab149d8dfd97539a7e29ae6",
+  "changes": [
+   "nonstop: house and disco as kinds of set"
+  ],
+  "package": "nonstop-0.5.0.fwsc"
+ },
+ {
   "version": "0.4.1",
   "date": "2026-12-26 13:23",
   "commit": "d7b8b7f6cc089757aab6125c7642466ea5fc6b52",
