@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NONSTOP: Nonstop: manual</title>
+<meta name="description" content="Nonstop: manual for NONSTOP, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="fm1-look">
+:root,:root[data-theme="light"]{--paper:#ffffff;--sheet:#f3f6f9;--rule:#d5dee7;--ink:#16242f;--muted:#546575;--hot:#4a6c8c;--hot-t:#e1eaf3;--cool:#4a6c8c;--cool-t:#f3f6f9;--hot-ink:#335a80;--logo:#15485d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}
+body{--nav-y:32px;--nav-x:16px}h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}
+:root,:root[data-theme="light"]{--foot-line:#d5dee7;--foot-fg:#546575;--foot-link:#335a80;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}}
+:root[data-theme="dark"]{--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}
+
+.fm1-nav{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;background:#4a6c8c;color:#fff;
+margin:calc(-1*var(--nav-y,0px)) calc(-1*var(--nav-x,0px)) var(--nav-y,0px);padding:6px 16px;font-size:16px;line-height:1.4}
+.fm1-nav a{color:#fff;font-weight:600;text-decoration:none;padding:6px 0}
+.fm1-nav a:hover{color:#fff;background:none;text-decoration:underline;text-decoration-color:currentColor}
+@media(max-width:480px){.fm1-nav{font-size:15px;gap:2px 6px}}
+.fm1-nav :focus-visible{outline:3px solid #fff;outline-offset:2px}.fm1-nav i{opacity:.65;font-style:normal}
+.fm1-foot{display:block;max-width:none;margin:48px 0 0;padding:18px 16px 28px;border-top:1px solid var(--foot-line);
+text-align:center;font-size:15px;line-height:1.5;color:var(--foot-fg)}
+.fm1-foot a{color:var(--foot-link);text-decoration:underline;text-underline-offset:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .fm1-nav{background:#223a50}}
+:root[data-theme="dark"] .fm1-nav{background:#223a50}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="fm1-nav" aria-label="Breadcrumb"><a href="../../../">FM-1 firmwares</a><i aria-hidden=true>/</i><a href="../../">NONSTOP</a><i aria-hidden=true>/</i><a href="../">0.1.0</a><i aria-hidden=true>/</i><span aria-current="page">Manual</span></nav>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">NONSTOP</a>
+<h1>Nonstop: manual</h1>
+<p>Nonstop makes techno for as long as you like. The M-VAVE FM-1 invents the tracks: you never program a beat or a melody. You are the DJ. Mix whole tracks on two decks, or build a set out of separate layers. Or let it mix by itself.</p>
+<div class="figs"><figure class="shot"><img src="img/overview.png" alt="Two decks, the sixteen layers, the effects, the set, one layer, a deck&#x27;s bands" loading="lazy"><figcaption>Two decks, the sixteen layers, the effects, the set, one layer, a deck's bands</figcaption></figure></div>
+<h2 id="start">Start</h2>
+<p>Press <strong>PLAY</strong>. The first track begins with its drums, and something is added or taken away every 8 bars. AUTO is on, so when the track comes to its end the next one is mixed in, for hours. Each PLAY after power-on starts another set.</p>
+<p>Now take over what you like. Hold a black key for an effect, press a white key to take a layer out, turn K2 for the filter.</p>
+<h2 id="two-ways-to-mix">Two ways to mix</h2>
+<p><strong>SEQ</strong> switches between them while the music goes on.</p>
+<p><strong>TRACKS: whole tracks.</strong> Decks A and B each hold a track with an intro, a groove, breaks, builds and an outro. The coloured columns are its arrangement: a column is 8 bars, a colour is a layer.</p>
+<ul><li>Turn <strong>K1</strong> to fade from A to B. The bass is never doubled: it changes decks in the middle.</li><li>Or press <strong>REC</strong> and it does the mix for you from the next phrase (8 bars). Press REC twice for a cut on the next bar. Press it during a mix to finish at once.</li><li><strong>SELECT</strong> jumps to another part of the chosen deck's track, at the next phrase: straight to the break, or the drop.</li><li><strong>LFO</strong> is HOLD: this part goes on until you press it again.</li><li>With AUTO off, a track that nobody mixes goes back to its main part. It never falls silent.</li></ul>
+<p><strong>LAYERS: one by one.</strong> The sixteen layers of both decks, side by side, all in one key. Switch them on and off with the white keys. There is always one kick and one bass: B's takes the place of A's. With AUTO on, one layer changes every 8 bars, a break comes now and then, and one track slowly turns into another.</p>
+<h2 id="the-keys">The keys</h2>
+<p>The <strong>white keys</strong> are the layers: the left eight are deck A's, the right eight deck B's. Lit is on. A change comes at the next bar; until then the key blinks.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: The keys (1, 2, 3, 4, 5, 6, 7, 8)"><table><thead><tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead><tbody><tr><td>KICK</td><td>BASS</td><td>HATS</td><td>CLAP</td><td>PERC</td><td>LEAD</td><td>STAB</td><td>PAD</td></tr></tbody></table></div>
+<p>In TRACKS the arrangement goes on under your hand: what you took out stays out until the arrangement agrees with you.</p>
+<p>The <strong>black keys</strong> are effects for as long as you hold them, from left to right:</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: The keys (Key, What)"><table><thead><tr><th>Key</th><th>What</th></tr></thead><tbody><tr><td>F#, G#, A#</td><td>ROLL: repeats the last beat, half a beat, a sixteenth</td></tr><tr><td>C#, D#</td><td>ECHO OUT, HALL OUT: the music disappears into the echo or the reverb</td></tr><tr><td>F#, G#, A#</td><td>NO BASS, ONLY DRUMS, SWEEP UP (a filter that rises)</td></tr><tr><td>C#</td><td>BUILD: no bass, a snare roll, rising noise. Let go: it drops on the next bar</td></tr><tr><td>D#, F#</td><td>BRAKE (the record is stopped), CRASH</td></tr></tbody></table></div>
+<h2 id="the-knobs">The knobs</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: The knobs (Page, K1, K2, K3, K4)"><table><thead><tr><th>Page</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr></thead><tbody><tr><td>Home</td><td>MIX (in LAYERS: the chosen layer's LEVEL)</td><td>FILTER: left dark, right thin</td><td>ECHO</td><td>HALL</td></tr><tr><td>FX: the whole mix</td><td>DRIVE</td><td>FLANGER</td><td>CRUSH</td><td>PUMP: how much the kick pushes the rest down</td></tr><tr><td>EDIT: one layer</td><td>LEVEL</td><td>TONE</td><td>ECHO</td><td>VERSION</td></tr><tr><td>ENV: one deck</td><td>LOW</td><td>MID</td><td>HIGH</td><td>MIX</td></tr><tr><td>GLO: the set</td><td>TEMPO</td><td>ENERGY</td><td>ONE WAVE</td><td>TRACKS: short, normal, long</td></tr></tbody></table></div>
+<p>LOW, MID and HIGH are groups of layers: kick and bass; lead, stab and pad; hats, clap and percussion.</p>
+<h2 id="another-one-please">Another one, please</h2>
+<ul><li><strong>PRESET</strong> to the right puts a new track on the chosen deck, to the left brings the one before back. In LAYERS and on the EDIT page it gives the chosen layer another version.</li><li><strong>OCT-</strong> and <strong>OCT+</strong> choose deck A or B.</li><li><strong>ALGO</strong> chooses the style of new tracks: DUB, DETROIT, HYPNOTIC, ACID, PEAK TIME, HARD, or any.</li><li><strong>SAVE</strong> opens the crate, with room for twelve tracks. SAVE again keeps the chosen deck's track, SEL puts one on the deck. While music plays the crate is not written yet: that happens when you stop, so <strong>press PLAY to stop before you switch off</strong>.</li></ul>
+<h2 id="a-set-of-hours">A set of hours</h2>
+<p>The set has a wave of energy, shown at the top of the screen: it warms up, has a first high, reaches its peak at two thirds, and lets go. Then the next wave begins. ONE WAVE (GLO, K3) says how long that takes, from half an hour to eight hours. The energy chooses the styles, the tempo (about 122 to 142) and how full it gets. Set ENERGY by hand to stay in one mood, or TEMPO for a fixed one. With one style chosen, that style's own tempo holds. SELECT on the GLO page sets how long a mix takes. SEL puts the set's clock back to zero.</p>
+<p>To record a set, connect the FM-1 to a computer with USB: it is a sound card there, and you can record its output.</p>
+<h2 id="how-it-makes-techno">How it makes techno</h2>
+<ul><li>Four on the floor, open hats between the kicks, a clap on two and four.</li><li>The bass leaves room for the kick: a rumble after it, an off-beat bass, or rolling sixteenths.</li><li>Minor keys and few notes. Chords are minor sevenths and ninths that move as a block.</li><li>Leads and percussion often loop in 7, 10 or 12 steps against the drums' 16, so the pattern repeats but the whole does not. Every 16 bars a note or two of the lead changes, and filters open and close over 16 to 64 bars.</li><li>Every 8 bars one thing changes, usually with a small fill. A break takes the ground away, a build and a beat of silence bring it back.</li><li>The next track is in the same key or a neighbouring one, so two tracks can sound together.</li></ul>
+<h2 id="all-the-controls">All the controls</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: All the controls (Control, What)"><table><thead><tr><th>Control</th><th>What</th></tr></thead><tbody><tr><td>PLAY</td><td>Start, stop</td></tr><tr><td>SEQ</td><td>TRACKS or LAYERS</td></tr><tr><td>ARP</td><td>AUTO on or off</td></tr><tr><td>REC</td><td>Mix now; twice: cut</td></tr><tr><td>LFO</td><td>HOLD this part</td></tr><tr><td>SEL</td><td>A new track; in LAYERS: the chosen layer on or off</td></tr><tr><td>SELECT</td><td>Go to a part; in LAYERS: choose a layer</td></tr><tr><td>PRESET</td><td>New track or version, or the one before</td></tr><tr><td>ALGO</td><td>Style of new tracks</td></tr><tr><td>OCT- / OCT+</td><td>Deck A or B</td></tr><tr><td>FX, EDIT, ENV, GLO</td><td>The pages</td></tr><tr><td>SAVE</td><td>The crate</td></tr><tr><td>HOME</td><td>The home screen; again: help, three pages</td></tr><tr><td>MASTER</td><td>Volume</td></tr></tbody></table></div>
+<p>Headphones or a real speaker help: the small speaker in the FM-1 can hardly play the kick and the bass.</p>
+</main>
+</div>
+<footer class="fm1-foot">A thing <a href="https://donebysimon.be/">donebysimon.be</a><br><a href="https://github.com/SimonVanherweghe/fm1">Source on GitHub</a></footer>
+</body>
+</html>

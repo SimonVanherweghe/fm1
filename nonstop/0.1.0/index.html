@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NONSTOP · hours of techno that makes itself, for you to mix</title>
+<meta name="description" content="NONSTOP, hours of techno that makes itself, for you to mix for NONSTOP, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="fm1-look">
+:root,:root[data-theme="light"]{--paper:#ffffff;--sheet:#f3f6f9;--rule:#d5dee7;--ink:#16242f;--muted:#546575;--hot:#4a6c8c;--hot-t:#e1eaf3;--cool:#4a6c8c;--cool-t:#f3f6f9;--hot-ink:#335a80;--logo:#15485d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}
+body{--nav-y:32px;--nav-x:16px}h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}
+:root,:root[data-theme="light"]{--foot-line:#d5dee7;--foot-fg:#546575;--foot-link:#335a80;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}}
+:root[data-theme="dark"]{--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}
+
+.fm1-nav{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;background:#4a6c8c;color:#fff;
+margin:calc(-1*var(--nav-y,0px)) calc(-1*var(--nav-x,0px)) var(--nav-y,0px);padding:6px 16px;font-size:16px;line-height:1.4}
+.fm1-nav a{color:#fff;font-weight:600;text-decoration:none;padding:6px 0}
+.fm1-nav a:hover{color:#fff;background:none;text-decoration:underline;text-decoration-color:currentColor}
+@media(max-width:480px){.fm1-nav{font-size:15px;gap:2px 6px}}
+.fm1-nav :focus-visible{outline:3px solid #fff;outline-offset:2px}.fm1-nav i{opacity:.65;font-style:normal}
+.fm1-foot{display:block;max-width:none;margin:48px 0 0;padding:18px 16px 28px;border-top:1px solid var(--foot-line);
+text-align:center;font-size:15px;line-height:1.5;color:var(--foot-fg)}
+.fm1-foot a{color:var(--foot-link);text-decoration:underline;text-underline-offset:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .fm1-nav{background:#223a50}}
+:root[data-theme="dark"] .fm1-nav{background:#223a50}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="fm1-nav" aria-label="Breadcrumb"><a href="../../">FM-1 firmwares</a><i aria-hidden=true>/</i><a href="../">NONSTOP</a><i aria-hidden=true>/</i><span aria-current="page">0.1.0</span></nav>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">NONSTOP</a>
+<h1>Nonstop</h1>
+<p>Nonstop turns the M-VAVE FM-1 into a techno set that goes on for hours. It invents the tracks, in six styles: kick, bass, hats, clap, percussion, lead, stabs and pads, with intros, breaks and drops. You mix. Fade between whole tracks on two decks, or switch sixteen layers on and off one by one, with a filter, echo, reverb, rolls and builds over the mix. Or leave it on AUTO.</p>
+<div class="figs"><figure class="shot"><img src="manual/img/overview.png" alt="Nonstop: two decks, sixteen layers, effects" loading="lazy"><figcaption>Nonstop</figcaption></figure></div>
+<p>This is version 0.1.0. You install it at your own risk, and the installer can put M-VAVE's own firmware back.</p>
+<ul><li><a href="emu/">Try it in the browser</a>, with sound: press PLAY. It runs the same code as the FM-1.</li><li><a href="install/">Install</a> it from Chrome or Edge, with the FM-1 connected by USB.</li><li>The <a href="manual/">Manual</a> explains the two ways to mix, the keys and the knobs.</li><li><a href="firmware/nonstop-0.1.0.fwsc">Download nonstop-0.1.0.fwsc</a> for the command-line installer: <code>python3 base/tools/fm1_install.py nonstop-0.1.0.fwsc</code>.</li><li><a href="../">All versions</a>, and <a href="../../">all firmwares</a>.</li><li>Built on fm1-base and felucca-bsp (Felucca, Leo Kuroshita, Hügelton Instruments). MPL-2.0.</li></ul>
+<p>M-VAVE and FM-1 are trademarks of their owners. Nonstop is not affiliated with M-VAVE.</p>
+</main>
+</div>
+<footer class="fm1-foot">A thing <a href="https://donebysimon.be/">donebysimon.be</a><br><a href="https://github.com/SimonVanherweghe/fm1">Source on GitHub</a></footer>
+</body>
+</html>

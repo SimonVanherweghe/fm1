@@ -1,0 +1,12 @@
+[
+ {
+  "version": "0.1.0",
+  "date": "2026-12-26 11:43",
+  "commit": "39ad527a472f5460aa793eeb609428bc4f7635a9",
+  "changes": [
+   "nonstop: new firmware, hours of techno that composes itself, for you to mix",
+   "klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site"
+  ],
+  "package": "nonstop-0.1.0.fwsc"
+ }
+]
