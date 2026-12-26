@@ -7,8 +7,25 @@ are the DJ. Mix whole tracks on two decks, or build a set out of separate layers
 
 ## Start
 
+![Before it starts: the kind of set](img/screen-choose.png)
+
+**Choose the kind of set** with **ALGO**, before you begin. The bottom of the screen says which one it is, and the tracks on both
+decks change with it. A whole set is of one kind; to change it, stop first.
+
+| Set | What it is |
+| --- | --- |
+| TECHNO MIX | All the techno styles below, chosen by the energy of the set |
+| MINIMAL | About 127, with swing. A few short, dry sounds, two or three bass notes, clicks and pops that are never quite the same. Layers come and go for minutes, without breakdowns or drops |
+| DUB | Slow and deep: chords in a long echo |
+| DETROIT | Warm chords and pads, some swing |
+| HYPNOTIC | Short loops that shift against the drums |
+| ACID | The squelching bass line |
+| PEAK TIME | Rolling bass, big breaks |
+| HARD | Fast and distorted, about 142 |
+| DRUM & BASS | About 174. Broken beats with a hard snare on two and four and ghost notes around it, a deep sub or a growling reese bass, two long drops |
+
 Press **PLAY**. The first track begins with its drums, and something is added or taken away every 8 bars. AUTO is on, so
-when the track comes to its end the next one is mixed in, for hours. Each PLAY after power-on starts another set.
+when the track comes to its end the next one is mixed in, for hours. The first PLAY after power-on starts another set each time.
 
 Now take over what you like. Hold a black key for an effect, press a white key to take a layer out, turn K2 for the filter.
 
@@ -28,6 +45,15 @@ ends on the line of a phrase, and the top of the screen counts the bars.
 
 **While one runs, SEL goes on to its next part at the next bar**, so you decide when it drops. It works in TRACKS and in LAYERS,
 with AUTO on or off. A mix that runs is finished first. A cut (REC twice) ends it.
+
+## Starting a track
+
+- **The first one:** press PLAY. Deck A begins.
+- **The next one** waits on the other deck. Press **REC** and it is mixed in from the next phrase, or turn **K1** towards it. Press REC twice
+  and it takes over at the next bar, straight in its main part.
+- **Not that one?** Choose its deck with OCT and turn PRESET to the right until you like the name, then mix it in.
+- **Another track where one is playing:** PRESET on that deck. It takes over at the next phrase.
+- With AUTO on you need none of this: the next track starts when this one comes to its end.
 
 ## Two ways to mix
 
@@ -85,16 +111,17 @@ LOW, MID and HIGH are groups of layers: kick and bass; lead, stab and pad; hats,
 - **PRESET** to the right puts a new track on the chosen deck, to the left brings the one before back. In LAYERS and on the
   EDIT page it gives the chosen layer another version.
 - **OCT-** and **OCT+** choose deck A or B.
-- **ALGO** chooses the style of new tracks: DUB, DETROIT, HYPNOTIC, ACID, PEAK TIME, HARD, or any.
 - **SAVE** opens the crate, with room for twelve tracks. SAVE again keeps the chosen deck's track, SEL puts one on the deck.
+  Techno and drum and bass do not go together: stop first to load one of the other kind.
   While music plays the crate is not written yet: that happens when you stop, so **press PLAY to stop before you switch off**.
 
 ## A set of hours
 
 The set has a wave of energy, shown at the top of the screen: it warms up, has a first high, reaches its peak at two thirds,
 and lets go. Then the next wave begins. ONE WAVE (GLO, K3) says how long that takes, from half an hour to eight hours. The
-energy chooses the styles, the tempo (about 122 to 142) and how full it gets. Set ENERGY by hand to stay in one mood, or TEMPO
-for a fixed one. With one style chosen, that style's own tempo holds. SELECT on the GLO page sets how long a mix takes. SEL
+energy chooses the styles in a TECHNO MIX, its tempo (about 122 to 142) and how full it gets. Set ENERGY by hand to stay in one mood, or TEMPO
+for a fixed one. With one style chosen, that style's own tempo holds. In drum and bass TEMPO counts three beats for its four: 130
+is 173. SELECT on the GLO page sets how long a mix takes. SEL
 puts the set's clock back to zero.
 
 ## On a Bluetooth speaker
@@ -127,6 +154,9 @@ To record a set, connect the FM-1 to a computer with USB: it is a sound card the
   Every 16 bars a note or two of the lead changes, and filters open and close over 16 to 64 bars.
 - Every 8 bars one thing changes, usually with a small fill. A break takes the ground away, a build and a beat of silence
   bring it back.
+- Minimal takes away instead of adding, and lets the percussion change a little in every bar.
+- Drum and bass has the kick on one and just after three, or pushed, doubled, chopped, at half time. The bass goes at half the
+  speed of the drums, and the chords may move.
 - The next track is in the same key or a neighbouring one, so two tracks can sound together.
 
 ## All the controls
@@ -141,7 +171,7 @@ To record a set, connect the FM-1 to a computer with USB: it is a sound card the
 | SEL | A break; twice: a drop; three times: a climax; while it runs: on to the next part |
 | SELECT | Go to a part; in LAYERS: choose a layer |
 | PRESET | New track or version, or the one before |
-| ALGO | Style of new tracks |
+| ALGO | The kind of set, while nothing plays |
 | OCT- / OCT+ | Deck A or B |
 | FX, EDIT, ENV, GLO | The pages; GLO twice: the Bluetooth speaker |
 | SAVE | The crate |

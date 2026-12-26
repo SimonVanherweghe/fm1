@@ -1,0 +1,64 @@
+# The kind of set: chosen while nothing plays, and the whole set is of it
+wait 1500
+master 4096
+# drum and bass, the last one: both decks, at its own tempo
+turn ALGO -1
+wait 100
+expect style_a 7
+expect style_b 7
+tap PLAY
+wait 3000
+expect bpm >170
+expect kicks 1
+# while it plays it stays what it is
+turn ALGO 1
+wait 100
+wait 700000
+expect mixes >1
+expect style_a 7
+expect style_b 7
+expect bpm >170
+# its drop, by hand
+tap SEL
+wait 50
+tap SEL
+wait 30000
+expect moment 0
+expect kicks 1
+tap SAVE
+tap SAVE
+tap HOME
+# layers, by itself
+tap SEQ
+wait 300000
+expect kicks <2
+expect style_a 7
+expect style_b 7
+peakreset
+wait 20000
+expect peak_db_max -1
+expect peak_db_min -14
+tap PLAY
+wait 300
+tap SEQ
+# minimal: two further, over the techno mix
+turn ALGO 2
+wait 100
+expect style_a 6
+expect style_b 6
+tap PLAY
+wait 60000
+expect bpm <133
+expect kicks 1
+# a drum and bass track from the crate does not fit in now; stopped, it makes the set one of its kind
+tap SAVE
+turn SELECT -11
+tap SEL
+wait 3000
+expect style_a 6
+tap PLAY
+wait 300
+tap SEL
+wait 100
+expect style_a 7
+expect style_b 7

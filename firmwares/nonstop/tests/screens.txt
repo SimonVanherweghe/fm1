@@ -2,6 +2,7 @@
 #   firmwares/nonstop/build/host/nonstop_host firmwares/nonstop/tests/screens.txt firmwares/nonstop/docs/img
 wait 1500
 master 4096
+shot screen-choose.png
 tap GLO
 turn K2 7
 wait 50

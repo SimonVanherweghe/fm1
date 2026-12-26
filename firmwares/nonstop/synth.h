@@ -60,9 +60,9 @@ typedef struct {                         /* a deck: its track, and what sounds o
     int32_t bar;                         /* in the arrangement; -1: parked, silent */
     float gain[NL], to[NL];              /* each layer's level, and where it glides to */
     struct { uint32_t ph; float env, pit, vel; uint32_t clk; } k;
-    struct { uint32_t ph, inc; float env, fenv, vel, rinc; svf_t f; uint8_t up; } b;
+    struct { uint32_t ph, ph2, inc, lfo; float env, fenv, vel, rinc; svf_t f; uint8_t up; } b;
     struct { uint32_t m[4]; float cenv, oenv, renv, lp; svf_t f; } h;
-    struct { float env, wait, dec; uint32_t hits, ph; svf_t f; } c;
+    struct { float env, wait, dec, vel, body; uint32_t hits, ph; svf_t f; } c;
     struct { uint32_t ph, mph; float env, vel, pit; } p[2];
     struct { uint32_t ph, mph; float inc, to, env, fenv, acc; svf_t f, f2; uint8_t slide, up; int32_t left; } l;
     struct { uint32_t ph[4], inc[4]; float env, fenv, vel; svf_t f; uint8_t up; } s;
@@ -137,14 +137,22 @@ static void v_bass(deck_t *d, uint32_t at, uint32_t n, float open)
     if ((d->b.env < QUIET && !d->b.up) || (r.g <= 0.0f && r.dg <= 0.0f))
         return;
     for (i = at; i < at + n; i = e) {
-        const svc_t c = svc(t->bass.cut * (0.75f + 0.5f * open) * fm_exp2f(t->bass.env * d->b.fenv), t->bass.k);
+        const int reese = t->bass.type == BA_REESE;
+        const float sway = reese ? 0.9f * osin(d->b.lfo) : 0.0f;
+        const svc_t c = svc(t->bass.cut * (0.75f + 0.5f * open) * fm_exp2f(t->bass.env * d->b.fenv + sway), t->bass.k);
+        const uint32_t inc2 = d->b.inc + d->b.inc / 90u;   /* a fifth of a semitone up: the two saws beat */
         e = i + CTL < at + n ? i + CTL : at + n;
+        d->b.lfo += CTL * 38000u;        /* a turn in 2.6 seconds */
         for (; i < e; i++) {
             float x, bp;
             d->b.ph += d->b.inc;
             x = saw_soft(d->b.ph, d->b.inc, d->b.rinc);
             if (t->bass.square)
                 x = 0.7f * (x - saw_soft(d->b.ph + 0x80000000u, d->b.inc, d->b.rinc));
+            if (reese) {
+                d->b.ph2 += inc2;
+                x = 0.75f * (x + saw_soft(d->b.ph2, inc2, d->b.rinc));
+            }
             x = svf(&d->b.f, &c, x, &bp) + osin(d->b.ph) * t->bass.sub;
             x = bend(x * drv) * d->b.env * d->b.vel * r.g * lv * duck[i];
             r.g += r.dg;
@@ -196,9 +204,10 @@ static void v_clap(deck_t *d, uint32_t at, uint32_t n, float send, float more)
 {
     const track_t *t = &d->t;
     ramp_t r = ramp(d, L_CLAP, n);
-    const svc_t c = svc(t->clap.tone, t->clap.rim ? 0.25f : 0.9f);
+    const int snare = t->clap.rim == 2u;
+    const svc_t c = svc(snare ? 3200.0f : t->clap.tone, snare ? 1.6f : t->clap.rim ? 0.25f : 0.9f);
     const float wet = t->clap.wet, we = wet * 0.3f * send + more;
-    const uint32_t inc = inc_of(t->clap.tone * 0.5f);
+    const uint32_t inc = inc_of(t->clap.tone * (snare ? 1.0f : 0.5f));
     uint32_t i;
     if ((d->c.env < QUIET && !d->c.hits) || (r.g <= 0.0f && r.dg <= 0.0f))
         return;
@@ -209,15 +218,23 @@ static void v_clap(deck_t *d, uint32_t at, uint32_t n, float send, float more)
             d->c.env = d->c.hits ? 0.75f : 1.0f;
             d->c.dec = d->c.hits ? 0.9962f : t->clap.dec;
             d->c.wait = 430.0f;
+            d->c.body = 1.0f;
         }
-        if (t->clap.rim) {
+        if (snare) {
+            d->c.ph += inc + (uint32_t)((float)inc * 0.8f * d->c.body * d->c.body);
+            d->c.body *= 0.9991f;
+            x = noise();
+        } else if (t->clap.rim) {
             d->c.ph += inc;
             x = osin(d->c.ph) + 0.4f * noise();
         } else {
             x = noise();
         }
         (void)svf(&d->c.f, &c, x, &bp);
-        x = (t->clap.rim ? 0.26f : 1.05f) * bp * d->c.env * r.g;
+        if (snare)
+            x = (0.62f * bp + 0.10f * x + 0.62f * osin(d->c.ph) * d->c.body) * d->c.env * d->c.vel * r.g;
+        else
+            x = (t->clap.rim ? 0.26f : 1.05f) * bp * d->c.env * d->c.vel * r.g;
         r.g += r.dg;
         d->c.env *= d->c.dec;
         bus_l[i] += x;

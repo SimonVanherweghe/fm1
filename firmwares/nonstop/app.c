@@ -55,7 +55,7 @@ static const uint16_t MINUTES[] = {30, 60, 90, 120, 180, 240, 360, 480};
 #define NMIN (sizeof MINUTES / sizeof MINUTES[0])
 static struct {
     uint32_t magic, seed;
-    uint8_t style, bpm, energy, minutes, len, mixlen, mode, autop, pump, drive, rsv[2];
+    uint8_t style, bpm, energy, minutes, len, mixlen, mode, autop, pump, drive, ver, rsv;
     track_id crate[CRATE];
 } set;
 static uint8_t set_dirty, want_save;
@@ -67,15 +67,19 @@ static int id_ok(const track_id *id)
 static void settings_load(void)
 {
     uint32_t i;
-    if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) == (int)sizeof set && set.magic == SET_MAGIC && set.style <= NSTYLE
+    if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) == (int)sizeof set && set.magic == SET_MAGIC
+        && (set.ver || (set.style = (uint8_t)(set.style == 6u ? NSTYLE : set.style), 1))   /* (until 0.2 there were six styles) */
+        && set.style <= NSTYLE
         && (!set.bpm || (set.bpm >= 110u && set.bpm <= 155u)) && set.energy <= 100u && set.minutes < NMIN && set.len < NLEN
         && set.mixlen < 3u && set.mode < 2u && set.autop < 2u && set.pump <= 50u && set.drive <= 50u) {
         for (i = 0; i < CRATE; i++)
             if (!id_ok(&set.crate[i]))
                 set.crate[i].used = 0;
+        set.ver = 1;
         return;
     }
     set.magic = SET_MAGIC;
+    set.ver = 1;
     set.seed = 1;
     set.style = NSTYLE;                  /* any */
     set.bpm = set.energy = 0;            /* by itself */
@@ -143,6 +147,24 @@ static void track_from(uint32_t d, const track_id *id)
     want_id[d] = *id;
     fresh[d] = 0;
     make(d, 0);
+}
+static const char *set_name(void) { return set.style < NSTYLE ? STYLE[set.style].name : "TECHNO MIX"; }
+static void set_type(uint32_t style)     /* the kind of set, chosen while nothing plays: both decks are of it */
+{
+    uint32_t d;
+    set.style = (uint8_t)style;
+    set.seed = hash3(set.seed, plat_ms(), 3);   /* what you see is what PLAY starts */
+    set_dirty = 1;
+    settings_apply();
+    for (d = 0; d < 2u; d++) {
+        new_track(d);
+        fresh[d] = 0;
+        past_n[d] = 0;                   /* (what it had was of another kind) */
+        dk[d].t = nx[d];
+        nx_ready[d] = 0;
+    }
+    sq.root = dk[0].t.id.root;
+    sq.bpm = S.bpm && style != S_DNB ? (float)S.bpm : (float)dk[0].t.bpm;
 }
 static void tracks_serve(void)           /* what the sequencer asks for */
 {
@@ -374,7 +396,11 @@ static void press(uint32_t b)
         break;
     case B_SEL:
         if (ui.page == PG_CRATE) {
-            if (set.crate[ui.slot].used) {
+            if (set.crate[ui.slot].used && (set.crate[ui.slot].style == S_DNB) != (set.style == S_DNB) && sq.run) {
+                app_say("ANOTHER KIND OF SET", "STOP");
+            } else if (set.crate[ui.slot].used) {
+                if ((set.crate[ui.slot].style == S_DNB) != (set.style == S_DNB))
+                    set_type(set.crate[ui.slot].style == S_DNB ? S_DNB : NSTYLE);
                 track_from(ui.focus, &set.crate[ui.slot]);
                 app_say(ui.focus ? "TO DECK B" : "TO DECK A", sq.run && dk[ui.focus].bar >= 0 ? "AT THE NEXT LINE" : "");
                 page_to(PG_HOME);
@@ -470,10 +496,16 @@ static void turn(uint32_t e, int32_t d)
         return;
     }
     if (e == EN_ALGO) {
-        set.style = (uint8_t)((set.style + (d > 0 ? 1u : NSTYLE)) % (NSTYLE + 1u));
-        settings_apply();
-        set_dirty = 1;
-        app_say("NEW TRACKS", set.style < NSTYLE ? STYLE[set.style].name : "ANY STYLE");
+        uint32_t i;
+        if (sq.run) {
+            app_say(set_name(), "SET: STOP TO CHANGE");
+            return;
+        }
+        for (i = 0; i < NSTYLE && STYLE_AT[i] != set.style; i++)
+            ;                            /* (NSTYLE: the techno styles, as the energy asks) */
+        i = (i + (d > 0 ? 1u : NSTYLE)) % (NSTYLE + 1u);
+        set_type(i < NSTYLE ? STYLE_AT[i] : NSTYLE);
+        app_say(set_name(), "SET");
         ui.all |= ui.page == PG_SET;
         return;
     }
@@ -702,17 +734,18 @@ static void draw_deck(uint32_t d)        /* 240 x 76: a track, its arrangement a
     const uint32_t w = 232u / t->nph, on = k->bar >= 0 && sq.run, here = phrase(d);
     const int32_t x0 = (240 - (int32_t)(w * t->nph)) / 2;
     char s[40];
+    int32_t x;
     uint32_t p, l, bars = 0;
     cv_begin(240, 76, C_BLACK);
     if (d == ui.focus)
         cv_rect(0, 1, 3, 32, C_HOT);
     cv_text(8, 1, &FONT_B, d ? "B" : "A", on ? C_HOT : C_GRAY);
     cv_text(24, 1, &FONT_B, t->name, on ? C_WHITE : C_GRAY);
-    cv_text(24, 20, &FONT_XS, STYLE[t->id.style].name, C_GRAY);
+    x = cv_text(24, 20, &FONT_XS, STYLE[t->id.style].name, C_GRAY);
     s[0] = 0;
     text_cat(s, TONIC[t->id.root]);
     text_cat(s, " minor");
-    cv_text(88, 20, &FONT_XS, s, C_GRAY);
+    cv_text(x + 10, 20, &FONT_XS, s, C_GRAY);
     s[0] = 0;
     if (on) {
         const uint32_t nxt = next_section(d, &bars);
@@ -727,7 +760,7 @@ static void draw_deck(uint32_t d)        /* 240 x 76: a track, its arrangement a
             int_cat(s, (int32_t)bars);
         }
     } else {
-        text_cat(s, nx_ready[d] ? "LOADING" : "READY");
+        text_cat(s, sq.run ? (sq.mix_ask ? "COMING" : "REC: MIX IT IN") : d == sq.live ? "PRESS PLAY" : "NEXT");
     }
     text_right(236, 20, &FONT_XS, s, on ? C_HOT : C_GRAY);
     for (p = 0; p < t->nph; p++) {       /* a column a phrase, a colour a layer */
@@ -756,6 +789,12 @@ static void draw_fader(void)             /* 240 x 18 at 188: where the mix is */
 {
     const int32_t x = 24 + (int32_t)(sq.xf * 184.0f);
     cv_begin(240, 18, C_BLACK);
+    if (!sq.run) {                       /* before it starts: what kind of set */
+        cv_text(cv_text(8, 1, &FONT_B, set_name(), C_HOT) + 6, 4, &FONT_XS, "SET", C_WHITE);
+        text_right(234, 4, &FONT_XS, "ALGO: ANOTHER", C_GRAY);
+        cv_blit(0, 188);
+        return;
+    }
     cv_text(6, 1, &FONT_B, "A", sq.xf < 0.999f ? C_HOT : C_GRAY);
     cv_text(226, 1, &FONT_B, "B", sq.xf > 0.001f ? C_HOT : C_GRAY);
     cv_rect(24, 8, 192, 2, C_DIM);
@@ -923,7 +962,7 @@ static void draw_params(void)
         text_cat(n, "mix ");
         text_cat(n, set.mixlen == 0u ? "8" : set.mixlen == 1u ? "16" : "32");
         text_cat(n, " bars  ");
-        text_cat(n, set.style < NSTYLE ? STYLE[set.style].name : "any style");
+        text_cat(n, set_name());
         title("SET", n);
         pct(t, set.bpm);
         row(0, "TEMPO", set.bpm ? t : "AUTO", set.bpm ? set.bpm - 109 : 0, 46, 0);
@@ -977,7 +1016,7 @@ static void draw_help(void)
          {"F# G# A#", "no bass, drums, sweep"}, {"C#", "BUILD, let go: drop"}, {"D#", "brake"}, {"F#", "crash"}, {"", ""},
          {"SELECT", "more help"}},
         {{"FX", "drive, flanger, crush, pump"}, {"EDIT", "one layer: level, tone"}, {"ENV", "low, mid, high of a deck"},
-         {"GLO", "the set; again: speaker"}, {"ALGO", "style of new tracks"}, {"SAVE", "crate: keep a track"}, {"SELECT", "go to a part / a layer"},
+         {"GLO", "the set; again: speaker"}, {"ALGO", "kind of set (when stopped)"}, {"SAVE", "crate: keep a track"}, {"SELECT", "go to a part / a layer"},
          {"SEL", "in a break: on, to the drop"}, {"", ""}, {"HOME", "back"}}};
     uint32_t i, k;
     for (k = 0; k < 3u; k++) {
@@ -1087,16 +1126,11 @@ void app_frame(void)
         if (ui.mode == MO_TRACKS) {
             for (d = 0; d < 2u; d++) {
                 h = hash3((uint32_t)dk[d].bar ^ dk[d].t.id.seed, sq.mask[d] | (uint32_t)(sq.fon[d] | sq.foff[d]) << 8 | (uint32_t)sq.jump[d] << 16
-                          | (uint32_t)sq.run << 24 | (uint32_t)(ui.focus == d) << 25 | (uint32_t)sq.hold << 26 | (uint32_t)mo.kind << 27, nx_ready[d]);
+                          | (uint32_t)sq.run << 24 | (uint32_t)(ui.focus == d) << 25 | (uint32_t)sq.hold << 26 | (uint32_t)mo.kind << 27, nx_ready[d] | (uint32_t)(sq.mix_ask != 0) << 1 | (uint32_t)sq.live << 2);
                 if (h != was_deck[d] || ui.all) {
                     was_deck[d] = h;
                     draw_deck(d);
                 }
-            }
-            h = (uint32_t)(sq.xf * 184.0f) | (uint32_t)sq.mix << 8;
-            if (h != was_fader || ui.all) {
-                was_fader = h;
-                draw_fader();
             }
         } else {                         /* at each sixteenth, and while a layer blinks */
             static uint32_t was_layers;
@@ -1108,6 +1142,15 @@ void app_frame(void)
                 draw_layers(0);
                 draw_layers(1);
             }
+        }
+        h = (uint32_t)(sq.xf * 184.0f) | (uint32_t)sq.mix << 8 | (uint32_t)sq.run << 9 | (uint32_t)set.style << 10 | (uint32_t)ui.mode << 16;
+        if ((h != was_fader || ui.all) && (ui.mode == MO_TRACKS || !sq.run)) {
+            draw_fader();
+            was_fader = h;
+        } else if (h != was_fader) {     /* LAYERS, playing: nothing there */
+            was_fader = h;
+            cv_begin(240, 18, C_BLACK);
+            cv_blit(0, 188);
         }
         h = hash3(sq.step ? (sq.step - 1u) / 4u % 32u : 0u, (uint32_t)(sq.xf * 100.0f + 0.5f) | (uint32_t)(uint8_t)S.filt << 8 | (uint32_t)S.echo << 16
                   | (uint32_t)S.hall << 24, S.lev[ui.focus][ui.layer] | (uint32_t)ui.mode << 8 | (uint32_t)sq.run << 9);

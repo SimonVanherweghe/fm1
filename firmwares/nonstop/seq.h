@@ -98,6 +98,8 @@ static uint32_t phrase(uint32_t d)
     const uint32_t p = (uint32_t)(dk[d].bar < 0 ? 0 : dk[d].bar) / 8u;
     return p < dk[d].t.nph ? p : dk[d].t.nph - 1u;
 }
+/* (a set is techno or drum and bass from beginning to end: both decks are of one kind) */
+static int fast(uint32_t d) { return dk[d].t.id.style == S_DNB; }
 static uint32_t root_of(uint32_t d) { return sq.mode == MO_LAYERS ? sq.root : dk[d].t.id.root; }
 
 static void mix_start(uint32_t to, uint32_t phrases)
@@ -265,6 +267,14 @@ static uint32_t to_line(uint32_t least)  /* bars to the line of a phrase, so man
     const uint32_t n = 8u - sq.bar % 8u;
     return n < least ? n + 8u : n;
 }
+static void mix_done(void)
+{
+    const uint32_t to = sq.mix_to > 0.5f;
+    sq.xf = sq.mix_to;
+    sq.live = (uint8_t)to;
+    sq.mix = 0;
+    sq.mixes++;
+}
 static void moments(void)                /* at each bar: does one begin, or go on to its next part? */
 {
     if (mo.kind && (mo.skip || sq.bar - mo.b0 >= mo.len)) {
@@ -307,6 +317,11 @@ static void moments(void)                /* at each bar: does one begin, or go o
             hit(0.7f, 0.8f);
         }
     }
+}
+
+static int32_t moved(uint32_t d)         /* drum and bass: the chords go somewhere, the bass and the pad with them */
+{
+    return fast(d) && dk[d].bar >= 0 ? dk[d].t.stab.move[(uint32_t)dk[d].bar / 2u & 3u] : 0;
 }
 
 /* ------------------------------------------------------------ the bar --- */
@@ -399,10 +414,7 @@ static void bar_line(void)
             k->bar = k->t.main1 * 8;
     }
     if (sq.mix && sq.bar - sq.mix_b0 >= sq.mix_n) {
-        sq.xf = sq.mix_to;
-        sq.live = sq.mix_to > 0.5f;
-        sq.mix = 0;
-        sq.mixes++;
+        mix_done();
     }
     if (sq.mix_ask == 2u && sq.mode == MO_TRACKS) {   /* a cut: on the bar */
         const uint32_t to = sq.live ^ 1u;
@@ -445,9 +457,12 @@ static void bar_line(void)
     if (line && sq.step && sq.mode == MO_LAYERS && sq.autop && !sq.hold && !mo.kind)
         lay_auto();
     /* the tempo glides */
+    d = sq.mode == MO_LAYERS ? sq.dom : sq.mix ? (uint32_t)(sq.mix_to > 0.5f) : sq.live;
     goal = S.bpm;
-    if (!S.bpm) {                        /* the energy's tempo, and the track pulls it its way, a few beats at most */
-        const float own = dk[sq.mode == MO_LAYERS ? sq.dom : sq.mix ? (uint32_t)(sq.mix_to > 0.5f) : sq.live].t.bpm;
+    if (fast(d)) {                       /* its own tempo; or the hand's, four beats for three */
+        goal = S.bpm ? fm_clampf((float)S.bpm * 4.0f / 3.0f, 160.0f, 182.0f) : (float)dk[d].t.bpm;
+    } else if (!S.bpm) {                 /* the energy's tempo, and the track pulls it its way, a few beats at most */
+        const float own = dk[d].t.bpm;
         const float e = 122.0f + 0.16f * (float)sq.energy;
         goal = S.own_bpm ? own : e + fm_clampf(own - e, -4.0f, 4.0f);
     }
@@ -478,7 +493,7 @@ static void bar_line(void)
         if (dk[d].pad_on) {
             uint32_t i;
             for (i = 0; i < 3u; i++) {
-                float n = (float)(mid_root(root_of(d)) + t->pad.note[i]);
+                float n = (float)(mid_root(root_of(d)) + t->pad.note[i] + moved(d));
                 if (n > 72.0f)
                     n -= 12.0f;
                 dk[d].a.inc[2u * i] = inc_of(hz_of(n) * 0.9970f);
@@ -501,7 +516,7 @@ static void kick_now(deck_t *k, float vel)
     k->k.vel = vel;
     k->k.clk = 90;
     if (k->to[L_KICK] > 0.1f)
-        dj.duck = fm_minf(1.0f, k->to[L_KICK]);
+        dj.duck = fm_minf(1.0f, k->to[L_KICK]) * (k->t.id.style == S_DNB ? 0.55f : k->t.id.style == S_MINIMAL ? 0.7f : 1.0f);
 }
 
 static float building(uint32_t d)        /* 0 no; how far a deck's build is, 0 .. 1 */
@@ -566,10 +581,11 @@ static void deck_step(uint32_t d)
         if (fill == 4u)
             on |= 0xA000u;
         if (on & bit)
-            kick_now(k, (0x1111u & bit) ? 1.0f : 0.8f);
+            kick_now(k, (0x1111u & bit) || fast(d) ? 1.0f : 0.8f);
     }
     if ((m & M(L_BASS)) && (n = t->bass.note[st]) != NOTE_NONE) {
-        k->b.inc = inc_of(hz_of((float)(low_root(root) + n)));
+        n += low_root(root) + moved(d);
+        k->b.inc = inc_of(hz_of((float)(n < 29 ? n + 12 : n)));   /* (under 43 Hz hardly anything sounds) */
         k->b.rinc = 1.0f / (float)k->b.inc;
         k->b.fenv = 1.0f;
         k->b.vel = (float)t->bass.vel[st] * 0.01f;
@@ -591,9 +607,10 @@ static void deck_step(uint32_t d)
             k->h.renv = st % 4u ? 0.55f : 0.85f;
     }
     if (m & M(L_CLAP)) {
-        if (t->clap.steps & bit)
+        k->c.vel = !fast(d) || ((bar % 4u == 3u ? t->clap.turn : t->clap.steps) & bit) || !(t->clap.ghost & bit) ? 1.0f : 0.28f;
+        if ((bar % 4u == 3u ? t->clap.turn : t->clap.steps) & bit)
             k->c.hits = t->clap.rim ? 1u : 3u;
-        else if ((t->clap.ghost & bit) && bar % 2u)
+        else if ((t->clap.ghost & bit) && (bar % 2u || fast(d)))
             k->c.hits = 1;
         else if (fill == 3u && st >= 12u)
             k->c.hits = 1;
@@ -602,7 +619,8 @@ static void deck_step(uint32_t d)
     }
     if (m & M(L_PERC))
         for (i = 0; i < 2u; i++)
-            if ((t->perc[i].steps >> sq.step % t->perc[i].len & 1u) || (fill == 5u && st >= 10u && (luck >> i & 1u))) {
+            if ((t->id.style == S_MINIMAL && (luck >> (8u + 4u * i) & 15u) == 0u) !=   /* minimal: now and then one more, or less */
+                (t->perc[i].steps >> sq.step % t->perc[i].len & 1u) || (fill == 5u && st >= 10u && (luck >> i & 1u))) {
                 k->p[i].env = 1.0f;
                 k->p[i].pit = 1.0f;
                 k->p[i].vel = (float)t->perc[i].vel * 0.01f * (luck % 5u ? 1.0f : 0.6f);
@@ -680,10 +698,7 @@ static void do_cmds(void)
             if (sq.mode != MO_TRACKS)
                 break;
             if (sq.mix) {                /* during a mix: finish it now */
-                sq.xf = sq.mix_to;
-                sq.live = sq.mix_to > 0.5f;
-                sq.mix = 0;
-                sq.mixes++;
+                mix_done();
             } else {
                 sq.mix_ask = sq.mix_ask ? 2u : 1u;
             }
