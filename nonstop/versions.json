@@ -1,5 +1,14 @@
 [
  {
+  "version": "0.2.0",
+  "date": "2026-12-26 12:08",
+  "commit": "1669ccae2ccab94b918d513f0654aee29201de67",
+  "changes": [
+   "nonstop: SEL calls a break, a drop or a climax; the sound on a Bluetooth speaker"
+  ],
+  "package": "nonstop-0.2.0.fwsc"
+ },
+ {
   "version": "0.1.0",
   "date": "2026-12-26 11:43",
   "commit": "39ad527a472f5460aa793eeb609428bc4f7635a9",
