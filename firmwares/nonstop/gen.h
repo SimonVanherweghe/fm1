@@ -674,8 +674,8 @@ static void gen_stab(track_t *t, rng_t r)
         static const int8_t TC[3][4] = {{0, 7, 12, 15}, {0, 3, 7, 12}, {0, 7, 12, 19}};
         static const int8_t HM[6][4] = {{0, 0, 5, 5}, {0, 5, 0, -2}, {0, 5, -2, 3}, {0, -2, 3, 5}, {0, 0, 5, 7}, {0, 1, 0, -2}};
         static const int8_t TM[4][4] = {{0, 0, -4, -2}, {0, 0, 0, 0}, {0, -4, 0, -2}, {0, 0, 1, 0}};
-        static const uint32_t HS[6] = {0x00010001u, 0x04010401u, 0x00410001u, 0x00490041u, 0x08010401u, 0x00810081u};
-        static const uint32_t TS[4] = {0x00000001u, 0x00010001u, 0x04410441u, 0x40010401u};
+        static const uint32_t HS[6] = {1u | 1u << 16, 0x04010401u, 0x00410001u, 0x00490041u, 0x08010401u, 0x00810081u};
+        static const uint32_t TS[4] = {0x00000001u, 1u | 1u << 16, 0x04410441u, 0x40010401u};
         const int trap = t->id.style == S_TRAP;
         const int8_t *q = trap ? TM[t->scale == SC_PHRYG ? 1u + 2u * rnd(&r, 2) : rnd(&r, 3)] : HM[rnd(&r, 6)];
         c = trap ? TC[rnd(&r, 3)] : HC[rnd(&r, 5)];
