@@ -68,18 +68,18 @@ static void settings_load(void)
 {
     uint32_t i;
     if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) == (int)sizeof set && set.magic == SET_MAGIC
-        && (set.ver >= 2u || (set.style = (uint8_t)(set.style == (set.ver ? 8u : 6u) ? NSTYLE : set.style), 1))   /* (until 0.2 there were six styles, in 0.3 eight) */
+        && (set.ver >= 3u || (set.style = (uint8_t)(set.style == (set.ver == 2u ? 10u : set.ver ? 8u : 6u) ? NSTYLE : set.style), 1))   /* (0.2: six styles, 0.3: eight, 0.4: ten) */
         && set.style <= NSTYLE
         && (!set.bpm || (set.bpm >= 110u && set.bpm <= 155u)) && set.energy <= 100u && set.minutes < NMIN && set.len < NLEN
         && set.mixlen < 3u && set.mode < 2u && set.autop < 2u && set.pump <= 50u && set.drive <= 50u) {
         for (i = 0; i < CRATE; i++)
             if (!id_ok(&set.crate[i]))
                 set.crate[i].used = 0;
-        set.ver = 2;
+        set.ver = 3;
         return;
     }
     set.magic = SET_MAGIC;
-    set.ver = 2;
+    set.ver = 3;
     set.seed = 1;
     set.style = NSTYLE;                  /* any */
     set.bpm = set.energy = 0;            /* by itself */

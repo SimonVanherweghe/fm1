@@ -128,3 +128,47 @@ reboot
 wait 1500
 expect style_a 9
 expect style_b 9
+# disco, and house beside it: each by itself, at its own tempo
+turn ALGO -3
+wait 100
+expect style_a 11
+expect style_b 11
+tap PLAY
+wait 3000
+expect bpm >110
+expect bpm <121
+wait 600000
+expect mixes >1
+expect style_a 11
+expect style_b 11
+expect kicks 1
+peakreset
+wait 20000
+expect peak_db_max -1
+expect peak_db_min -14
+tap PLAY
+wait 300
+turn ALGO -1
+wait 100
+expect style_a 10
+expect style_b 10
+tap PLAY
+wait 3000
+expect bpm >119
+expect bpm <129
+wait 600000
+expect mixes >1
+expect style_a 10
+expect kicks 1
+tap SEL
+wait 50
+tap SEL
+wait 40000
+expect moment 0
+expect kicks 1
+tap SEQ
+wait 200000
+expect kicks <2
+expect style_b 10
+tap PLAY
+wait 300

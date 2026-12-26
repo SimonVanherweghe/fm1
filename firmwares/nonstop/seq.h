@@ -326,7 +326,11 @@ static void moments(void)                /* at each bar: does one begin, or go o
 
 static int32_t chord_at(uint32_t d)      /* where the chords are: two bars each, in hip hop one */
 {
-    return dk[d].bar < 0 ? 0 : dk[d].t.stab.move[(uint32_t)dk[d].bar / (dk[d].t.id.style == S_HIPHOP ? 1u : 2u) & 3u];
+    return dk[d].bar < 0 ? 0 : dk[d].t.stab.move[(uint32_t)dk[d].bar / (dk[d].t.id.style == S_HIPHOP || dk[d].t.id.style == S_DISCO ? 1u : 2u) & 3u];
+}
+static uint32_t qual_at(uint32_t d)      /* ... and which chord is there */
+{
+    return dk[d].bar < 0 ? 0u : dk[d].t.stab.qual[(uint32_t)dk[d].bar / (dk[d].t.id.style == S_DISCO ? 1u : 2u) & 3u];
 }
 static int32_t moved(uint32_t d) { return broken(d) ? chord_at(d) : 0; }   /* not in techno: the bass and the pad go with them */
 
@@ -499,7 +503,7 @@ static void bar_line(void)
         if (dk[d].pad_on) {
             uint32_t i;
             for (i = 0; i < 3u; i++) {
-                float n = (float)(mid_root(root_of(d)) + t->pad.note[i] + moved(d));
+                float n = (float)(mid_root(root_of(d)) + tone(t->pad.note[i], qual_at(d)) + moved(d));
                 if (n > 72.0f)
                     n -= 12.0f;
                 dk[d].a.inc[2u * i] = inc_of(hz_of(n) * 0.9970f);
@@ -516,7 +520,7 @@ static void bar_line(void)
 /* ------------------------------------------------------- a sixteenth --- */
 static void kick_now(deck_t *k, float vel)
 {
-    static const float DUCKS[NSTYLE] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.7f, 0.55f, 0.35f, 0.4f};   /* how much the rest gives way */
+    static const float DUCKS[NSTYLE] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.7f, 0.55f, 0.35f, 0.4f, 0.9f, 0.35f};   /* how much the rest gives way */
     k->k.env = 1.0f;
     k->k.pit = 1.0f;
     k->k.ph = 0;
@@ -594,7 +598,7 @@ static void deck_step(uint32_t d)
     }
     if ((m & M(L_BASS)) && (n = t->bass.note[st]) != NOTE_NONE && (t->bass.on[bar & 1u] & bit)) {
         const int slid = (t->bass.slide & bit) && k->b.env > 0.15f;
-        n += low_root(root) + moved(d);
+        n = tone(n, qual_at(d)) + low_root(root) + moved(d);
         k->b.to = hz_of((float)(n < 29 ? n + 12 : n));   /* (under 43 Hz hardly anything sounds) */
         k->b.gl = slid ? 0.018f : 0.09f;
         if (!slid) {
@@ -678,9 +682,14 @@ static void deck_step(uint32_t d)
     if ((m & M(L_STAB)) && (t->stab.steps >> sq.step % 32u & 1u)) {
         const int32_t base = mid_root(root) + chord_at(d);
         for (i = 0; i < 4u; i++)
-            k->s.inc[i] = inc_of(hz_of((float)(base + t->stab.chord[i])) * (1.0f + (i & 1u ? t->stab.wide : -t->stab.wide)));
+            k->s.inc[i] = inc_of(hz_of((float)(base + tone(t->stab.chord[i], qual_at(d)))) * (1.0f + (i & 1u ? t->stab.wide : -t->stab.wide)));
         k->s.fenv = 1.0f;
         k->s.vel = luck % 4u ? 1.0f : 0.75f;
+        k->s.dec = t->stab.dec;
+        if (t->stab.mute >> sq.step % 32u & 1u) {   /* a scratch over the strings */
+            k->s.vel *= 0.35f;
+            k->s.dec = 0.9975f;
+        }
         k->s.up = 1;
     }
 }
@@ -810,6 +819,8 @@ static void seq_step(void)
         turn = (float)(sq.step % 4096u) * t->pad.lfo;
         sq.open[d][1] = base + 0.18f * (1.0f - fm_cosf(6.2831853f * (turn - fm_floorf(turn))));
         sq.open[d][2] = base;
+        if (t->id.style == S_HOUSE && t->stab.keys == KEYS_SAW)   /* the filter over the loop, for minutes */
+            sq.open[d][2] = base + 0.22f * (1.0f - fm_cosf(6.2831853f * (turn - fm_floorf(turn))));
         if (b > 0.0f) {
             const uint32_t bb = (uint32_t)(b * 7.999f);
             rise = fm_maxf(rise, b);

@@ -65,7 +65,7 @@ typedef struct {                         /* a deck: its track, and what sounds o
     struct { float env, wait, dec, vel, body; uint32_t hits, ph; svf_t f; } c;
     struct { uint32_t ph, mph; float env, vel, pit; } p[2];
     struct { uint32_t ph, mph; float inc, to, env, fenv, acc; svf_t f, f2; uint8_t slide, up; int32_t left; } l;
-    struct { uint32_t ph[4], inc[4]; uint32_t lfo; float env, fenv, vel, pop; svf_t f; uint8_t up; } s;
+    struct { uint32_t ph[4], inc[4]; uint32_t lfo; float env, fenv, vel, pop, dec; svf_t f; uint8_t up; } s;
     struct { uint32_t ph[6], inc[6]; float env, l1, l2, r1, r2; svf_t f; } a;
     uint8_t pad_on;
 } deck_t;
@@ -133,7 +133,7 @@ static void v_bass(deck_t *d, uint32_t at, uint32_t n, float open)
     const track_t *t = &d->t;
     ramp_t r = ramp(d, L_BASS, n);
     uint32_t i, e;
-    const float drv = t->bass.drive * 1.6f, lv = t->bass.type == BA_RUMBLE || t->bass.type == BA_SUB ? 0.46f : 0.48f;
+    const float drv = t->bass.drive * 1.6f, lv = t->bass.type == BA_RUMBLE || t->bass.type == BA_SUB ? 0.46f : t->bass.type == BA_FUNK ? 0.66f : 0.48f;
     if ((d->b.env < QUIET && !d->b.up) || (r.g <= 0.0f && r.dg <= 0.0f))
         return;
     for (i = at; i < at + n; i = e) {
@@ -349,6 +349,7 @@ static void v_stab(deck_t *d, uint32_t at, uint32_t n, float open, float send, f
     const track_t *t = &d->t;
     ramp_t r = ramp(d, L_STAB, n);
     const float wet = 0.008f * (float)t->stab.wet, we = wet * send + more;
+    const int guitar = t->stab.keys == KEYS_GUITAR;
     uint32_t i, e;
     for (i = at; t->stab.dust && i < at + n; i++) {   /* the groove: ticks, and what is between them */
         const float x = noise();
@@ -363,13 +364,13 @@ static void v_stab(deck_t *d, uint32_t at, uint32_t n, float open, float send, f
     for (i = at; i < at + n; i = e) {
         const svc_t c = svc(t->stab.cut * fm_exp2f(1.8f * open - 0.4f + t->stab.env * d->s.fenv), t->stab.k);
         const float bite = (0.10f + 0.35f * d->s.env * d->s.env + 0.5f * d->s.fenv) * (0.5f + open) * 1.1e9f;
-        const float sway = t->stab.keys ? 0.22f * osin(d->s.lfo) : 0.0f;   /* it leans left and right, as those pianos do */
+        const float sway = t->stab.keys == KEYS_PIANO ? 0.22f * osin(d->s.lfo) : 0.0f;   /* it leans left and right, as those pianos do */
         e = i + CTL < at + n ? i + CTL : at + n;
         for (; i < e; i++) {
             float x, bp;
             uint32_t k;
             x = 0.0f;
-            if (t->stab.keys) {          /* sines bent by themselves: struck hard, then soft */
+            if (t->stab.keys == KEYS_PIANO) {   /* sines bent by themselves: struck hard, then soft */
                 for (k = 0; k < 4u; k++) {
                     d->s.ph[k] += d->s.inc[k];
                     x += osin(d->s.ph[k] + (uint32_t)(int32_t)(osin(d->s.ph[k]) * bite));
@@ -381,9 +382,11 @@ static void v_stab(deck_t *d, uint32_t at, uint32_t n, float open, float send, f
                 }
             }
             x = svf(&d->s.f, &c, x * 0.42f, &bp) + 0.35f * bp;
+            if (guitar)                  /* thin: the bass has the rest */
+                x = 2.5f * bp;
             x *= d->s.env * d->s.vel * r.g * 0.52f;
             r.g += r.dg;
-            d->s.env = env_step(d->s.env, &d->s.up, t->stab.dec);
+            d->s.env = env_step(d->s.env, &d->s.up, d->s.dec);
             bus_l[i] += x * duck[i] * (1.0f + sway);
             bus_r[i] += x * duck[i] * (1.0f - sway);
             bus_e[i] += x * we;

@@ -1,6 +1,6 @@
 # Nonstop: manual
 
-Nonstop makes techno, drum and bass, hip hop or trap for as long as you like. The M-VAVE FM-1 invents the tracks: you never program a beat or a melody. You
+Nonstop makes techno, house, disco, drum and bass, hip hop or trap for as long as you like. The M-VAVE FM-1 invents the tracks: you never program a beat or a melody. You
 are the DJ. Mix whole tracks on two decks, or build a set out of separate layers. Or let it mix by itself.
 
 ![Two decks, the sixteen layers, the effects, the set, one layer, a deck's bands](img/overview.png)
@@ -22,6 +22,8 @@ decks change with it. A whole set is of one kind; to change it, stop first.
 | ACID | The squelching bass line |
 | PEAK TIME | Rolling bass, big breaks |
 | HARD | Fast and distorted, about 142 |
+| HOUSE | 121 to 127, with swing. Funky: a bass riff in sixteenths that jumps octaves, claps, congas, piano chords off the beat, or a loop behind a filter that slowly opens |
+| DISCO | 112 to 119. A bass in octaves, a guitar that chops, a real-sounding snare, congas and a cowbell, a clavinet, strings |
 | DRUM & BASS | About 174. Broken beats with a hard snare on two and four and ghost notes around it, a deep sub or a growling reese bass, two long drops |
 | HIP HOP | 84 to 95, with swing. Boom bap: a round kick in patterns of two bars, a fat snare on two and four that drags a little, dusty electric piano chords, a round bass, the crackle of a record. Beats without a rapper: that is you |
 | TRAP | 134 to 148, the snare on the third beat. A long 808 bass that slides between its notes, hats that roll in triplets and faster, a bell or a dark piano over it |
@@ -117,7 +119,7 @@ LOW, MID and HIGH are groups of layers: kick and bass; lead, stab and pad; hats,
 - **A good one? Keep it.** Press **SAVE** while it plays: the crate opens, with room for twelve tracks and the name of the track you
   hear at the top. **SAVE** again keeps it. Later, SEL in the crate puts it on a deck.
 - Too late, the next one is playing? Choose the deck with OCT, turn PRESET to the left until its name is back, then SAVE.
-  Techno, drum and bass, hip hop and trap do not go together: stop first to load one of another kind.
+  Techno, house, disco, drum and bass, hip hop and trap do not go together: stop first to load one of another kind.
   While music plays the crate is not written yet: that happens when you stop, so **press PLAY to stop before you switch off**.
 
 ![The crate, one track kept](img/screen-crate.png)
@@ -164,6 +166,9 @@ To record a set, connect the FM-1 to a computer with USB: it is a sound card the
 - Minimal takes away instead of adding, and lets the percussion change a little in every bar.
 - Drum and bass has the kick on one and just after three, or pushed, doubled, chopped, at half time. The bass goes at half the
   speed of the drums, and the chords may move.
+- House and disco stand on the same four kicks as techno. The funk is beside the beat: the bass, the congas and the chords fall on
+  the sixteenths around it, and the snare has quiet notes near it. The disco bass plays a root on the beat and its octave after
+  it. The guitar chops sixteenths, about half of them muted. The chords are those of the key, major sevenths among them.
 - Hip hop has a beat of two bars: the second one leaves something out, or adds a kick. The off sixteenths come late, the snare a
   few thousandths of a second after the beat, with ghost notes around it. Four chords go round, a bar each; the bass follows
   the kick and leaves the snare alone.

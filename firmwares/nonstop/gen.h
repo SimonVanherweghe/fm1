@@ -20,7 +20,11 @@
  * little, ghost notes, dusty electric piano chords (sevenths and ninths) that move every bar, a round bass with the kick that
  * leaves the snare alone. Trap: 134 to 148, the snare on the third beat, a long 808 that is the bass and half the kick and
  * slides between notes, hats in eighths with rolls (triplets, 32nds), a bell or keys over it. Both: verses of 16 bars that
- * leave room, hooks of 8 where everything plays, a bridge; what changes is mostly something left out. */
+ * leave room, hooks of 8 where everything plays, a bridge; what changes is mostly something left out.
+ * House and disco: four on the floor, and funky: that is in the sixteenths beside the beat. House: 121 to 127 with swing, a
+ * bass riff of two bars that jumps octaves, piano chords off the beat, or saws behind a filter that opens for minutes. Disco:
+ * 112 to 119, played rather than programmed: a bass in octaves, a guitar that chops sixteenths, half of them muted, congas,
+ * strings. The chords are those of the key, so major sevenths too, not one shape moved about. */
 #include "fastmath.h"
 
 #define RATE 44100.0f
@@ -72,7 +76,7 @@ static uint32_t euclid(uint32_t hits, uint32_t len, uint32_t turn)   /* hits spr
 }
 
 /* ------------------------------------------------------------- styles --- */
-enum { BA_RUMBLE, BA_OFF, BA_ROLL, BA_SEQ, BA_SUB, NBA, BA_REESE, BA_DEEP, BA_ROUND, BA_808 };   /* (the last four: drum and bass, hip hop, trap) */
+enum { BA_RUMBLE, BA_OFF, BA_ROLL, BA_SEQ, BA_SUB, NBA, BA_REESE, BA_DEEP, BA_ROUND, BA_808, BA_FUNK };   /* (from REESE on: drum and bass, hip hop, trap, house and disco) */
 enum { SC_MINOR, SC_PHRYG, SC_DORIAN, NSC };
 typedef struct {
     const char *name;
@@ -84,7 +88,7 @@ typedef struct {
     uint8_t hero[3];                     /* weights: what carries the track, LEAD, STAB or PAD */
     uint8_t brk;                         /* 0 small breaks, 1 normal, 2 big ones */
 } style_t;
-enum { S_DUB, S_DETROIT, S_HYPNO, S_ACID, S_PEAK, S_HARD, S_MINIMAL, S_DNB, S_HIPHOP, S_TRAP, NSTYLE };   /* (kept in the crate: new ones at the end) */
+enum { S_DUB, S_DETROIT, S_HYPNO, S_ACID, S_PEAK, S_HARD, S_MINIMAL, S_DNB, S_HIPHOP, S_TRAP, S_HOUSE, S_DISCO, NSTYLE };   /* (kept in the crate: new ones at the end) */
 static const style_t STYLE[NSTYLE] = {
     {"DUB", 0, 40, 122, 14, {3, 3, 0, 1, 4}, {5, 0, 3}, 0, 10, 95, 5, {1, 8, 2}, 0},
     {"DETROIT", 15, 65, 126, 20, {1, 3, 2, 5, 0}, {4, 0, 5}, 25, 45, 60, 15, {3, 5, 4}, 1},
@@ -96,11 +100,14 @@ static const style_t STYLE[NSTYLE] = {
     {"DRUM & BASS", 101, 100, 173, 6, {0, 0, 0, 0, 1}, {5, 2, 3}, 0, 45, 60, 20, {3, 3, 4}, 2},   /* only when it is chosen ... */
     {"HIP HOP", 101, 100, 84, 26, {0, 0, 0, 0, 1}, {4, 0, 5}, 0, 0, 25, 8, {2, 6, 2}, 0},          /* ... and these */
     {"TRAP", 101, 100, 134, 0, {0, 0, 0, 0, 1}, {5, 4, 0}, 0, 0, 55, 30, {6, 3, 2}, 0},
+    {"HOUSE", 101, 100, 121, 22, {0, 0, 0, 0, 1}, {3, 0, 5}, 0, 35, 35, 12, {2, 7, 1}, 1},
+    {"DISCO", 101, 100, 112, 8, {0, 0, 0, 0, 1}, {4, 0, 4}, 0, 20, 25, 5, {2, 5, 3}, 0},
 };
 /* the styles that do not go together with the others: a set is of one kind. 0: techno, all of it */
 static uint32_t kind_of(uint32_t style) { return style >= S_DNB && style < NSTYLE ? style : 0u; }
+static int funky(uint32_t style) { return style == S_HOUSE || style == S_DISCO; }
 static int rap(uint32_t style) { return style == S_HIPHOP || style == S_TRAP; }
-static const uint8_t STYLE_AT[NSTYLE] = {S_MINIMAL, S_DUB, S_DETROIT, S_HYPNO, S_ACID, S_PEAK, S_HARD, S_DNB, S_HIPHOP, S_TRAP};   /* as ALGO shows them */
+static const uint8_t STYLE_AT[NSTYLE] = {S_MINIMAL, S_DUB, S_DETROIT, S_HYPNO, S_ACID, S_PEAK, S_HARD, S_HOUSE, S_DISCO, S_DNB, S_HIPHOP, S_TRAP};   /* as ALGO shows them */
 static const char *const TONIC[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"};
 
 /* -------------------------------------------------------------- a track --- */
@@ -130,13 +137,21 @@ typedef struct {
     struct { uint16_t steps, ghost, turn, late; uint8_t rim; float crack; float dec, tone, wet; } clap;
     struct { uint32_t steps; uint8_t len, vel; float f, ratio, index, dec, drop, noise, pan; } perc[2];
     struct { uint8_t len, fm, square, wet, bars; int8_t note[16]; uint16_t accent, slide; float cut, k, env, dec, lfo; } lead;
-    struct { uint32_t steps; int8_t chord[4], move[4]; uint8_t wet, keys, dust; float cut, k, env, dec, wide; } stab;
+    struct { uint32_t steps, mute; int8_t chord[4], move[4]; uint8_t qual[4], wet, keys, dust; float cut, k, env, dec, wide; } stab;
     struct { int8_t note[3]; uint8_t air; float cut, lfo; } pad;
 } track_t;
 /* kick.odd: its steps in every second bar. bass.on: which steps sound in the even and the odd bars; slide: glides there.
  * hats.roll: in bar (of 4), from step at, so many hits over len steps. clap.late: samples behind the beat. lead.bars: the bars
- * of four it plays in. stab.keys: an electric piano instead of the saws. stab.dust: the crackle of the record it is from */
+ * of four it plays in. stab.keys: KEYS_*; mute: steps where the strings are only touched;
+ * qual: each chord's third and seventh, Q_*. stab.dust: the crackle of the record it is from */
 
+enum { KEYS_SAW, KEYS_PIANO, KEYS_GUITAR };
+enum { Q_MINOR, Q_MAJ7, Q_DOM };
+static int32_t tone(int32_t n, uint32_t q)       /* a note over a minor seventh chord, as this chord has it */
+{
+    const int32_t k = (n + 24) % 12;
+    return n + ((q && k == 3) || (q == Q_MAJ7 && k == 10));
+}
 static const char *sec_name(const track_t *t, uint32_t sec) { return (rap(t->id.style) ? RAPSEC : SECTION)[sec]; }
 
 static float decay_of(float seconds) { return fm_expf(-1.0f / (seconds * RATE)); }
@@ -185,6 +200,16 @@ static void gen_kick(track_t *t, rng_t r)
         t->kick.pdec = decay_of(span(&r, 0.006f, 0.010f));
         t->kick.dec = decay_of(span(&r, 0.03f, 0.05f));
         t->kick.click = span(&r, 0.2f, 0.4f);
+    } else if (t->id.style == S_HOUSE) {   /* short enough to leave the bass its room */
+        t->kick.pdec = decay_of(span(&r, 0.011f, 0.018f));
+        t->kick.dec = decay_of(span(&r, 0.07f, 0.11f));
+    } else if (t->id.style == S_DISCO) {   /* a real drum, damped with a blanket */
+        t->kick.f0 = hz_of(span(&r, 32.0f, 35.0f));
+        t->kick.sweep = span(&r, 90.0f, 150.0f);
+        t->kick.pdec = decay_of(span(&r, 0.008f, 0.013f));
+        t->kick.dec = decay_of(span(&r, 0.05f, 0.08f));
+        t->kick.click = span(&r, 0.10f, 0.25f);
+        t->kick.extra = (uint16_t)(odds(&r, 30) ? 0x4000u : 0u);
     }
 }
 
@@ -292,6 +317,41 @@ static void bass_of(track_t *t, rng_t r) /* ... the bass: with the kick, away fr
         t->bass.sub = span(&r, 0.7f, 1.0f);
         t->bass.drive = span(&r, 0.8f, 1.2f);
     }
+}
+
+static void funk_of(track_t *t, rng_t r) /* house and disco: the bass that makes it move */
+{
+    static const uint16_t H[6][2] = {{0x4449u, 0x2849u}, {0x4C4Cu, 0x864Cu}, {0x048Du, 0x488Du}, {0xC4C4u, 0x24C4u},
+                                     {0x24C1u, 0x5241u}, {0x0C49u, 0x4C49u}};
+    static const uint16_t D[6][2] = {{0x5555u, 0x5555u}, {0xDDDDu, 0x5DDDu}, {0x5D5Du, 0xD55Du}, {0x4D49u, 0x5549u},
+                                     {0x5145u, 0xDC45u}, {0xC44Du, 0x5D4Du}};
+    const int disco = t->id.style == S_DISCO;
+    const uint32_t p = rnd(&r, 6);
+    const int8_t third = (int8_t)(odds(&r, 60) ? 7 : 5);
+    uint32_t i;
+    t->bass.type = BA_FUNK;
+    t->bass.on[0] = disco ? D[p][0] : H[p][0];
+    t->bass.on[1] = disco ? D[p][1] : H[p][1];
+    for (i = 0; i < 16u; i++) {
+        int32_t n;
+        t->bass.note[i] = NOTE_NONE;
+        if (!((t->bass.on[0] | t->bass.on[1]) >> i & 1u))
+            continue;
+        if (disco)                       /* the root on the beat, its octave after it */
+            n = i >= 13u ? odds(&r, 40) ? 12 : odds(&r, 50) ? 10 : -2 : i % 4u >= 2u ? 12 : i == 8u && odds(&r, 45) ? third : 0;
+        else
+            n = !i ? 0 : i >= 13u ? odds(&r, 50) ? 10 : -2 : i % 4u == 2u ? odds(&r, 55) ? 12 : 0
+                  : odds(&r, 45) ? 0 : odds(&r, 50) ? 10 : odds(&r, 50) ? third : 12;
+        t->bass.note[i] = (int8_t)n;
+        t->bass.vel[i] = (uint8_t)(i % 4u == 0u ? 100u : i & 1u ? 60u + rnd(&r, 20) : 82u + rnd(&r, 16));
+    }
+    t->bass.square = (uint8_t)(!disco && odds(&r, 35));
+    t->bass.cut = disco ? span(&r, 260.0f, 480.0f) : span(&r, 220.0f, 520.0f);
+    t->bass.k = span(&r, 0.55f, 1.0f);
+    t->bass.env = span(&r, 1.2f, 2.4f);  /* the finger on the string */
+    t->bass.dec = decay_of(disco ? span(&r, 0.09f, 0.16f) : span(&r, 0.08f, 0.18f));
+    t->bass.sub = span(&r, 0.6f, 0.9f);
+    t->bass.drive = span(&r, 0.9f, 1.4f);
 }
 
 static void gen_bass(track_t *t, rng_t r)
@@ -469,6 +529,15 @@ static void gen_hats(track_t *t, rng_t r)
         }
         t->hats.cdec = decay_of(span(&r, 0.010f, 0.020f));
         t->hats.bright = span(&r, 7500.0f, 10000.0f);
+    } else if (funky(t->id.style)) {     /* two hands on the closed one, open between the beats; the snare takes a hand away */
+        static const uint8_t SH[3][4] = {{70, 40, 60, 45}, {55, 30, 0, 50}, {75, 0, 55, 40}};
+        f = SH[t->id.style == S_DISCO ? 2u * rnd(&r, 2) : rnd(&r, 3)];
+        for (i = 0; i < 16u; i++)
+            t->hats.closed[i] = (uint8_t)(!f[i & 3u] || i == 4u || i == 12u ? 0u : f[i & 3u] + rnd(&r, 18));
+        t->hats.open = (uint16_t)(odds(&r, t->id.style == S_DISCO ? 65 : 85) ? 0x4444u : 0x4040u);
+        t->hats.odec = decay_of(span(&r, 0.05f, 0.10f));
+        t->hats.metal = span(&r, 0.2f, 0.5f);
+        t->hats.bright = span(&r, 5200.0f, 7400.0f);
     }
 }
 
@@ -510,6 +579,17 @@ static void gen_clap(track_t *t, rng_t r)
         t->clap.crack = span(&r, 3200.0f, 4600.0f);
         t->clap.dec = decay_of(span(&r, 0.07f, 0.12f));
         t->clap.wet = span(&r, 0.10f, 0.25f);
+    } else if (funky(t->id.style)) {
+        const int disco = t->id.style == S_DISCO;
+        t->clap.rim = (uint8_t)(disco || odds(&r, 20) ? 2 : 0);
+        t->clap.steps = 0x1010u;
+        t->clap.turn = (uint16_t)(odds(&r, 40) ? 0x9010u : 0x1010u);
+        t->clap.ghost = (uint16_t)(!t->clap.rim ? 0u : odds(&r, 50) ? 0x0280u : odds(&r, 50) ? 0x8000u : 0x0200u);
+        t->clap.tone = t->clap.rim ? span(&r, 185.0f, 235.0f) : span(&r, 1100.0f, 1900.0f);
+        t->clap.crack = span(&r, 2300.0f, 3400.0f);
+        t->clap.dec = decay_of(span(&r, 0.05f, 0.09f));
+        t->clap.wet = span(&r, 0.08f, 0.20f);
+        t->clap.late = (uint16_t)rnd(&r, disco ? 300 : 120);
     }
 }
 
@@ -540,6 +620,17 @@ static void gen_perc(track_t *t, rng_t r)
             t->perc[i].len = 16;
             t->perc[i].steps = euclid(1u + rnd(&r, 3), 16, 1u + rnd(&r, 15)) & ~(uint32_t)(t->id.style == S_TRAP ? 0x0101u : 0x1011u);
             t->perc[i].vel = (uint8_t)(45u + rnd(&r, 40));
+        } else if (funky(t->id.style)) { /* two congas in the holes, and a cowbell or a tambourine */
+            static const uint16_t C[5] = {0xC8C8u, 0x4848u, 0xC44Cu, 0x8C88u, 0x6448u}, B[4] = {0x1111u, 0x4444u, 0x0410u, 0x2492u};
+            t->perc[i].len = 16;
+            t->perc[i].steps = i ? B[rnd(&r, 4)] : C[rnd(&r, 5)];
+            t->perc[i].f = i ? span(&r, 520.0f, 640.0f) : span(&r, 190.0f, 330.0f);
+            t->perc[i].ratio = i ? 1.41f : 1.0f;
+            t->perc[i].index = i ? 0.35f : 0.05f;
+            t->perc[i].drop = i ? 0.0f : 0.25f;
+            t->perc[i].noise = i ? odds(&r, 50) ? 0.8f : 0.0f : 0.06f;
+            t->perc[i].dec = decay_of(i ? span(&r, 0.02f, 0.05f) : span(&r, 0.04f, 0.09f));
+            t->perc[i].vel = (uint8_t)(i ? 30u + rnd(&r, 22) : 70u + rnd(&r, 30));
         }
     }
 }
@@ -580,6 +671,43 @@ static void tune_of(track_t *t, rng_t r) /* hip hop and trap: a phrase of five n
     t->lead.k = trap ? odds(&r, 60) ? 3.5f : 4.0f : (float)(1u + rnd(&r, 2));   /* a bell, or a flute that is no flute */
     t->lead.dec = decay_of(trap ? span(&r, 0.16f, 0.40f) : span(&r, 0.12f, 0.28f));
     t->lead.env = 1.0f;
+}
+
+static void riff_of(track_t *t, rng_t r) /* house and disco: a short riff in sixteenths, an answer to the bass; then it waits */
+{
+    static const uint8_t PENTA[5] = {0, 2, 3, 4, 6};
+    static const uint16_t P[6] = {0x0C4Cu, 0x0498u, 0x6480u, 0x0D08u, 0x2448u, 0x004Du};
+    const uint32_t m = P[rnd(&r, 6)];
+    const int wah = odds(&r, t->id.style == S_DISCO ? 65 : 40);
+    uint32_t i, k = 2u + rnd(&r, 4);
+    t->lead.fm = (uint8_t)!wah;
+    t->lead.len = 16;
+    t->lead.slide = 0;
+    t->lead.accent = (uint16_t)(m & 0x4949u);
+    for (i = 0; i < 16u; i++) {
+        t->lead.note[i] = NOTE_NONE;
+        if (!(m >> i & 1u))
+            continue;
+        t->lead.note[i] = (int8_t)(SCALE[t->scale][PENTA[k % 5u]] + (k >= 5u ? 12 : 0));
+        k += rnd(&r, 3);
+        k = k > 1u ? k - 1u : 1u;
+        k = k > 7u ? 7u : k;
+    }
+    t->lead.bars = (uint8_t)(odds(&r, 50) ? 0xAu : odds(&r, 50) ? 0x5u : 0xDu);
+    t->lead.square = 1;
+    if (wah) {                           /* a clavinet through a pedal */
+        t->lead.wet = 15;
+        t->lead.cut = span(&r, 480.0f, 820.0f);
+        t->lead.k = span(&r, 0.30f, 0.50f);
+        t->lead.env = span(&r, 1.2f, 2.0f);
+        t->lead.dec = decay_of(span(&r, 0.05f, 0.09f));
+    } else {                             /* an organ, or a vibraphone */
+        t->lead.wet = 35;
+        t->lead.cut = span(&r, 0.15f, 0.5f);
+        t->lead.k = odds(&r, 60) ? 2.0f : 4.0f;
+        t->lead.env = 1.0f;
+        t->lead.dec = decay_of(span(&r, 0.08f, 0.20f));
+    }
 }
 
 static void gen_lead(track_t *t, rng_t r)
@@ -634,6 +762,8 @@ static void gen_lead(track_t *t, rng_t r)
     t->lead.bars = 0xF;
     if (rap(t->id.style))
         tune_of(t, r);
+    if (funky(t->id.style))
+        riff_of(t, r);
 }
 
 static void gen_stab(track_t *t, rng_t r)
@@ -692,6 +822,44 @@ static void gen_stab(track_t *t, rng_t r)
         t->stab.wide = span(&r, 0.0008f, 0.003f);
         if (!trap)
             t->stab.dust = (uint8_t)(20u + rnd(&r, 80));
+    } else if (funky(t->id.style)) {
+        static const int8_t FC[4][4] = {{0, 3, 7, 10}, {0, 7, 10, 15}, {0, 3, 10, 14}, {3, 7, 10, 14}};
+        static const int8_t FM[7][4] = {{0, 0, -4, -2}, {0, 5, 0, 5}, {0, -2, -4, -2}, {5, -2, 3, 0}, {0, 0, 5, 5}, {0, -4, -2, 0}, {0, 0, 0, 0}};
+        static const uint16_t HP[6] = {0x2449u, 0x0448u, 0x0489u, 0x4244u, 0x0C48u, 0x2492u};
+        static const uint16_t GP[6] = {0x4849u, 0x2C49u, 0x4C4Cu, 0x0D8Du, 0x644Cu, 0xC489u};
+        const int disco = t->id.style == S_DISCO;
+        const int8_t *q = FM[rnd(&r, disco ? 6 : 7)];
+        const uint32_t kind = rnd(&r, 100), hold = rnd(&r, 6);
+        c = FC[rnd(&r, 4)];
+        t->stab.keys = (uint8_t)(disco ? kind < 75u ? KEYS_GUITAR : KEYS_PIANO : kind < 45u ? KEYS_PIANO : kind < 80u ? KEYS_SAW : KEYS_GUITAR);
+        t->stab.steps = t->stab.keys == KEYS_GUITAR ? GP[hold] | (uint32_t)GP[odds(&r, 55) ? hold : rnd(&r, 6)] << 16
+                                                    : HP[hold] | (uint32_t)HP[odds(&r, 55) ? hold : rnd(&r, 6)] << 16;
+        if (t->stab.keys == KEYS_GUITAR)
+            for (i = 0; i < 32u; i++)
+                if (!(t->stab.steps >> i & 1u) && odds(&r, 60))
+                    t->stab.mute |= 1u << i;
+        t->stab.steps |= t->stab.mute;
+        for (i = 0; i < 4u; i++) {
+            t->stab.chord[i] = c[i];
+            t->stab.move[i] = q[i];
+            t->stab.qual[i] = (uint8_t)(q[i] == -4 || q[i] == 3 ? Q_MAJ7 : q[i] == -2 || (q[i] == 5 && t->scale == SC_DORIAN) ? Q_DOM : Q_MINOR);
+        }
+        t->stab.k = 0.9f;
+        t->stab.wide = span(&r, 0.001f, 0.004f);
+        if (t->stab.keys == KEYS_GUITAR) {
+            t->stab.wet = 15;
+            t->stab.cut = span(&r, 1100.0f, 1900.0f);
+            t->stab.env = span(&r, 0.4f, 1.1f);
+            t->stab.dec = decay_of(span(&r, 0.045f, 0.085f));
+        } else if (t->stab.keys == KEYS_PIANO) {
+            t->stab.cut = span(&r, 1800.0f, 3400.0f);
+            t->stab.env = 0.4f;
+            t->stab.dec = decay_of(span(&r, 0.10f, 0.22f));
+        } else {
+            t->stab.cut = span(&r, 420.0f, 800.0f);
+            t->stab.env = span(&r, 0.3f, 1.0f);
+            t->stab.dec = decay_of(span(&r, 0.09f, 0.20f));
+        }
     }
 }
 
@@ -705,6 +873,10 @@ static void gen_pad(track_t *t, rng_t r)
     t->pad.air = (uint8_t)(odds(&r, 40) ? 30u + rnd(&r, 60) : 0u);   /* wind in it */
     t->pad.cut = span(&r, 350.0f, 1100.0f);
     t->pad.lfo = 1.0f / (16.0f * (float)(8u << rnd(&r, 3)));
+    if (funky(t->id.style)) {            /* strings */
+        t->pad.cut = span(&r, 800.0f, 1700.0f);
+        t->pad.air = 0;
+    }
 }
 
 /* the arrangement, a phrase of 8 bars at a time; no two neighbours alike */
@@ -860,8 +1032,15 @@ static void gen_name(track_t *t)
         "Orbit", "Factory", "Shift", "Current", "Ritual", "Warehouse", "Circuit", "Horizon", "Pressure", "Dust", "Platform",
         "Echo", "Engine", "Matter", "Transit", "Cathedral", "Voltage", "Floor", "Mirror", "Harbour", "Phase", "Relay",
         "Basement", "Drift"};
+    static const char *const FA[32] = {"Golden", "Sugar", "Midnight", "Sweet", "Velvet", "Funky", "Honey", "Cosmic", "Sunday",
+        "Mirror", "Loose", "Smooth", "Saturday", "Silver", "Groovy", "Summer", "Purple", "Satin", "Lucky", "Hot", "Paradise",
+        "Crystal", "Rolling", "Sunset", "Lazy", "Electric", "Double", "Magic", "Happy", "Uptown", "Shiny", "Secret"};
+    static const char *const FB[32] = {"Boogie", "Hustle", "Strut", "Groove", "Ball", "Platform", "Bounce", "Shuffle", "Fever",
+        "Affair", "Lover", "Roller", "Dancer", "Avenue", "Parade", "Party", "Motion", "Cocktail", "Skate", "Rhythm", "Moon",
+        "Jam", "Sofa", "Kitchen", "Glitter", "Holiday", "Feeling", "Step", "Juice", "Cadillac", "Weekend", "Slide"};
     const uint32_t h = name_of(t->id.seed);
-    const char *a = A[h & 31u], *b = B[h >> 5];
+    const int f = funky(t->id.style);
+    const char *a = (f ? FA : A)[h & 31u], *b = (f ? FB : B)[h >> 5];
     uint32_t i = 0;
     while (*a && i < 22u)
         t->name[i++] = *a++;
@@ -890,10 +1069,18 @@ static void gen_track(track_t *t, const track_id *id)
         if (id->style == S_HIPHOP)
             t->swing = (uint8_t)(10u + rnd(&r, 17));     /* 55 to 63 % */
     }
+    if (funky(id->style)) {
+        t->bpm = (uint8_t)(STYLE[id->style].bpm + rnd(&r, id->style == S_HOUSE ? 7 : 8));
+        if (id->style == S_HOUSE)
+            t->swing = (uint8_t)(8u + rnd(&r, 15));      /* 54 to 61 % */
+    }
     t->bass.on[0] = t->bass.on[1] = 0xFFFFu;
     t->bass.slide = 0;
     t->clap.late = 0;
     t->stab.keys = t->stab.dust = 0;
+    t->stab.mute = 0;
+    for (i = 0; i < 4u; i++)
+        t->stab.qual[i] = Q_MINOR;
     for (i = 0; i < 3u; i++)
         t->hats.roll[i].hits = 0;
     gen_name(t);
@@ -913,6 +1100,8 @@ static void gen_track(track_t *t, const track_id *id)
         beat_of(t, rng_for(t, id->ver[L_KICK] >= id->ver[L_CLAP] ? L_KICK : L_CLAP));
         bass_of(t, rng_for(t, L_BASS));
     }
+    if (funky(id->style))
+        funk_of(t, rng_for(t, L_BASS));
 }
 
 /* a new track for an energy (0..100): its style (want: NSTYLE = any), and a key that goes with the last one's */

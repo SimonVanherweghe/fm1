@@ -11,12 +11,12 @@ bt_audio = true                # the sound to a Bluetooth speaker (speaker.h)
 bt_audio_buffer = 16           # 139 ms of it held back: a render that runs late leaves no gap
 bt_audio_sim = true            # the simulator's stand-in speakers (tests/speaker.txt)
 # the site and firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md)
-tagline = "hours of techno, drum and bass or hip hop that makes itself, for you to mix"
+tagline = "hours of techno, house, disco or hip hop that makes itself, for you to mix"
 repo = "https://github.com/SimonVanherweghe/fm1"
 licence = "MPL-2.0"
 credits = "Built on fm1-base (Charles Vestal), felucca-bsp (Hugelton Instruments) and Henri David's Bluetooth stack."
 author = "Simon"
-description = "A techno, minimal, drum and bass, hip hop or trap set that never ends and never repeats. The FM-1 makes up the tracks: kick, bass, hats, clap, percussion, lead, stabs and pads, in ten styles, with intros, breaks and drops. You are the DJ: mix whole tracks between two decks, or switch their sixteen layers on and off one by one, with filter, echo, reverb, rolls and builds over the mix. One button calls a break, a drop or a climax. It can play on a Bluetooth speaker. Or let AUTO play the whole night."
+description = "A techno, minimal, house, disco, drum and bass, hip hop or trap set that never ends and never repeats. The FM-1 makes up the tracks: kick, bass, hats, clap, percussion, lead, stabs and pads, in twelve styles, with intros, breaks and drops. You are the DJ: mix whole tracks between two decks, or switch their sixteen layers on and off one by one, with filter, echo, reverb, rolls and builds over the mix. One button calls a break, a drop or a climax. It can play on a Bluetooth speaker. Or let AUTO play the whole night."
 tags = ["synth", "generative", "groovebox"]
 install = "https://simonvanherweghe.github.io/fm1/nonstop/"   # the site: every version, installer, emulator
 site = "https://simonvanherweghe.github.io/fm1/nonstop/"
