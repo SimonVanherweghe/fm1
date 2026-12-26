@@ -25,7 +25,8 @@ decks change with it. A whole set is of one kind; to change it, stop first.
 | DRUM & BASS | About 174. Broken beats with a hard snare on two and four and ghost notes around it, a deep sub or a growling reese bass, two long drops |
 
 Press **PLAY**. The first track begins with its drums, and something is added or taken away every 8 bars. AUTO is on, so
-when the track comes to its end the next one is mixed in, for hours. The first PLAY after power-on starts another set each time.
+when the track comes to its end the next one is mixed in, for hours. Every set is another one, after switching off and on too: **no track comes back by itself**, and
+they never run out.
 
 Now take over what you like. Hold a black key for an effect, press a white key to take a layer out, turn K2 for the filter.
 
@@ -111,9 +112,13 @@ LOW, MID and HIGH are groups of layers: kick and bass; lead, stab and pad; hats,
 - **PRESET** to the right puts a new track on the chosen deck, to the left brings the one before back. In LAYERS and on the
   EDIT page it gives the chosen layer another version.
 - **OCT-** and **OCT+** choose deck A or B.
-- **SAVE** opens the crate, with room for twelve tracks. SAVE again keeps the chosen deck's track, SEL puts one on the deck.
+- **A good one? Keep it.** Press **SAVE** while it plays: the crate opens, with room for twelve tracks and the name of the track you
+  hear at the top. **SAVE** again keeps it. Later, SEL in the crate puts it on a deck.
+- Too late, the next one is playing? Choose the deck with OCT, turn PRESET to the left until its name is back, then SAVE.
   Techno and drum and bass do not go together: stop first to load one of the other kind.
   While music plays the crate is not written yet: that happens when you stop, so **press PLAY to stop before you switch off**.
+
+![The crate, one track kept](img/screen-crate.png)
 
 ## A set of hours
 

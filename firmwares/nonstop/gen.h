@@ -612,6 +612,12 @@ static void gen_form(track_t *t, rng_t r)
     ph_add(t, SE_OUTRO, M(L_KICK) | M(L_PERC));
 }
 
+#define NAMES 1024u
+static uint32_t name_of(uint32_t seed)   /* 0 .. NAMES - 1 */
+{
+    const uint32_t h = hash3(seed, 77, 1);
+    return (h & 31u) | (h >> 8 & 31u) << 5;
+}
 static void gen_name(track_t *t)
 {
     static const char *const A[32] = {"Concrete", "Night", "Static", "Copper", "Hollow", "Silent", "Neon", "Iron", "Deep",
@@ -621,8 +627,8 @@ static void gen_name(track_t *t)
         "Orbit", "Factory", "Shift", "Current", "Ritual", "Warehouse", "Circuit", "Horizon", "Pressure", "Dust", "Platform",
         "Echo", "Engine", "Matter", "Transit", "Cathedral", "Voltage", "Floor", "Mirror", "Harbour", "Phase", "Relay",
         "Basement", "Drift"};
-    const uint32_t h = hash3(t->id.seed, 77, 1);
-    const char *a = A[h & 31u], *b = B[h >> 8 & 31u];
+    const uint32_t h = name_of(t->id.seed);
+    const char *a = A[h & 31u], *b = B[h >> 5];
     uint32_t i = 0;
     while (*a && i < 22u)
         t->name[i++] = *a++;

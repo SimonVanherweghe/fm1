@@ -21,3 +21,12 @@ peakreset
 wait 25000
 expect peak_db_max -1
 expect peak_db_min -12
+# nothing comes back, not after a power-off either
+expect again 0
+tap PLAY
+wait 200
+reboot
+wait 1500
+tap PLAY
+wait 1500000
+expect again 0

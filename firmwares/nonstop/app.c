@@ -54,7 +54,7 @@ enum { F_FILT, F_ECHO, F_HALL, F_DRIVE, F_FLANG, F_CRUSH, F_PUMP };
 static const uint16_t MINUTES[] = {30, 60, 90, 120, 180, 240, 360, 480};
 #define NMIN (sizeof MINUTES / sizeof MINUTES[0])
 static struct {
-    uint32_t magic, seed;
+    uint32_t magic, seed;                /* seed: the number of the next track (fresh_seed) */
     uint8_t style, bpm, energy, minutes, len, mixlen, mode, autop, pump, drive, ver, rsv;
     track_id crate[CRATE];
 } set;
@@ -114,8 +114,48 @@ static void settings_apply(void)
 /* ----------------------------------------------------- making tracks --- */
 #define PAST 12u
 static track_id want_id[2], past[2][PAST];   /* what each deck has (or gets at the next line); what it had */
-static uint8_t past_n[2], fresh[2];      /* fresh: nobody chose it, the first PLAY may still change it */
-static uint32_t made;
+static uint8_t past_n[2];
+static uint32_t made, serial;            /* since the start; the next track's number */
+/* No track comes back by itself. Each has a number of its own, mix32 gives every number another seed, and the numbers go on
+ * after a power-off: when a set begins, the flash is told that this many more are used. No name comes twice until most of
+ * the thousand were there */
+#define AHEAD 1000u
+static uint32_t names[NAMES / 32u], names_n;
+#ifdef PLAT_HOST
+static struct { uint32_t seed; } seen[4096];   /* for the tests: does one come back? */
+static uint32_t seen_n, seen_again, name_again;
+#endif
+static uint32_t fresh_seed(void)
+{
+    uint32_t s, n, i = 0;
+    if (names_n >= NAMES * 3u / 4u) {
+        for (names_n = 0; names_n < NAMES / 32u; names_n++)
+            names[names_n] = 0;
+        names_n = 0;
+    }
+    do {
+        s = mix32(serial++);
+        n = name_of(s);
+    } while ((names[n / 32u] >> n % 32u & 1u) && ++i < 200u);
+    names[n / 32u] |= 1u << n % 32u;
+    names_n++;
+#ifdef PLAT_HOST
+    name_again += i >= 200u;
+    for (i = 0; i < seen_n; i++)
+        seen_again += seen[i].seed == s;
+    if (seen_n < 4096u)
+        seen[seen_n++].seed = s;
+#endif
+    return s;
+}
+static void set_begins(void)             /* before the sound starts: writing the flash would hold it */
+{
+    if (serial + AHEAD / 2u > set.seed || set_dirty) {
+        if (serial + AHEAD / 2u > set.seed)
+            set.seed = serial + AHEAD;
+        (void)settings_save();
+    }
+}
 static track_t scratch;                  /* for a name from the crate */
 
 static void make(uint32_t d, int layer)
@@ -139,13 +179,13 @@ static void new_track(uint32_t d)
         past_n[d]--;
     }
     past[d][past_n[d]++] = want_id[d];
-    pick_track(&want_id[d], hash3(set.seed, ++made, d), e, set.style, want_id[d ^ 1u].style, want_id[d ^ 1u].root, set.len);
+    made++;
+    pick_track(&want_id[d], fresh_seed(), e, set.style, want_id[d ^ 1u].style, want_id[d ^ 1u].root, set.len);
     make(d, 0);
 }
 static void track_from(uint32_t d, const track_id *id)
 {
     want_id[d] = *id;
-    fresh[d] = 0;
     make(d, 0);
 }
 static const char *set_name(void) { return set.style < NSTYLE ? STYLE[set.style].name : "TECHNO MIX"; }
@@ -153,12 +193,10 @@ static void set_type(uint32_t style)     /* the kind of set, chosen while nothin
 {
     uint32_t d;
     set.style = (uint8_t)style;
-    set.seed = hash3(set.seed, plat_ms(), 3);   /* what you see is what PLAY starts */
-    set_dirty = 1;
+    set_dirty = 1;                       /* (what you see is what PLAY starts) */
     settings_apply();
     for (d = 0; d < 2u; d++) {
         new_track(d);
-        fresh[d] = 0;
         past_n[d] = 0;                   /* (what it had was of another kind) */
         dk[d].t = nx[d];
         nx_ready[d] = 0;
@@ -338,17 +376,7 @@ static void press(uint32_t b)
         break;
     case B_PLAY:
         if (!sq.run) {
-            if (!made || fresh[0] || fresh[1]) {   /* another set each time: from the moment you press */
-                uint32_t d;
-                set.seed = hash3(set.seed, plat_ms(), 3);
-                for (d = 0; d < 2u; d++)
-                    if (fresh[d]) {
-                        fresh[d] = 0;
-                        new_track(d);
-                        past_n[d] = 0;
-                    }
-                tracks_serve();
-            }
+            set_begins();
             cmd(C_PLAY, 1, 0);
         } else {
             cmd(C_PLAY, 0, 0);
@@ -423,6 +451,8 @@ static void press(uint32_t b)
                 ;
             if (i < CRATE)
                 ui.slot = (uint8_t)i;    /* the first free place */
+            if (sq.run)
+                focus_to(sq.live);       /* what you hear */
             page_to(PG_CRATE);
         } else {
             set.crate[ui.slot] = want_id[ui.focus];
@@ -433,7 +463,7 @@ static void press(uint32_t b)
             } else if (!settings_save()) {
                 text_cat(t, "NOT WRITTEN");
             }
-            app_say("KEPT", t);
+            app_say(*t ? "KEPT:" : "KEPT", *t ? t : dk[ui.focus].t.name);
             ui.all = 1;
         }
         break;
@@ -447,7 +477,6 @@ static void version(int32_t d)           /* the chosen layer: another version, o
 {
     char t[14];
     want_id[ui.focus].ver[ui.layer] = (uint8_t)(want_id[ui.focus].ver[ui.layer] + (d > 0 ? 1u : 255u));
-    fresh[ui.focus] = 0;
     make(ui.focus, 1);
     t[0] = 0;
     text_cat(t, "VERSION ");
@@ -513,7 +542,6 @@ static void turn(uint32_t e, int32_t d)
         if (ui.page == PG_LAYER || ui.mode == MO_LAYERS) {
             version(d);
         } else if (d > 0) {
-            fresh[f] = 0;
             new_track(f);
             app_say(f ? "B NEW" : "A NEW", nx[f].name);
         } else if (past_n[f]) {
@@ -653,6 +681,8 @@ static void input(void)
 
 static void saves(void)                  /* the crate is written when the music has stopped */
 {
+    if (!sq.run && serial + 100u > set.seed && made > 100u)   /* a very long set: tell the flash again */
+        set_begins();
     if (want_save && !sq.run)
         app_say(settings_save() ? "CRATE WRITTEN" : "NOT WRITTEN", "");
 }
@@ -980,7 +1010,9 @@ static void draw_crate(void)
 {
     uint32_t i, k;
     char t[16];
-    title("CRATE", ui.focus ? "deck B" : "deck A");
+    scratch.id = want_id[ui.focus];
+    gen_name(&scratch);
+    title(ui.focus ? "KEEP B?" : "KEEP A?", scratch.name);
     for (k = 0; k < 2u; k++) {
         cv_begin(240, 78, C_BLACK);
         for (i = 0; i < 3u; i++) {       /* six places round the chosen one */
@@ -1061,6 +1093,7 @@ void app_init(void)
 {
     uint32_t d;
     settings_load();
+    serial = set.seed;
     music_init(set.seed);
     settings_apply();
     ui.mode = set.mode;
@@ -1075,7 +1108,6 @@ void app_init(void)
     want_id[0].root = want_id[1].root = 9;
     for (d = 0; d < 2u; d++) {
         new_track(d);
-        fresh[d] = 1;
         past_n[d] = 0;
         dk[d].t = nx[d];
         nx_ready[d] = 0;
@@ -1216,6 +1248,8 @@ int app_expect(const char *what, int *got)
         *got = dk[0].t.id.ver[L_LEAD];
     else if (!strcmp(what, "seed_same"))   /* deck A plays the crate's first */
         *got = dk[0].t.id.seed == set.crate[0].seed;
+    else if (!strcmp(what, "again"))     /* tracks, or names, that were there before */
+        *got = (int)(seen_again + name_again);
     else if (!strcmp(what, "kept"))
         for (*got = 0, i = 0; i < CRATE; i++)
             *got += set.crate[i].used;

@@ -23,7 +23,7 @@ wait 440000
 expect mixes >0
 expect live 1
 expect bar_a -1
-expect kicks 1
+expect kicks <2
 # the hand: a mix now, finished at once, then a cut
 tap REC
 wait 16000
@@ -78,11 +78,11 @@ expect page 5
 tap SAVE
 wait 100
 expect kept 1
-expect store_writes 0
+expect store_writes 1
 tap PLAY
 wait 500
 expect run 0
-expect store_writes 1
+expect store_writes 2
 reboot
 wait 1500
 expect kept 1

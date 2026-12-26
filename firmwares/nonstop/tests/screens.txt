@@ -49,3 +49,8 @@ wait 1500
 tap SEL
 wait 2500
 shot screen-speaker.png
+tap SAVE
+wait 1700
+tap SAVE
+wait 1700
+shot screen-crate.png
