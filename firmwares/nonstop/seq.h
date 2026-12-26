@@ -21,7 +21,7 @@ static struct {                          /* the main loop's: where the knobs are
     volatile uint32_t pads;
 } S;
 
-enum { C_PLAY = 1, C_MODE, C_AUTO, C_HOLD, C_KEY, C_MIX, C_XF, C_JUMP };
+enum { C_PLAY = 1, C_MODE, C_AUTO, C_HOLD, C_KEY, C_MIX, C_XF, C_JUMP, C_MOM };
 static volatile uint32_t cq[32], cq_w, cq_r;
 static void cmd(uint32_t op, uint32_t a, uint32_t b)
 {
@@ -30,6 +30,16 @@ static void cmd(uint32_t op, uint32_t a, uint32_t b)
         cq_w = cq_w + 1u;
     }
 }
+
+/* a moment: the hand's break, drop or climax, over the arrangement or the layers. It is asked for (ask), begins at a bar
+ * line, and ends on the line of a phrase; meanwhile the track stands still where it was */
+enum { MK_NONE, MK_BREAK, MK_DROP, MK_CLIMAX, NMK };
+enum { MP_NONE, MP_LEAD, MP_BREAK, MP_BUILD, MP_PEAK };   /* into the break; the break; up to the drop; everything at once */
+static struct {
+    volatile uint8_t ask, kind, part, on, skip;   /* on: the deck it is on; skip: to the next part, at the next bar */
+    volatile uint32_t b0, len;           /* this part: its first bar, how many */
+    uint32_t ask_t;
+} mo;
 
 static track_t nx[2];                    /* the tracks the main loop made, taken at a line */
 static volatile uint8_t nx_ready[2], nx_layer[2];   /* nx_layer: only a layer of the same track changed */
@@ -112,6 +122,35 @@ static void hit(float crash, float boom)
 {
     dj.crash = crash;
     dj.boom = boom;
+}
+
+/* ------------------------------------------------------- the moments --- */
+static float mo_at(void)                 /* how far this part is, 0 .. 1 */
+{
+    return ((float)((sq.bar - mo.b0) * 16u + sq.step % 16u) + 1.0f) / (float)(mo.len * 16u);
+}
+static uint32_t mo_low(uint32_t l)       /* the deck that has the kick, or the bass, when it comes back */
+{
+    return sq.mode == MO_LAYERS && (sq.on[mo.on ^ 1u] >> l & 1u) ? mo.on ^ 1u : mo.on;
+}
+static uint32_t wanted(uint32_t d)       /* the layers of a deck, before the hand's word: the arrangement's, or a moment's */
+{
+    const uint32_t tunes = M(L_LEAD) | M(L_STAB) | M(L_PAD), low = M(L_KICK) | M(L_BASS);
+    uint32_t w = sq.mode == MO_LAYERS ? sq.on[d] : dk[d].t.ph_mask[phrase(d)], calm;
+    calm = d != mo.on ? w & tunes : (sq.mode == MO_LAYERS ? w & tunes : 0u) | M(dk[d].t.hero) | M(L_PAD);
+    switch (mo.part) {
+    case MP_LEAD:                        /* the last bar has no ground any more */
+        return sq.bar - mo.b0 + 1u >= mo.len ? w & ~low : w;
+    case MP_BREAK:
+        return calm | (d == mo.on && mo_at() > 0.5f ? M(L_PERC) : 0u);
+    case MP_BUILD:
+        return calm | (d == mo.on ? M(L_HATS) | M(L_CLAP) | (mo.kind == MK_CLIMAX ? tunes : 0u) : 0u);
+    case MP_PEAK:
+        w = (d == mo.on ? 0xFFu : w) & ~low;
+        return w | (mo_low(L_KICK) == d ? M(L_KICK) : 0u) | (mo_low(L_BASS) == d ? M(L_BASS) : 0u);
+    default:
+        return w;
+    }
 }
 
 /* ---------------------------------------------- LAYERS, by itself --- */
@@ -197,12 +236,86 @@ static void lay_auto(void)               /* a phrase begins: one thing changes *
     }
 }
 
+static void mo_part(uint32_t part, uint32_t len)
+{
+    mo.part = (uint8_t)part;
+    mo.b0 = sq.bar;
+    mo.len = len;
+}
+static void mo_end(void) { mo.ask = mo.kind = mo.part = mo.skip = 0; }
+static void mo_land(void)                /* the drop: the ground is back, and the track goes on in a main part */
+{
+    deck_t *k = &dk[mo.on];
+    hit(1.0f, 1.0f);
+    if (sq.mode == MO_LAYERS) {
+        lay_set(mo_low(L_KICK), L_KICK, 1);
+        lay_set(mo_low(L_BASS), L_BASS, 1);
+        lay_set(mo.on, L_HATS, 1);
+        sq.next_brk = sq.phr + 10u;
+    } else {
+        uint32_t p = phrase(mo.on);
+        while (p < k->t.outro && k->t.ph_sec[p] != SE_MAIN)
+            p++;
+        k->bar = (int32_t)((p < k->t.outro ? p : k->t.main1) * 8u + sq.bar % 8u);
+        sq.foff[mo.on] &= (uint8_t)~(M(L_KICK) | M(L_BASS));
+    }
+}
+static uint32_t to_line(uint32_t least)  /* bars to the line of a phrase, so many at the least */
+{
+    const uint32_t n = 8u - sq.bar % 8u;
+    return n < least ? n + 8u : n;
+}
+static void moments(void)                /* at each bar: does one begin, or go on to its next part? */
+{
+    if (mo.kind && (mo.skip || sq.bar - mo.b0 >= mo.len)) {
+        mo.skip = 0;
+        if (mo.part == MP_LEAD) {
+            mo_part(MP_BREAK, to_line(4));
+            hit(0.7f, 0.8f);
+        } else if (mo.part == MP_BREAK) {
+            mo_part(MP_BUILD, to_line(4) + (mo.kind == MK_CLIMAX ? 8u : 0u));
+        } else if (mo.part == MP_BUILD) {
+            mo_land();
+            if (mo.kind == MK_CLIMAX)
+                mo_part(MP_PEAK, to_line(4) + 8u);
+            else
+                mo_end();
+        } else {
+            mo_end();
+            hit(0.6f, 0.0f);
+        }
+    }
+    if (mo.ask && !mo.kind && !sq.mix && !sq.mix_ask && sq.step - mo.ask_t >= 12u) {   /* (12: time to press again) */
+        mo.kind = mo.ask;
+        mo.ask = 0;
+        if (sq.mode == MO_LAYERS) {
+            if (sq.brk) {                /* it was in a break of its own: this one instead */
+                sq.on[0] = (uint8_t)sq.saved[0];
+                sq.on[1] = (uint8_t)sq.saved[1];
+            }
+            sq.brk = sq.built = 0;
+            mo.on = (uint8_t)(bits(sq.on[sq.dom ^ 1u]) > bits(sq.on[sq.dom]) ? sq.dom ^ 1u : sq.dom);
+        } else {
+            mo.on = sq.live;
+        }
+        if (mo.kind == MK_BREAK) {
+            mo_part(MP_LEAD, to_line(2));
+        } else if (mo.kind == MK_DROP) {
+            mo_part(MP_BUILD, to_line(4));
+        } else {
+            mo_part(MP_BREAK, to_line(4));
+            hit(0.7f, 0.8f);
+        }
+    }
+}
+
 /* ------------------------------------------------------------ the bar --- */
 static void set_mode(uint32_t m)
 {
     uint32_t d;
     if (m == sq.mode)
         return;
+    mo_end();
     if (m == MO_LAYERS) {                /* what sounds now stays */
         const uint32_t live = sq.xf > 0.5f;
         for (d = 0; d < 2u; d++) {
@@ -273,10 +386,10 @@ static void bar_line(void)
         if (sq.jump[d]) {
             k->bar = (sq.jump[d] - 1) * 8;
             sq.jump[d] = 0;
-        } else if (sq.hold && !sq.mix) {
+        } else if (mo.kind || (sq.hold && !sq.mix)) {
             k->bar -= 8;
         }
-        if (sq.mode == MO_TRACKS && d == sq.live && !sq.mix && k->bar == k->t.outro * 8 && !sq.mix_ask) {
+        if (sq.mode == MO_TRACKS && d == sq.live && !sq.mix && !mo.kind && k->bar == k->t.outro * 8 && !sq.mix_ask) {
             if (sq.autop)
                 sq.mix_ask = 1;          /* the outro: the next track comes in under it */
             else
@@ -293,13 +406,14 @@ static void bar_line(void)
     }
     if (sq.mix_ask == 2u && sq.mode == MO_TRACKS) {   /* a cut: on the bar */
         const uint32_t to = sq.live ^ 1u;
+        mo_end();
         sq.mix = sq.mix_ask = 0;
         dk[to].bar = (int32_t)(dk[to].t.main1 * 8u + sq.bar % 8u);
         sq.xf = (float)to;
         sq.live = (uint8_t)to;
         sq.mixes++;
         hit(0.8f, 0.8f);
-    } else if (sq.mix_ask == 1u && line && sq.mode == MO_TRACKS && !sq.mix) {
+    } else if (sq.mix_ask == 1u && line && sq.mode == MO_TRACKS && !sq.mix && !mo.kind) {
         const uint32_t to = sq.live ^ 1u;
         const int out = phrase(sq.live) >= dk[sq.live].t.outro;
         if (nx_ready[to] || dk[to].t.nph) {
@@ -327,7 +441,8 @@ static void bar_line(void)
     }
     if (sq.mode == MO_TRACKS && !sq.mix)
         sq.live = sq.xf > 0.5f;
-    if (line && sq.step && sq.mode == MO_LAYERS && sq.autop && !sq.hold)
+    moments();
+    if (line && sq.step && sq.mode == MO_LAYERS && sq.autop && !sq.hold && !mo.kind)
         lay_auto();
     /* the tempo glides */
     goal = S.bpm;
@@ -345,12 +460,14 @@ static void bar_line(void)
         uint32_t m = 0;
         if (dk[d].bar >= 0) {
             if (sq.mode == MO_LAYERS) {
-                m = sq.on[d];
+                m = wanted(d);
             } else {
-                const uint32_t p = phrase(d), w = t->ph_mask[p];
+                const uint32_t p = phrase(d), w = wanted(d);
                 sq.fon[d] &= (uint8_t)~w;      /* the arrangement came round to it: the hand lets go */
                 sq.foff[d] &= (uint8_t)w;
                 m = (w | sq.fon[d]) & ~(uint32_t)sq.foff[d];
+                if (p && !mo.kind && !(dk[d].bar % 8) && t->ph_sec[p] == SE_BREAK && t->ph_sec[p - 1u] != SE_BREAK && share(d) > 0.4f)
+                    hit(0.6f, 0.7f);
                 if (p && !(dk[d].bar % 8) && t->ph_sec[p] == SE_MAIN && t->ph_sec[p - 1u] != SE_MAIN && share(d) > 0.4f)
                     hit(t->ph_sec[p - 1u] == SE_BUILD ? 1.0f : 0.5f, t->ph_sec[p - 1u] == SE_BUILD ? 1.0f : 0.0f);
             }
@@ -392,11 +509,34 @@ static float building(uint32_t d)        /* 0 no; how far a deck's build is, 0 .
     const uint32_t b = (uint32_t)dk[d].bar % 8u;
     if (dk[d].bar < 0)
         return 0.0f;
+    if (mo.kind)
+        return mo.part == MP_BUILD && d == mo.on ? mo_at() : 0.0f;
     if (sq.mode == MO_LAYERS)
         return sq.built && d == sq.dom ? ((float)(sq.bar % 8u * 16u + sq.step % 16u) + 1.0f) / 128.0f : 0.0f;
     if (dk[d].t.ph_sec[phrase(d)] != SE_BUILD || share(d) < 0.4f)
         return 0.0f;
     return ((float)(b * 16u + sq.step % 16u) + 1.0f) / 128.0f;
+}
+
+static int hush(uint32_t d)              /* the beat of nothing before a drop; two before a climax */
+{
+    const uint32_t st = sq.step % 16u;
+    if (building(d) <= 0.0f)
+        return 0;
+    if (mo.kind)
+        return sq.bar - mo.b0 + 1u >= mo.len && st >= (mo.kind == MK_CLIMAX ? 8u : 12u);
+    return (sq.mode == MO_LAYERS ? sq.bar : (uint32_t)dk[d].bar) % 8u == 7u && st >= 12u;
+}
+static float coming(uint32_t d)          /* a break comes: how far the last four bars before it are, 0 .. 1 */
+{
+    const track_t *t = &dk[d].t;
+    const uint32_t p = phrase(d), b = (uint32_t)dk[d].bar % 8u;
+    if (mo.kind)
+        return mo.part == MP_LEAD && d == mo.on ? mo_at() : 0.0f;
+    if (dk[d].bar < 0 || sq.mode == MO_LAYERS || sq.hold || share(d) < 0.4f || b < 4u || p + 1u >= t->nph
+        || t->ph_sec[p] == SE_BREAK || t->ph_sec[p + 1u] != SE_BREAK)
+        return 0.0f;
+    return ((float)((b - 4u) * 16u + sq.step % 16u) + 1.0f) / 64.0f;
 }
 
 static void deck_step(uint32_t d)
@@ -411,10 +551,10 @@ static void deck_step(uint32_t d)
     if (sq.mode == MO_LAYERS ? sq.bar % 8u == 7u : bar % 8u == 7u) {   /* the phrase's last bar: a fill, most of the time */
         fill = hash3(seed, sq.mode == MO_LAYERS ? sq.bar / 8u : p, 5) % 7u;
         if (building(d) > 0.0f)
-            fill = st >= 12u ? 9u : 0u;
+            fill = 0;
     }
-    if (fill == 9u)
-        return;                          /* a beat of nothing, before the drop */
+    if (hush(mo.kind ? mo.on : d))
+        return;
     if (m & M(L_KICK)) {
         uint32_t on = t->kick.steps;
         if (bar % 4u == 3u)
@@ -445,7 +585,9 @@ static void deck_step(uint32_t d)
         }
         if ((t->hats.open & bit) && (sq.mode == MO_LAYERS || t->ph_sec[p] != SE_INTRO || p))
             k->h.oenv = 0.85f;
-        if ((t->hats.ride & bit) && (sq.mode == MO_LAYERS || t->ph_sec[p] == SE_MAIN))
+        if (mo.part == MP_PEAK && d == mo.on && !(st % 4u))
+            k->h.renv = 0.8f;
+        else if ((t->hats.ride & bit) && (sq.mode == MO_LAYERS || t->ph_sec[p] == SE_MAIN))
             k->h.renv = st % 4u ? 0.55f : 0.85f;
     }
     if (m & M(L_CLAP)) {
@@ -521,7 +663,7 @@ static void do_cmds(void)
                 sq.brk = 0;
                 sq.built = 0;
             } else {
-                const uint32_t bt = M(b), w = dk[a].bar >= 0 ? dk[a].t.ph_mask[phrase(a)] : 0u;
+                const uint32_t bt = M(b), w = dk[a].bar >= 0 ? wanted(a) : 0u;
                 const uint32_t now = ((w | sq.fon[a]) & ~(uint32_t)sq.foff[a]) & bt;
                 sq.fon[a] &= (uint8_t)~bt;
                 sq.foff[a] &= (uint8_t)~bt;
@@ -551,6 +693,14 @@ static void do_cmds(void)
             sq.xf = (float)b * 0.01f;
             sq.sub = 0.0f;
             break;
+        case C_MOM:                      /* a: which one, 0 none after all; b: on to the next part */
+            if (b) {
+                mo.skip = mo.kind != 0;
+            } else {
+                mo.ask = (uint8_t)a;
+                mo.ask_t = sq.step;
+            }
+            break;
         case C_JUMP:
             sq.jump[a] = (uint8_t)b;
             break;
@@ -567,6 +717,7 @@ static void seq_start(void)
     sq.togo = 0.0f;
     sq.mix = sq.mix_ask = sq.hold = 0;
     sq.brk = sq.built = sq.bp = sq.bp_end = 0;
+    mo_end();
     if (sq.mode == MO_TRACKS) {
         sq.xf = sq.xf > 0.5f ? 1.0f : 0.0f;
         sq.live = sq.xf > 0.5f;
@@ -609,7 +760,8 @@ static void seq_step(void)
         const track_t *t = &dk[d].t;
         const float b = building(d), e = (float)sq.energy * 0.01f;
         const uint32_t sec = dk[d].bar >= 0 ? t->ph_sec[phrase(d)] : 0u;
-        const float base = 0.22f + 0.18f * e + (sq.mode == MO_TRACKS && sec == SE_MAIN ? 0.10f : 0.0f) + 0.40f * b;
+        const float base = 0.22f + 0.18f * e + (sq.mode == MO_TRACKS && sec == SE_MAIN ? 0.10f : 0.0f) + 0.40f * b
+                           + (mo.part == MP_PEAK ? 0.12f : 0.0f);
         float turn = (float)(sq.step % 4096u) * t->lead.lfo;
         sq.open[d][0] = base + 0.20f * (1.0f - fm_cosf(6.2831853f * (turn - fm_floorf(turn))));
         turn = (float)(sq.step % 4096u) * t->pad.lfo;
@@ -618,11 +770,12 @@ static void seq_step(void)
         if (b > 0.0f) {
             const uint32_t bb = (uint32_t)(b * 7.999f);
             rise = fm_maxf(rise, b);
-            if (!(bb == 7u && st >= 12u) && st % (bb < 4u ? 4u : bb < 6u ? 2u : 1u) == 0u && bb >= 2u)
+            if (!hush(d) && st % (bb < 4u ? 4u : bb < 6u ? 2u : 1u) == 0u && bb >= 2u)
                 dj.roll = fm_maxf(dj.roll, 0.22f + 0.40f * b);
-            if (bb == 7u && st >= 12u)
+            if (hush(d))
                 rise = 0.0f;
         }
+        rise = fm_maxf(rise, 0.55f * coming(d));
         if (dk[d].bar >= 0)
             deck_step(d);
     }
@@ -705,6 +858,7 @@ static void render_all(int32_t *lr, uint32_t n, float level)
 {
     const uint32_t pads = S.pads;
     const float ke = (float)S.echo * 0.02f, kh = (float)S.hall * 0.02f;
+    float dark = 0.0f, thin = 0.0f;
     uint32_t i, at = 0;
     do_cmds();
     if (sq.run && !sq.was_run)
@@ -771,7 +925,13 @@ static void render_all(int32_t *lr, uint32_t n, float level)
         sq.sweep = fm_minf(0.95f, sq.sweep + (float)n / (RATE * 7.0f));
     else
         sq.sweep = 0.0f;
-    fx_master(n, (float)S.filt * 0.02f, fm_maxf(sq.sweep, sq.bp ? 0.45f * fm_minf(1.0f, (float)sq.bp_t / 96.0f) : 0.0f),
+    if (sq.run && mo.kind) {             /* a moment moves the filter: dark on the way into a break, thin on the way up */
+        dark = mo.part == MP_LEAD ? 0.62f * mo_at() : 0.0f;
+        thin = mo.part == MP_BUILD && !hush(mo.on) ? 0.42f * mo_at() * mo_at() : 0.0f;
+    }
+    if (sq.bp)
+        thin = fm_maxf(thin, 0.45f * fm_minf(1.0f, (float)sq.bp_t / 96.0f));
+    fx_master(n, fm_maxf(-1.0f, (float)S.filt * 0.02f - dark), fm_maxf(sq.sweep, thin),
               (float)S.flang * 0.02f, (float)S.drive * 0.02f, (float)S.crush * 0.02f);
     fx_out(lr, n, level);
 }

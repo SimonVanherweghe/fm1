@@ -12,6 +12,13 @@ wait 200000
 tap REC
 wait 33000
 shot screen-tracks.png
+tap REC
+wait 40000
+tap SEL
+wait 50
+tap SEL
+wait 5000
+shot screen-drop.png
 tap SEQ
 wait 60000
 shot screen-layers.png
@@ -31,3 +38,13 @@ tap HOME
 tap HOME
 wait 100
 shot screen-help.png
+tap HOME
+bta add STUDIO
+bta add KITCHEN
+tap GLO
+wait 50
+tap GLO
+wait 1500
+tap SEL
+wait 2500
+shot screen-speaker.png

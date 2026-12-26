@@ -36,7 +36,7 @@ expect ver_a_lead 1
 turn PRESET -1
 wait 2500
 expect ver_a_lead 0
-tap SEL
+tapkey 9 100
 wait 2500
 expect on_5 1
 # by itself: it moves over to other layers, always with one kick (but in a break)

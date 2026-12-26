@@ -399,7 +399,7 @@ static void v_dj(uint32_t at, uint32_t n)
         return;
     for (i = at; i < at + n; i = e) {
         const svc_t c = svc(250.0f * fm_exp2f(5.0f * dj.rise), 0.5f);
-        const float rg = dj.rise * dj.rise * 0.16f;
+        const float rg = dj.rise * dj.rise * 0.28f;
         e = i + CTL < at + n ? i + CTL : at + n;
         dj.rise += (dj.rise_to - dj.rise) * (dj.rise_to > dj.rise ? 0.002f : 0.03f);
         for (; i < e; i++) {

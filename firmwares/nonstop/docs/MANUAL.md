@@ -12,6 +12,23 @@ when the track comes to its end the next one is mixed in, for hours. Each PLAY a
 
 Now take over what you like. Hold a black key for an effect, press a white key to take a layer out, turn K2 for the filter.
 
+## A break, a drop, a climax
+
+![A drop on its way](img/screen-drop.png)
+
+The tracks have breaks and drops of their own. Press **SEL** when you want one now. It begins at one of the next bars and
+ends on the line of a phrase, and the top of the screen counts the bars.
+
+| Press SEL | You get | What you hear |
+| --- | --- | --- |
+| Once | BREAK | The mix sinks into the dark, the kick and the bass go, the tune is alone; then a build, and the drop |
+| Twice | DROP | A build at once: a snare roll that gets denser, rising noise, a beat of silence, and everything lands |
+| Three times | CLIMAX | A short break, a long build, two beats of silence, then all eight layers together for some 16 bars |
+| Four times | None | As it was |
+
+**While one runs, SEL goes on to its next part at the next bar**, so you decide when it drops. It works in TRACKS and in LAYERS,
+with AUTO on or off. A mix that runs is finished first. A cut (REC twice) ends it.
+
 ## Two ways to mix
 
 **SEQ** switches between them while the music goes on.
@@ -80,6 +97,25 @@ energy chooses the styles, the tempo (about 122 to 142) and how full it gets. Se
 for a fixed one. With one style chosen, that style's own tempo holds. SELECT on the GLO page sets how long a mix takes. SEL
 puts the set's clock back to zero.
 
+## On a Bluetooth speaker
+
+![A speaker connected](img/screen-speaker.png)
+
+1. Put the speaker in pairing mode. Its manual tells you how.
+2. Press **GLO** twice. After a few seconds the speaker is in the list.
+3. Pick it with **SELECT** and press **SEL**. The first time this can take half a minute.
+
+- While the speaker plays, the FM-1 itself is silent. MASTER also sets the volume on the speaker.
+- **What you do is heard up to half a second later.** Mixing and SEL are fine that way, because they wait for the bar. The rolls and
+  the other black keys feel late: use the headphone output or a cable for those.
+- BT at the top of the screen means the sound goes to the speaker. In red: it dropped out, and the FM-1 tries again for two
+  minutes.
+- SEL on the speaker that plays disconnects it, OCT- forgets it. The FM-1 remembers four speakers, but does not connect by
+  itself after switching on: press GLO twice, then SEL.
+- This is new, and has not been tried on a real FM-1 with this firmware. If the sound stutters, move closer to the speaker.
+
+## Recording
+
 To record a set, connect the FM-1 to a computer with USB: it is a sound card there, and you can record its output.
 
 ## How it makes techno
@@ -102,12 +138,12 @@ To record a set, connect the FM-1 to a computer with USB: it is a sound card the
 | ARP | AUTO on or off |
 | REC | Mix now; twice: cut |
 | LFO | HOLD this part |
-| SEL | A new track; in LAYERS: the chosen layer on or off |
+| SEL | A break; twice: a drop; three times: a climax; while it runs: on to the next part |
 | SELECT | Go to a part; in LAYERS: choose a layer |
 | PRESET | New track or version, or the one before |
 | ALGO | Style of new tracks |
 | OCT- / OCT+ | Deck A or B |
-| FX, EDIT, ENV, GLO | The pages |
+| FX, EDIT, ENV, GLO | The pages; GLO twice: the Bluetooth speaker |
 | SAVE | The crate |
 | HOME | The home screen; again: help, three pages |
 | MASTER | Volume |

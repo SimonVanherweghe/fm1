@@ -11,9 +11,10 @@
 #define APP_CANVAS_PX (240u * 80u)       /* the tallest strip drawn */
 #define APP_OVERLOAD                     /* the render ran late: the quiet deck's pad rests (app_overload) */
 
-/* the store: the settings and the crate, the panel calibration (the platform's), and their flash offsets */
-enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_NOBJ };
-#define APP_STORE_MAP {0xFC000u, 0xDC000u}
+/* the store: the settings and the crate, the panel calibration and the speakers known (the platform's),
+ * and their flash offsets */
+enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_BLE, OBJ_NOBJ };
+#define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xDE000u}
 
 /* the contract: the platform calls these */
 void app_init(void);

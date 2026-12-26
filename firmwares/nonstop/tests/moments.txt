@@ -1,0 +1,111 @@
+# The moments: SEL calls a break, twice a drop, three times a climax
+wait 1500
+master 4096
+# nothing plays: nothing comes
+tap SEL
+wait 100
+expect moment 0
+tap GLO
+turn K2 6
+tap HOME
+tap PLAY
+wait 90000
+# four times: none after all
+tap SEL
+wait 50
+tap SEL
+wait 50
+tap SEL
+wait 50
+tap SEL
+wait 6000
+expect moment 0
+expect on_0 1
+# a break: into it, the kick gone, the build, the kick back; it goes on in the main part
+tap SEL
+wait 4500
+expect moment 1
+expect part 1
+tap SEL
+wait 2500
+expect part 2
+expect on_0 0
+expect on_1 0
+tap SEL
+wait 2500
+expect part 3
+expect on_0 0
+expect kicks 0
+wait 22000
+expect moment 0
+expect on_0 1
+expect on_1 1
+expect bar_a >31
+# a drop: the build begins at the next bar; SEL again: it lands at the next bar
+tap SEL
+wait 50
+tap SEL
+wait 4500
+expect moment 2
+expect part 3
+expect on_0 0
+tap SEL
+wait 2500
+expect moment 0
+expect on_0 1
+# a climax: a break, a long build, everything at once, and back
+peakreset
+tap SEL
+wait 50
+tap SEL
+wait 50
+tap SEL
+wait 4500
+expect moment 3
+expect part 2
+tap SEL
+wait 2500
+expect part 3
+tap SEL
+wait 2500
+expect part 4
+expect layers_a 8
+expect kicks 1
+expect peak_db_max -1
+tap SEL
+wait 2500
+expect moment 0
+# a mix waits for it; a cut does not
+tap SEL
+wait 4500
+expect moment 1
+tap REC
+wait 20000
+expect moment 1
+expect mix 0
+tap REC
+wait 2500
+expect moment 0
+expect live 1
+expect kicks 1
+# in LAYERS too: one kick comes back
+tap SEQ
+wait 3000
+tap SEL
+wait 50
+tap SEL
+wait 4500
+expect moment 2
+expect kicks 0
+wait 22000
+expect moment 0
+expect kicks 1
+# stopped in the middle: gone
+tap SEL
+wait 4500
+expect moment 1
+tap PLAY
+wait 200
+tap PLAY
+wait 2500
+expect moment 0

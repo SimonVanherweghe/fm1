@@ -18,6 +18,13 @@ static void text_cat(char *d, const char *s)
     *d = 0;
 }
 
+static int same(const char *a, const char *b)
+{
+    while (*a && *a == *b)
+        a++, b++;
+    return *a == *b;
+}
+
 static void int_text(int32_t v, char *b)
 {
     char t[12];
@@ -160,7 +167,14 @@ static void tracks_serve(void)           /* what the sequencer asks for */
 }
 
 /* ------------------------------------------------------- the interface --- */
-enum { PG_HOME, PG_FX, PG_LAYER, PG_EQ, PG_SET, PG_CRATE, PG_HELP };
+enum { PG_HOME, PG_FX, PG_LAYER, PG_EQ, PG_SET, PG_CRATE, PG_HELP, PG_SPK };
+static struct {                          /* the speaker's page (speaker.h) */
+    uint8_t row, seen;                   /* seen: the state last looked at */
+    uint8_t tries;                       /* calls left to a speaker that dropped out */
+    uint8_t wait;                        /* asked to connect, no sound yet */
+    uint32_t t_state, t_try;
+    const char *why;                     /* what became of the last connection, 0: nothing to say */
+} sp;
 static struct {
     char msg[2][26];
     uint32_t msg_until, keys, btn, t_draw, was_foot;
@@ -217,11 +231,46 @@ static void page_to(uint32_t p)
     ui.all = 1;
 }
 
+static void spk_open(void), spk_choose(void), spk_forget(void), spk_move(int32_t d), draw_speakers(void);   /* speaker.h */
+
 static const uint8_t WHITE[16] = PLAT_WHITE_KEYS, BLACK[NPD] = PLAT_BLACK_KEYS;
 static const char *const PADN[NPD] = {"ROLL 1/4", "ROLL 1/8", "ROLL 1/16", "ECHO OUT", "HALL OUT", "NO BASS", "ONLY DRUMS", "SWEEP UP",
                                       "BUILD", "BRAKE", "CRASH"};
 static const char *const MIXN[3] = {"8 BARS", "16 BARS", "32 BARS"};
 static const char *const LENN[NLEN] = {"SHORT", "NORMAL", "LONG"};
+
+static const char *const MKN[NMK] = {"AS IT WAS", "BREAK", "DROP", "CLIMAX"};
+static uint32_t mo_text(char *a, char *b)   /* the moment on its way: what it is, and what comes, in how many bars */
+{
+    const uint32_t k = mo.kind, part = mo.part, left = mo.b0 + mo.len - sq.bar;
+    a[0] = b[0] = 0;
+    if (!k) {
+        if (mo.ask) {
+            text_cat(a, MKN[mo.ask]);
+            text_cat(b, sq.mix || sq.mix_ask ? "AFTER THE MIX" : "COMING");
+        }
+        return mo.ask;
+    }
+    text_cat(a, part == MP_PEAK ? "CLIMAX" : part == MP_BUILD ? "BUILD" : "BREAK");
+    text_cat(b, part == MP_PEAK ? "FOR " : part == MP_BUILD ? (k == MK_CLIMAX ? "CLIMAX IN " : "DROP IN ")
+                                         : part == MP_BREAK ? "BUILD IN " : "IN ");
+    int_cat(b, (int32_t)left);
+    return k | part << 2 | left << 5;
+}
+static void moment(void)                 /* SEL: a break; again, a drop; again, a climax; once it runs: on to its next part */
+{
+    if (!sq.run) {
+        app_say("PLAY FIRST", "");
+    } else if (mo.kind) {
+        cmd(C_MOM, 0, 1);
+        app_say(mo.part == MP_LEAD ? "BREAK" : mo.part == MP_BREAK ? "BUILD" : mo.part == MP_PEAK ? "GOING ON"
+                : mo.kind == MK_CLIMAX ? "CLIMAX" : "DROP", "AT THE NEXT BAR");
+    } else {
+        const uint32_t k = (mo.ask + 1u) % NMK;
+        cmd(C_MOM, k, 0);
+        app_say(MKN[k], !k ? "" : sq.mix || sq.mix_ask ? "AFTER THE MIX" : "SEL: ANOTHER");
+    }
+}
 
 static void layer_say(uint32_t d, uint32_t l, const char *what)
 {
@@ -261,7 +310,9 @@ static void press(uint32_t b)
         page_to(ui.page == PG_EQ ? PG_HOME : PG_EQ);
         break;
     case B_GLO:
-        page_to(ui.page == PG_SET ? PG_HOME : PG_SET);
+        if (ui.page == PG_SET)
+            spk_open();
+        page_to(ui.page == PG_SET ? PG_SPK : ui.page == PG_SPK ? PG_HOME : PG_SET);
         break;
     case B_PLAY:
         if (!sq.run) {
@@ -287,7 +338,7 @@ static void press(uint32_t b)
         else if (!sq.run)
             app_say("MIX", "PLAY FIRST");
         else {
-            app_say(sq.mix ? "MIX" : sq.mix_ask ? "CUT" : "MIX", sq.mix ? "DONE NOW" : sq.mix_ask ? "AT THE NEXT BAR" : "AT THE NEXT PHRASE");
+            app_say(sq.mix ? "MIX" : sq.mix_ask ? "CUT" : "MIX", sq.mix ? "DONE NOW" : sq.mix_ask ? "AT THE NEXT BAR" : mo.kind ? "AFTER THIS" : "AT THE NEXT PHRASE");
             cmd(C_MIX, 0, 0);
         }
         break;
@@ -313,6 +364,11 @@ static void press(uint32_t b)
         break;
     case B_OCTDN:
     case B_OCTUP:
+        if (ui.page == PG_SPK) {
+            if (b == B_OCTDN)
+                spk_forget();
+            break;
+        }
         focus_to(b == B_OCTUP);
         app_say(ui.focus ? "DECK B" : "DECK A", dk[ui.focus].t.name);
         break;
@@ -328,12 +384,10 @@ static void press(uint32_t b)
         } else if (ui.page == PG_SET) {
             sq.secs = 0;
             app_say("SET CLOCK", "FROM 0:00");
-        } else if (ui.mode == MO_LAYERS) {
-            cmd(C_KEY, ui.focus, ui.layer);
+        } else if (ui.page == PG_SPK) {
+            spk_choose();
         } else {
-            fresh[ui.focus] = 0;
-            new_track(ui.focus);
-            app_say(ui.focus ? "B NEW" : "A NEW", nx[ui.focus].name);
+            moment();
         }
         break;
     case B_SAVE:
@@ -388,7 +442,9 @@ static void turn(uint32_t e, int32_t d)
 {
     const uint32_t f = ui.focus, l = ui.layer;
     if (e == EN_SELECT) {
-        if (ui.page == PG_CRATE) {
+        if (ui.page == PG_SPK) {
+            spk_move(d);
+        } else if (ui.page == PG_CRATE) {
             ui.slot = (uint8_t)clamp(ui.slot + d, 0, (int32_t)CRATE - 1);
             ui.all = 1;
         } else if (ui.page == PG_HELP) {
@@ -557,7 +613,8 @@ static void input(void)
     b = btn | (want_save || set_dirty ? 1u << B_SAVE : 0u) | (ui.mode == MO_LAYERS ? 1u << B_SEQ : 0u) | (ui.autop ? 1u << B_ARP : 0u)
         | (ui.hold ? 1u << B_LFO : 0u) | (sq.mix || (sq.mix_ask && blink) ? 1u << B_REC : 0u) | 1u << (ui.focus ? B_OCTUP : B_OCTDN)
         | (ui.page == PG_FX ? 1u << B_FX : ui.page == PG_LAYER ? 1u << B_EDIT : ui.page == PG_EQ ? 1u << B_ENV
-           : ui.page == PG_SET ? 1u << B_GLO : 0u)
+           : ui.page == PG_SET || ui.page == PG_SPK ? 1u << B_GLO : 0u)
+        | (mo.kind || (mo.ask && blink) ? 1u << B_SEL : 0u)
         | (sq.run ? LED_PLAY_GREEN : 0u);
     plat_lights(b, lit | (keys & ~dim), (1u << NB) - 1u, dim, 2);
 }
@@ -598,7 +655,7 @@ static void clock_text(uint32_t s, char *t)
 
 static void draw_header(void)            /* 240 x 26: the set's clock, the energy, the tempo; or a message */
 {
-    char t[24];
+    char t[24], a[16];
     int32_t x;
     uint32_t i;
     cv_begin(240, 26, C_BLACK);
@@ -606,13 +663,20 @@ static void draw_header(void)            /* 240 x 26: the set's clock, the energ
         x = cv_text(6, 4, &FONT_B, ui.msg[0], C_WHITE);
         cv_text(x + 8, 4, &FONT_B, ui.msg[1], C_HOT);
     } else {
-        clock_text(sq.secs, t);
-        cv_text(6, 4, &FONT_B, t, sq.run ? C_WHITE : C_GRAY);
-        for (i = 0; i < 10u; i++) {      /* the energy, ten steps */
-            const int32_t h = 3 + (int32_t)i;
-            cv_rect(84 + (int32_t)i * 6, 20 - h, 4, h, i * 10u + 5u <= sq.energy ? C_HOT : C_LINE);
+        if (mo_text(a, t)) {
+            x = cv_text(6, 4, &FONT_B, a, C_HOT);
+            cv_text(x + 8, 4, &FONT_B, t, C_WHITE);
+        } else {
+            clock_text(sq.secs, t);
+            cv_text(6, 4, &FONT_B, t, sq.run ? C_WHITE : C_GRAY);
+            for (i = 0; i < 10u; i++) {  /* the energy, ten steps */
+                const int32_t h = 3 + (int32_t)i;
+                cv_rect(80 + (int32_t)i * 6, 20 - h, 4, h, i * 10u + 5u <= sq.energy ? C_HOT : C_LINE);
+            }
+            if (plat_bta_state() == PLAT_BTA_STREAMING || sp.tries)   /* the sound is on a speaker, or it dropped out */
+                cv_text(182, 8, &FONT_XS, "BT", sp.tries ? RGB(255, 60, 60) : C_HI);
+            cv_text(146, 8, &FONT_XS, ui.hold ? "HOLD" : ui.autop ? "AUTO" : "HAND", ui.hold ? C_WHITE : ui.autop ? RGB(80, 220, 120) : C_GRAY);
         }
-        cv_text(152, 8, &FONT_XS, ui.hold ? "HOLD" : ui.autop ? "AUTO" : "HAND", ui.hold ? C_WHITE : ui.autop ? RGB(80, 220, 120) : C_GRAY);
         t[0] = 0;
         int_cat(t, (int32_t)(sq.bpm + 0.5f));
         text_right(234, 4, &FONT_B, t, C_WHITE);
@@ -652,8 +716,9 @@ static void draw_deck(uint32_t d)        /* 240 x 76: a track, its arrangement a
     s[0] = 0;
     if (on) {
         const uint32_t nxt = next_section(d, &bars);
-        text_cat(s, SECTION[t->ph_sec[here]]);
-        if (sq.hold) {
+        text_cat(s, mo.kind && d == mo.on ? MKN[mo.kind] : SECTION[t->ph_sec[here]]);
+        if (mo.kind && d == mo.on) {     /* (the header counts down) */
+        } else if (sq.hold) {
             text_cat(s, " HELD");
         } else if (nxt < NSE) {
             text_cat(s, " > ");
@@ -907,13 +972,13 @@ static void draw_help(void)
     static const char *const H[3][10][2] = {
         {{"PLAY", "start / stop"}, {"SEQ", "whole tracks / layers"}, {"ARP", "AUTO: it mixes for you"}, {"REC", "mix now; twice: cut"},
          {"K1", "fade from A to B"}, {"K2-K4", "filter, echo, hall"}, {"OCT", "choose deck A or B"}, {"PRESET", "new track / version"},
-         {"SELECT", "go to a part / a layer"}, {"LFO", "HOLD: this part stays"}},
+         {"SEL", "break; twice drop; 3x climax"}, {"LFO", "HOLD: this part stays"}},
         {{"WHITE", "8 layers of A, 8 of B"}, {"BLACK", "hold for an effect:"}, {"F# G# A#", "roll 1/4, 1/8, 1/16"}, {"C# D#", "echo out, hall out"},
          {"F# G# A#", "no bass, drums, sweep"}, {"C#", "BUILD, let go: drop"}, {"D#", "brake"}, {"F#", "crash"}, {"", ""},
          {"SELECT", "more help"}},
         {{"FX", "drive, flanger, crush, pump"}, {"EDIT", "one layer: level, tone"}, {"ENV", "low, mid, high of a deck"},
-         {"GLO", "tempo, energy, lengths"}, {"ALGO", "style of new tracks"}, {"SAVE", "crate: keep a track"}, {"SEL", "a new track"},
-         {"", "layers: on / off"}, {"", ""}, {"HOME", "back"}}};
+         {"GLO", "the set; again: speaker"}, {"ALGO", "style of new tracks"}, {"SAVE", "crate: keep a track"}, {"SELECT", "go to a part / a layer"},
+         {"SEL", "in a break: on, to the drop"}, {"", ""}, {"HOME", "back"}}};
     uint32_t i, k;
     for (k = 0; k < 3u; k++) {
         cv_begin(240, 80, C_BLACK);
@@ -933,6 +998,8 @@ static void draw_help(void)
         }
     }
 }
+
+#include "speaker.h"
 
 /* ================================================================== start === */
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
@@ -990,12 +1057,19 @@ void app_ui_init(void)
 
 void app_frame(void)
 {
-    static uint32_t was_head, was_deck[2], was_fader, t_layers;
+    static uint32_t was_head, was_deck[2], was_fader, t_layers, t_spk;
+    static uint8_t ble_off;
     const uint32_t now = plat_ms();
+    char a[16], b[24];
     uint32_t h, d;
+    if (!ble_off && plat_ble_radio() == BLE_READY) {
+        ble_off = 1;                     /* no Bluetooth MIDI: only the speaker (speaker.h) */
+        plat_ble_enable(0);
+    }
     tracks_serve();
     input();
     saves();
+    spk_poll(now);
     speak();
     ui.hold = sq.run ? ui.hold : 0u;
     if (ui.msg_until && (int32_t)(now - ui.msg_until) >= 0)
@@ -1004,6 +1078,7 @@ void app_frame(void)
         lcd_fill(0, 26, 240, 214, C_BLACK);
     h = ui.msg_until ? ui.msg_until ^ (uint32_t)(uint8_t)ui.msg[1][0] : sq.secs ^ (uint32_t)(sq.bpm + 0.5f) << 14 ^ (uint32_t)sq.energy << 22
         ^ (uint32_t)ui.autop << 30 ^ (uint32_t)ui.hold << 29 ^ (uint32_t)sq.run << 31;
+    h = hash3(h, mo_text(a, b) | (uint32_t)(sq.mix || sq.mix_ask) << 16, (uint32_t)plat_bta_state() | (uint32_t)sp.tries << 8);
     if (h != was_head || ui.all) {
         was_head = h;
         draw_header();
@@ -1012,7 +1087,7 @@ void app_frame(void)
         if (ui.mode == MO_TRACKS) {
             for (d = 0; d < 2u; d++) {
                 h = hash3((uint32_t)dk[d].bar ^ dk[d].t.id.seed, sq.mask[d] | (uint32_t)(sq.fon[d] | sq.foff[d]) << 8 | (uint32_t)sq.jump[d] << 16
-                          | (uint32_t)sq.run << 24 | (uint32_t)(ui.focus == d) << 25 | (uint32_t)sq.hold << 26, nx_ready[d]);
+                          | (uint32_t)sq.run << 24 | (uint32_t)(ui.focus == d) << 25 | (uint32_t)sq.hold << 26 | (uint32_t)mo.kind << 27, nx_ready[d]);
                 if (h != was_deck[d] || ui.all) {
                     was_deck[d] = h;
                     draw_deck(d);
@@ -1039,6 +1114,11 @@ void app_frame(void)
         if (h != ui.was_foot || ui.all) {
             ui.was_foot = h;
             draw_foot();
+        }
+    } else if (ui.page == PG_SPK) {
+        if (ui.all || now - t_spk >= 250u) {
+            t_spk = now;
+            draw_speakers();
         }
     } else if (ui.all) {
         if (ui.page == PG_CRATE)
@@ -1098,6 +1178,12 @@ int app_expect(const char *what, int *got)
             *got += set.crate[i].used;
     else if (!strcmp(what, "page"))
         *got = ui.page;
+    else if (!strcmp(what, "moment"))    /* 0 none, 1 BREAK, 2 DROP, 3 CLIMAX */
+        *got = mo.kind;
+    else if (!strcmp(what, "part"))      /* 0 none, 1 into the break, 2 the break, 3 the build, 4 the climax */
+        *got = mo.part;
+    else if (!strcmp(what, "spk_tries"))
+        *got = sp.tries;
     else if (!strcmp(what, "tape"))
         *got = (int)tpx.mode;
     else

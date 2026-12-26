@@ -2,7 +2,8 @@
 
 Nonstop turns the M-VAVE FM-1 into a techno set that goes on for hours. It invents the tracks, in six styles: kick, bass,
 hats, clap, percussion, lead, stabs and pads, with intros, breaks and drops. You mix. Fade between whole tracks on two decks,
-or switch sixteen layers on and off one by one, with a filter, echo, reverb, rolls and builds over the mix. Or leave it on AUTO.
+or switch sixteen layers on and off one by one, with a filter, echo, reverb, rolls and builds over the mix. Call a break, a drop or a climax
+with one button. Or leave it on AUTO. It can play on a Bluetooth speaker.
 
 ![Nonstop: two decks, sixteen layers, effects](manual/img/overview.png "Nonstop")
 
