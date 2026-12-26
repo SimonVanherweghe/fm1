@@ -1,8 +1,8 @@
 # The kind of set: chosen while nothing plays, and the whole set is of it
 wait 1500
 master 4096
-# drum and bass, the last one: both decks, at its own tempo
-turn ALGO -1
+# drum and bass, the third from the end: both decks, at its own tempo
+turn ALGO -3
 wait 100
 expect style_a 7
 expect style_b 7
@@ -41,8 +41,8 @@ expect peak_db_min -14
 tap PLAY
 wait 300
 tap SEQ
-# minimal: two further, over the techno mix
-turn ALGO 2
+# minimal: over hip hop, trap and the techno mix
+turn ALGO 4
 wait 100
 expect style_a 6
 expect style_b 6
@@ -62,3 +62,69 @@ tap SEL
 wait 100
 expect style_a 7
 expect style_b 7
+# hip hop: slow, two tracks go over into one another, and a drop lands
+turn ALGO 1
+wait 100
+expect style_a 8
+expect style_b 8
+tap PLAY
+wait 3000
+expect bpm >82
+expect bpm <97
+wait 700000
+expect mixes >2
+expect style_a 8
+expect style_b 8
+expect bpm <97
+expect kicks 1
+peakreset
+wait 20000
+expect peak_db_max -1
+expect peak_db_min -14
+tap SEL
+wait 50
+tap SEL
+wait 50000
+expect moment 0
+expect kicks 1
+# the hand's tempo: seven beats for its ten
+tap GLO
+turn K1 1
+wait 50
+turn K1 30
+tap HOME
+wait 40000
+expect bpm >96
+expect bpm <109
+tap GLO
+turn K1 -60
+tap HOME
+tap PLAY
+wait 300
+# trap, kept over a power-off with the kind of set
+turn ALGO 1
+wait 100
+expect style_a 9
+expect style_b 9
+tap PLAY
+wait 3000
+expect bpm >132
+expect bpm <150
+wait 500000
+expect mixes >1
+expect style_a 9
+expect style_b 9
+expect kicks 1
+tap SEQ
+wait 200000
+expect kicks <2
+peakreset
+wait 20000
+expect peak_db_max -1
+expect peak_db_min -14
+tap PLAY
+wait 1000
+reboot
+wait 1500
+expect style_a 9
+expect style_b 9

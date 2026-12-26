@@ -1,6 +1,6 @@
 # Nonstop
 
-Nonstop turns the M-VAVE FM-1 into a techno set that goes on for hours. Techno, minimal or drum and bass: you choose the kind of set,
+Nonstop turns the M-VAVE FM-1 into a DJ set that goes on for hours. Techno, minimal, drum and bass, hip hop or trap: you choose the kind of set,
 and it invents the tracks: kick, bass,
 hats, clap, percussion, lead, stabs and pads, with intros, breaks and drops. You mix. Fade between whole tracks on two decks,
 or switch sixteen layers on and off one by one, with a filter, echo, reverb, rolls and builds over the mix. Call a break, a drop or a climax

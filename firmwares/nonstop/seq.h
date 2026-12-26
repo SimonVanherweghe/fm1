@@ -98,8 +98,13 @@ static uint32_t phrase(uint32_t d)
     const uint32_t p = (uint32_t)(dk[d].bar < 0 ? 0 : dk[d].bar) / 8u;
     return p < dk[d].t.nph ? p : dk[d].t.nph - 1u;
 }
-/* (a set is techno or drum and bass from beginning to end: both decks are of one kind) */
-static int fast(uint32_t d) { return dk[d].t.id.style == S_DNB; }
+/* (a set is of one kind from beginning to end, and so are both decks: techno, or one of the kinds with a broken beat) */
+static uint32_t broken(uint32_t d) { return kind_of(dk[d].t.id.style); }
+static float hand_bpm(uint32_t style)    /* the hand's tempo, 110 .. 155, as this kind counts */
+{
+    return style == S_DNB ? fm_clampf((float)S.bpm * 4.0f / 3.0f, 160.0f, 182.0f)
+           : style == S_HIPHOP ? fm_clampf((float)S.bpm * 0.7f, 77.0f, 108.0f) : (float)S.bpm;
+}
 static uint32_t root_of(uint32_t d) { return sq.mode == MO_LAYERS ? sq.root : dk[d].t.id.root; }
 
 static void mix_start(uint32_t to, uint32_t phrases)
@@ -319,10 +324,11 @@ static void moments(void)                /* at each bar: does one begin, or go o
     }
 }
 
-static int32_t moved(uint32_t d)         /* drum and bass: the chords go somewhere, the bass and the pad with them */
+static int32_t chord_at(uint32_t d)      /* where the chords are: two bars each, in hip hop one */
 {
-    return fast(d) && dk[d].bar >= 0 ? dk[d].t.stab.move[(uint32_t)dk[d].bar / 2u & 3u] : 0;
+    return dk[d].bar < 0 ? 0 : dk[d].t.stab.move[(uint32_t)dk[d].bar / (dk[d].t.id.style == S_HIPHOP ? 1u : 2u) & 3u];
 }
+static int32_t moved(uint32_t d) { return broken(d) ? chord_at(d) : 0; }   /* not in techno: the bass and the pad go with them */
 
 /* ------------------------------------------------------------ the bar --- */
 static void set_mode(uint32_t m)
@@ -430,7 +436,7 @@ static void bar_line(void)
         const int out = phrase(sq.live) >= dk[sq.live].t.outro;
         if (nx_ready[to] || dk[to].t.nph) {
             take(to, 1);
-            mix_start(to, out ? 4u : S.mixlen);
+            mix_start(to, out ? (uint32_t)(dk[sq.live].t.nph - dk[sq.live].t.outro) : S.mixlen);
         }
     }
     for (d = 0; d < 2u; d++) {           /* decks that begin, or were faded away */
@@ -458,9 +464,9 @@ static void bar_line(void)
         lay_auto();
     /* the tempo glides */
     d = sq.mode == MO_LAYERS ? sq.dom : sq.mix ? (uint32_t)(sq.mix_to > 0.5f) : sq.live;
-    goal = S.bpm;
-    if (fast(d)) {                       /* its own tempo; or the hand's, four beats for three */
-        goal = S.bpm ? fm_clampf((float)S.bpm * 4.0f / 3.0f, 160.0f, 182.0f) : (float)dk[d].t.bpm;
+    goal = hand_bpm(dk[d].t.id.style);
+    if (broken(d)) {                     /* its own tempo, or the hand's */
+        goal = S.bpm ? goal : (float)dk[d].t.bpm;
     } else if (!S.bpm) {                 /* the energy's tempo, and the track pulls it its way, a few beats at most */
         const float own = dk[d].t.bpm;
         const float e = 122.0f + 0.16f * (float)sq.energy;
@@ -510,13 +516,14 @@ static void bar_line(void)
 /* ------------------------------------------------------- a sixteenth --- */
 static void kick_now(deck_t *k, float vel)
 {
+    static const float DUCKS[NSTYLE] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.7f, 0.55f, 0.35f, 0.4f};   /* how much the rest gives way */
     k->k.env = 1.0f;
     k->k.pit = 1.0f;
     k->k.ph = 0;
     k->k.vel = vel;
     k->k.clk = 90;
     if (k->to[L_KICK] > 0.1f)
-        dj.duck = fm_minf(1.0f, k->to[L_KICK]) * (k->t.id.style == S_DNB ? 0.55f : k->t.id.style == S_MINIMAL ? 0.7f : 1.0f);
+        dj.duck = fm_minf(1.0f, k->to[L_KICK]) * DUCKS[k->t.id.style];
 }
 
 static float building(uint32_t d)        /* 0 no; how far a deck's build is, 0 .. 1 */
@@ -570,31 +577,52 @@ static void deck_step(uint32_t d)
     }
     if (hush(mo.kind ? mo.on : d))
         return;
+    if (fill == 6u && rap(t->id.style) && st >= 8u && st < 14u)
+        return;                          /* half a bar of next to nothing: what rings, rings on */
     if (m & M(L_KICK)) {
-        uint32_t on = t->kick.steps;
+        uint32_t on = bar % 2u ? t->kick.odd : t->kick.steps;
         if (bar % 4u == 3u)
             on |= t->kick.extra;
         if (fill == 1u && st >= 12u)
             on = 0;
         if (fill == 2u && st >= 8u)
             on = 0;
-        if (fill == 4u)
+        if (fill == 4u && !rap(t->id.style))
             on |= 0xA000u;
         if (on & bit)
-            kick_now(k, (0x1111u & bit) || fast(d) ? 1.0f : 0.8f);
+            kick_now(k, (0x1111u & bit) || broken(d) == S_DNB ? 1.0f : st & 1u && broken(d) ? 0.7f : 0.8f);
     }
-    if ((m & M(L_BASS)) && (n = t->bass.note[st]) != NOTE_NONE) {
+    if ((m & M(L_BASS)) && (n = t->bass.note[st]) != NOTE_NONE && (t->bass.on[bar & 1u] & bit)) {
+        const int slid = (t->bass.slide & bit) && k->b.env > 0.15f;
         n += low_root(root) + moved(d);
-        k->b.inc = inc_of(hz_of((float)(n < 29 ? n + 12 : n)));   /* (under 43 Hz hardly anything sounds) */
-        k->b.rinc = 1.0f / (float)k->b.inc;
-        k->b.fenv = 1.0f;
-        k->b.vel = (float)t->bass.vel[st] * 0.01f;
+        k->b.to = hz_of((float)(n < 29 ? n + 12 : n));   /* (under 43 Hz hardly anything sounds) */
+        k->b.gl = slid ? 0.018f : 0.09f;
+        if (!slid) {
+            k->b.hz = t->bass.type == BA_808 ? k->b.to * 1.7f : k->b.to;
+            k->b.inc = inc_of(k->b.hz);
+            k->b.rinc = 1.0f / (float)k->b.inc;
+            k->b.fenv = 1.0f;
+            k->b.vel = (float)t->bass.vel[st] * 0.01f;
+        }
         k->b.up = 1;
     }
     if (m & M(L_HATS)) {
         uint32_t v = t->hats.closed[st];
         if (!v && luck % 29u == 0u)
             v = 30;
+        for (i = 0; i < 3u; i++) {       /* a roll: it takes the place of the steps under it. Not always all three */
+            const uint32_t at = t->hats.roll[i].at, len = t->hats.roll[i].len;
+            if (!t->hats.roll[i].hits || bar % 4u != t->hats.roll[i].bar || hash3(seed, bar, 90u + i) % 4u == 0u)
+                continue;
+            if (st == at) {
+                k->h.hits = t->hats.roll[i].hits;
+                k->h.gap = RATE * 60.0f / 4.0f / sq.bpm * (float)len / (float)k->h.hits;
+                k->h.wait = 0.0f;
+                k->h.vel = 0.42f;
+            }
+            if (st >= at && st < at + len)
+                v = 0;
+        }
         if (v) {
             k->h.cenv = (float)v * 0.0085f;
             k->h.oenv *= 0.3f;
@@ -607,15 +635,15 @@ static void deck_step(uint32_t d)
             k->h.renv = st % 4u ? 0.55f : 0.85f;
     }
     if (m & M(L_CLAP)) {
-        k->c.vel = !fast(d) || ((bar % 4u == 3u ? t->clap.turn : t->clap.steps) & bit) || !(t->clap.ghost & bit) ? 1.0f : 0.28f;
+        k->c.vel = !broken(d) || ((bar % 4u == 3u ? t->clap.turn : t->clap.steps) & bit) || !(t->clap.ghost & bit) ? 1.0f : 0.28f;
         if ((bar % 4u == 3u ? t->clap.turn : t->clap.steps) & bit)
             k->c.hits = t->clap.rim ? 1u : 3u;
-        else if ((t->clap.ghost & bit) && (bar % 2u || fast(d)))
+        else if ((t->clap.ghost & bit) && (bar % 2u || broken(d)))
             k->c.hits = 1;
         else if (fill == 3u && st >= 12u)
             k->c.hits = 1;
         if (k->c.hits)
-            k->c.wait = 0.0f;
+            k->c.wait = (float)t->clap.late;
     }
     if (m & M(L_PERC))
         for (i = 0; i < 2u; i++)
@@ -632,7 +660,7 @@ static void deck_step(uint32_t d)
             n = n == NOTE_NONE ? 12 : NOTE_NONE;
         else if (bar >= 16u && ev == 1u && n != NOTE_NONE)
             n = n >= 12 ? n - 12 : n + 12;
-        if (n != NOTE_NONE) {
+        if (n != NOTE_NONE && (t->lead.bars >> bar % 4u & 1u)) {
             const int slid = !t->lead.fm && (t->lead.slide >> (at ? at - 1u : t->lead.len - 1u) & 1u) && k->l.env > 0.2f;
             const int32_t note = mid_root(root) + n + (t->lead.fm ? 12 : -12);
             k->l.to = hz_of((float)note) * (4294967296.0f / RATE);
@@ -648,7 +676,7 @@ static void deck_step(uint32_t d)
         }
     }
     if ((m & M(L_STAB)) && (t->stab.steps >> sq.step % 32u & 1u)) {
-        const int32_t base = mid_root(root) + t->stab.move[bar / 2u & 3u];
+        const int32_t base = mid_root(root) + chord_at(d);
         for (i = 0; i < 4u; i++)
             k->s.inc[i] = inc_of(hz_of((float)(base + t->stab.chord[i])) * (1.0f + (i & 1u ? t->stab.wide : -t->stab.wide)));
         k->s.fenv = 1.0f;
@@ -914,7 +942,8 @@ static void render_all(int32_t *lr, uint32_t n, float level)
         at += part;
     }
     /* the ECHO and HALL knobs, and the keys that send the whole mix there */
-    ec.len = fm_clampf(RATE * 60.0f / 4.0f * 3.0f / (sq.bpm > 60.0f ? sq.bpm : 125.0f), 1000.0f, (float)(ECN - 4u));
+    ec.len = RATE * 60.0f / 4.0f / (sq.bpm > 60.0f ? sq.bpm : 125.0f);
+    ec.len *= 3.0f * ec.len > (float)(ECN - 4u) ? 2.0f : 3.0f;   /* three sixteenths; under 97 bpm two */
     ec.fb = pads >> PD_ECHO & 1u ? 0.82f : 0.48f + 0.36f * ke;
     ha.fb = pads >> PD_HALL & 1u ? 0.985f : 0.80f + 0.14f * kh;
     for (i = 0; i < n; i++) {

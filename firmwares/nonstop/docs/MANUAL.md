@@ -1,6 +1,6 @@
 # Nonstop: manual
 
-Nonstop makes techno for as long as you like. The M-VAVE FM-1 invents the tracks: you never program a beat or a melody. You
+Nonstop makes techno, drum and bass, hip hop or trap for as long as you like. The M-VAVE FM-1 invents the tracks: you never program a beat or a melody. You
 are the DJ. Mix whole tracks on two decks, or build a set out of separate layers. Or let it mix by itself.
 
 ![Two decks, the sixteen layers, the effects, the set, one layer, a deck's bands](img/overview.png)
@@ -23,6 +23,8 @@ decks change with it. A whole set is of one kind; to change it, stop first.
 | PEAK TIME | Rolling bass, big breaks |
 | HARD | Fast and distorted, about 142 |
 | DRUM & BASS | About 174. Broken beats with a hard snare on two and four and ghost notes around it, a deep sub or a growling reese bass, two long drops |
+| HIP HOP | 84 to 95, with swing. Boom bap: a round kick in patterns of two bars, a fat snare on two and four that drags a little, dusty electric piano chords, a round bass, the crackle of a record. Beats without a rapper: that is you |
+| TRAP | 134 to 148, the snare on the third beat. A long 808 bass that slides between its notes, hats that roll in triplets and faster, a bell or a dark piano over it |
 
 Press **PLAY**. The first track begins with its drums, and something is added or taken away every 8 bars. AUTO is on, so
 when the track comes to its end the next one is mixed in, for hours. Every set is another one, after switching off and on too: **no track comes back by itself**, and
@@ -60,7 +62,7 @@ with AUTO on or off. A mix that runs is finished first. A cut (REC twice) ends i
 
 **SEQ** switches between them while the music goes on.
 
-**TRACKS: whole tracks.** Decks A and B each hold a track with an intro, a groove, breaks, builds and an outro. The coloured
+**TRACKS: whole tracks.** Decks A and B each hold a track with an intro, a groove, breaks, builds and an outro (in hip hop and trap: verses, hooks and a bridge). The coloured
 columns are its arrangement: a column is 8 bars, a colour is a layer.
 
 - Turn **K1** to fade from A to B. The bass is never doubled: it changes decks in the middle.
@@ -115,7 +117,7 @@ LOW, MID and HIGH are groups of layers: kick and bass; lead, stab and pad; hats,
 - **A good one? Keep it.** Press **SAVE** while it plays: the crate opens, with room for twelve tracks and the name of the track you
   hear at the top. **SAVE** again keeps it. Later, SEL in the crate puts it on a deck.
 - Too late, the next one is playing? Choose the deck with OCT, turn PRESET to the left until its name is back, then SAVE.
-  Techno and drum and bass do not go together: stop first to load one of the other kind.
+  Techno, drum and bass, hip hop and trap do not go together: stop first to load one of another kind.
   While music plays the crate is not written yet: that happens when you stop, so **press PLAY to stop before you switch off**.
 
 ![The crate, one track kept](img/screen-crate.png)
@@ -126,7 +128,7 @@ The set has a wave of energy, shown at the top of the screen: it warms up, has a
 and lets go. Then the next wave begins. ONE WAVE (GLO, K3) says how long that takes, from half an hour to eight hours. The
 energy chooses the styles in a TECHNO MIX, its tempo (about 122 to 142) and how full it gets. Set ENERGY by hand to stay in one mood, or TEMPO
 for a fixed one. With one style chosen, that style's own tempo holds. In drum and bass TEMPO counts three beats for its four: 130
-is 173. SELECT on the GLO page sets how long a mix takes. SEL
+is 173. In hip hop it counts ten for its seven: 130 is 91. SELECT on the GLO page sets how long a mix takes. SEL
 puts the set's clock back to zero.
 
 ## On a Bluetooth speaker
@@ -144,7 +146,7 @@ puts the set's clock back to zero.
   minutes.
 - SEL on the speaker that plays disconnects it, OCT- forgets it. The FM-1 remembers four speakers, but does not connect by
   itself after switching on: press GLO twice, then SEL.
-- This is new, and has not been tried on a real FM-1 with this firmware. If the sound stutters, move closer to the speaker.
+- If the sound stutters, move closer to the speaker.
 
 ## Recording
 
@@ -162,6 +164,12 @@ To record a set, connect the FM-1 to a computer with USB: it is a sound card the
 - Minimal takes away instead of adding, and lets the percussion change a little in every bar.
 - Drum and bass has the kick on one and just after three, or pushed, doubled, chopped, at half time. The bass goes at half the
   speed of the drums, and the chords may move.
+- Hip hop has a beat of two bars: the second one leaves something out, or adds a kick. The off sixteenths come late, the snare a
+  few thousandths of a second after the beat, with ghost notes around it. Four chords go round, a bar each; the bass follows
+  the kick and leaves the snare alone.
+- In trap the 808 is the bass and the longest part of the kick. The hats go in eighths, and roll at the end of a bar or before the snare.
+- Both go in verses of 16 bars that leave room for a voice, and hooks of 8 where everything plays, with a bridge before the last.
+  A beat stops for a moment now and then: what changes is mostly something left out.
 - The next track is in the same key or a neighbouring one, so two tracks can sound together.
 
 ## All the controls

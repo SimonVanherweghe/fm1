@@ -68,18 +68,18 @@ static void settings_load(void)
 {
     uint32_t i;
     if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) == (int)sizeof set && set.magic == SET_MAGIC
-        && (set.ver || (set.style = (uint8_t)(set.style == 6u ? NSTYLE : set.style), 1))   /* (until 0.2 there were six styles) */
+        && (set.ver >= 2u || (set.style = (uint8_t)(set.style == (set.ver ? 8u : 6u) ? NSTYLE : set.style), 1))   /* (until 0.2 there were six styles, in 0.3 eight) */
         && set.style <= NSTYLE
         && (!set.bpm || (set.bpm >= 110u && set.bpm <= 155u)) && set.energy <= 100u && set.minutes < NMIN && set.len < NLEN
         && set.mixlen < 3u && set.mode < 2u && set.autop < 2u && set.pump <= 50u && set.drive <= 50u) {
         for (i = 0; i < CRATE; i++)
             if (!id_ok(&set.crate[i]))
                 set.crate[i].used = 0;
-        set.ver = 1;
+        set.ver = 2;
         return;
     }
     set.magic = SET_MAGIC;
-    set.ver = 1;
+    set.ver = 2;
     set.seed = 1;
     set.style = NSTYLE;                  /* any */
     set.bpm = set.energy = 0;            /* by itself */
@@ -202,7 +202,7 @@ static void set_type(uint32_t style)     /* the kind of set, chosen while nothin
         nx_ready[d] = 0;
     }
     sq.root = dk[0].t.id.root;
-    sq.bpm = S.bpm && style != S_DNB ? (float)S.bpm : (float)dk[0].t.bpm;
+    sq.bpm = S.bpm ? hand_bpm(dk[0].t.id.style) : (float)dk[0].t.bpm;
 }
 static void tracks_serve(void)           /* what the sequencer asks for */
 {
@@ -277,7 +277,7 @@ static void speak(void)                  /* a screen reader that starts listenin
         text_cat(t, dk[d].t.name);
         text_cat(t, ". ");
         if (sq.run && sq.mode == MO_TRACKS)
-            text_cat(t, SECTION[dk[d].t.ph_sec[phrase(d)]]);
+            text_cat(t, sec_name(&dk[d].t, dk[d].t.ph_sec[phrase(d)]));
         text_cat(t, ". TEMPO ");
         int_cat(t, (int32_t)(sq.bpm + 0.5f));
         ann_say(t, 0, ANN_NOW);
@@ -424,11 +424,11 @@ static void press(uint32_t b)
         break;
     case B_SEL:
         if (ui.page == PG_CRATE) {
-            if (set.crate[ui.slot].used && (set.crate[ui.slot].style == S_DNB) != (set.style == S_DNB) && sq.run) {
+            if (set.crate[ui.slot].used && kind_of(set.crate[ui.slot].style) != kind_of(set.style) && sq.run) {
                 app_say("ANOTHER KIND OF SET", "STOP");
             } else if (set.crate[ui.slot].used) {
-                if ((set.crate[ui.slot].style == S_DNB) != (set.style == S_DNB))
-                    set_type(set.crate[ui.slot].style == S_DNB ? S_DNB : NSTYLE);
+                if (kind_of(set.crate[ui.slot].style) != kind_of(set.style))
+                    set_type(kind_of(set.crate[ui.slot].style) ? set.crate[ui.slot].style : NSTYLE);
                 track_from(ui.focus, &set.crate[ui.slot]);
                 app_say(ui.focus ? "TO DECK B" : "TO DECK A", sq.run && dk[ui.focus].bar >= 0 ? "AT THE NEXT LINE" : "");
                 page_to(PG_HOME);
@@ -520,7 +520,7 @@ static void turn(uint32_t e, int32_t d)
         } else {                         /* go to another part of the track, at the next line */
             const int32_t at = clamp((sq.jump[f] ? sq.jump[f] - 1 : (int32_t)phrase(f)) + d, 0, dk[f].t.nph - 1);
             sq.jump[f] = (uint8_t)(at == (int32_t)phrase(f) ? 0 : at + 1);
-            app_say(sq.jump[f] ? "GO TO" : "STAY IN", SECTION[dk[f].t.ph_sec[at]]);
+            app_say(sq.jump[f] ? "GO TO" : "STAY IN", sec_name(&dk[f].t, dk[f].t.ph_sec[at]));
         }
         return;
     }
@@ -779,13 +779,13 @@ static void draw_deck(uint32_t d)        /* 240 x 76: a track, its arrangement a
     s[0] = 0;
     if (on) {
         const uint32_t nxt = next_section(d, &bars);
-        text_cat(s, mo.kind && d == mo.on ? MKN[mo.kind] : SECTION[t->ph_sec[here]]);
+        text_cat(s, mo.kind && d == mo.on ? MKN[mo.kind] : sec_name(t, t->ph_sec[here]));
         if (mo.kind && d == mo.on) {     /* (the header counts down) */
         } else if (sq.hold) {
             text_cat(s, " HELD");
         } else if (nxt < NSE) {
             text_cat(s, " > ");
-            text_cat(s, SECTION[nxt]);
+            text_cat(s, sec_name(t, nxt));
             text_cat(s, " ");
             int_cat(s, (int32_t)bars);
         }
@@ -842,7 +842,7 @@ static uint32_t pattern(const track_t *t, uint32_t l)   /* a layer's sixteen ste
         int on = 0;
         switch (l) {
         case L_KICK: on = t->kick.steps >> i & 1u; break;
-        case L_BASS: on = t->bass.note[i] != NOTE_NONE; break;
+        case L_BASS: on = t->bass.note[i] != NOTE_NONE && (t->bass.on[0] >> i & 1u); break;
         case L_HATS: on = t->hats.closed[i] || (t->hats.open >> i & 1u); break;
         case L_CLAP: on = (t->clap.steps | t->clap.ghost) >> i & 1u; break;
         case L_PERC: on = (t->perc[0].steps >> i % t->perc[0].len | t->perc[1].steps >> i % t->perc[1].len) & 1u; break;

@@ -60,12 +60,12 @@ typedef struct {                         /* a deck: its track, and what sounds o
     int32_t bar;                         /* in the arrangement; -1: parked, silent */
     float gain[NL], to[NL];              /* each layer's level, and where it glides to */
     struct { uint32_t ph; float env, pit, vel; uint32_t clk; } k;
-    struct { uint32_t ph, ph2, inc, lfo; float env, fenv, vel, rinc; svf_t f; uint8_t up; } b;
-    struct { uint32_t m[4]; float cenv, oenv, renv, lp; svf_t f; } h;
+    struct { uint32_t ph, ph2, inc, lfo; float env, fenv, vel, rinc, hz, to, gl; svf_t f; uint8_t up; } b;
+    struct { uint32_t m[4], hits; float cenv, oenv, renv, lp, wait, gap, vel; svf_t f; } h;   /* (hits, wait, gap: a roll) */
     struct { float env, wait, dec, vel, body; uint32_t hits, ph; svf_t f; } c;
     struct { uint32_t ph, mph; float env, vel, pit; } p[2];
     struct { uint32_t ph, mph; float inc, to, env, fenv, acc; svf_t f, f2; uint8_t slide, up; int32_t left; } l;
-    struct { uint32_t ph[4], inc[4]; float env, fenv, vel; svf_t f; uint8_t up; } s;
+    struct { uint32_t ph[4], inc[4]; uint32_t lfo; float env, fenv, vel, pop; svf_t f; uint8_t up; } s;
     struct { uint32_t ph[6], inc[6]; float env, l1, l2, r1, r2; svf_t f; } a;
     uint8_t pad_on;
 } deck_t;
@@ -138,8 +138,16 @@ static void v_bass(deck_t *d, uint32_t at, uint32_t n, float open)
         return;
     for (i = at; i < at + n; i = e) {
         const int reese = t->bass.type == BA_REESE;
+        const float turned = t->bass.type >= BA_ROUND ? -1.0f : 1.0f;   /* the saw's first partial with the sine, not against it */
         const float sway = reese ? 0.9f * osin(d->b.lfo) : 0.0f;
         const svc_t c = svc(t->bass.cut * (0.75f + 0.5f * open) * fm_exp2f(t->bass.env * d->b.fenv + sway), t->bass.k);
+        if (d->b.hz != d->b.to) {        /* a slide, or the 808's fall into its note */
+            d->b.hz += (d->b.to - d->b.hz) * d->b.gl;
+            if (fm_fabsf(d->b.to - d->b.hz) < 0.05f)
+                d->b.hz = d->b.to;
+            d->b.inc = inc_of(d->b.hz);
+            d->b.rinc = 1.0f / (float)d->b.inc;
+        }
         const uint32_t inc2 = d->b.inc + d->b.inc / 90u;   /* a fifth of a semitone up: the two saws beat */
         e = i + CTL < at + n ? i + CTL : at + n;
         d->b.lfo += CTL * 38000u;        /* a turn in 2.6 seconds */
@@ -153,7 +161,7 @@ static void v_bass(deck_t *d, uint32_t at, uint32_t n, float open)
                 d->b.ph2 += inc2;
                 x = 0.75f * (x + saw_soft(d->b.ph2, inc2, d->b.rinc));
             }
-            x = svf(&d->b.f, &c, x, &bp) + osin(d->b.ph) * t->bass.sub;
+            x = svf(&d->b.f, &c, x * turned, &bp) + osin(d->b.ph) * t->bass.sub;
             x = bend(x * drv) * d->b.env * d->b.vel * r.g * lv * duck[i];
             r.g += r.dg;
             d->b.env = env_step(d->b.env, &d->b.up, t->bass.dec);
@@ -172,12 +180,18 @@ static void v_hats(deck_t *d, uint32_t at, uint32_t n, float more)
     const svc_t c = svc(t->hats.bright, 0.8f);
     const float me = t->hats.metal * 0.45f, no = 1.0f - 0.6f * t->hats.metal;
     uint32_t i;
-    if (d->h.cenv + d->h.oenv + d->h.renv < QUIET || (r.g <= 0.0f && r.dg <= 0.0f))
+    if ((d->h.cenv + d->h.oenv + d->h.renv < QUIET && !d->h.hits) || (r.g <= 0.0f && r.dg <= 0.0f))
         return;
     for (i = at; i < at + n; i++) {
         float x, bp, m;
         int32_t q = 0;
         uint32_t k;
+        if (d->h.hits && (d->h.wait -= 1.0f) <= 0.0f) {
+            d->h.hits--;
+            d->h.wait += d->h.gap;
+            d->h.cenv = d->h.vel;
+            d->h.vel *= 1.07f;           /* it swells */
+        }
         for (k = 0; k < 4u; k++) {
             d->h.m[k] += MI[k];
             q += (int32_t)(d->h.m[k] >> 31);
@@ -205,7 +219,7 @@ static void v_clap(deck_t *d, uint32_t at, uint32_t n, float send, float more)
     const track_t *t = &d->t;
     ramp_t r = ramp(d, L_CLAP, n);
     const int snare = t->clap.rim == 2u;
-    const svc_t c = svc(snare ? 3200.0f : t->clap.tone, snare ? 1.6f : t->clap.rim ? 0.25f : 0.9f);
+    const svc_t c = svc(snare ? t->clap.crack : t->clap.tone, snare ? 1.6f : t->clap.rim ? 0.25f : 0.9f);
     const float wet = t->clap.wet, we = wet * 0.3f * send + more;
     const uint32_t inc = inc_of(t->clap.tone * (snare ? 1.0f : 0.5f));
     uint32_t i;
@@ -336,28 +350,46 @@ static void v_stab(deck_t *d, uint32_t at, uint32_t n, float open, float send, f
     ramp_t r = ramp(d, L_STAB, n);
     const float wet = 0.008f * (float)t->stab.wet, we = wet * send + more;
     uint32_t i, e;
+    for (i = at; t->stab.dust && i < at + n; i++) {   /* the groove: ticks, and what is between them */
+        const float x = noise();
+        if ((nz >> 9 & 0xFFFu) == 7u && (nz >> 21 & 127u) < t->stab.dust)
+            d->s.pop = 0.03f + 0.05f * fm_fabsf(x);
+        d->s.pop *= 0.93f;
+        bus_l[i] += (x * (d->s.pop + 0.0008f)) * d->gain[L_STAB];
+        bus_r[i] += (x * (d->s.pop + 0.0008f)) * d->gain[L_STAB];
+    }
     if ((d->s.env < QUIET && !d->s.up) || (r.g <= 0.0f && r.dg <= 0.0f))
         return;
     for (i = at; i < at + n; i = e) {
         const svc_t c = svc(t->stab.cut * fm_exp2f(1.8f * open - 0.4f + t->stab.env * d->s.fenv), t->stab.k);
+        const float bite = (0.10f + 0.35f * d->s.env * d->s.env + 0.5f * d->s.fenv) * (0.5f + open) * 1.1e9f;
+        const float sway = t->stab.keys ? 0.22f * osin(d->s.lfo) : 0.0f;   /* it leans left and right, as those pianos do */
         e = i + CTL < at + n ? i + CTL : at + n;
         for (; i < e; i++) {
             float x, bp;
             uint32_t k;
             x = 0.0f;
-            for (k = 0; k < 4u; k++) {
-                d->s.ph[k] += d->s.inc[k];
-                x += saw_raw(d->s.ph[k]);
+            if (t->stab.keys) {          /* sines bent by themselves: struck hard, then soft */
+                for (k = 0; k < 4u; k++) {
+                    d->s.ph[k] += d->s.inc[k];
+                    x += osin(d->s.ph[k] + (uint32_t)(int32_t)(osin(d->s.ph[k]) * bite));
+                }
+            } else {
+                for (k = 0; k < 4u; k++) {
+                    d->s.ph[k] += d->s.inc[k];
+                    x += saw_raw(d->s.ph[k]);
+                }
             }
             x = svf(&d->s.f, &c, x * 0.42f, &bp) + 0.35f * bp;
             x *= d->s.env * d->s.vel * r.g * 0.52f;
             r.g += r.dg;
             d->s.env = env_step(d->s.env, &d->s.up, t->stab.dec);
-            bus_l[i] += x * duck[i];
-            bus_r[i] += x * duck[i];
+            bus_l[i] += x * duck[i] * (1.0f + sway);
+            bus_r[i] += x * duck[i] * (1.0f - sway);
             bus_e[i] += x * we;
             bus_v[i] += x * wet * 0.7f;
         }
+        d->s.lfo += CTL * 420000u;       /* 4.3 times a second */
         d->s.fenv *= 0.991f;
     }
 }
@@ -516,8 +548,8 @@ static void fx_space(uint32_t n)         /* bus_e, bus_v -> added to bus_l, bus_
     }
 }
 
-/* the tape: the last half second of the mix, for the rolls and the brake */
-#define TPN 24576u                       /* a beat at 108 bpm */
+/* the tape: the last three quarters of a second of the mix, for the rolls and the brake */
+#define TPN 34432u                       /* a beat at 77 bpm */
 static int16_t tp[TPN][2] PLAT_POOL;
 enum { TP_PLAY, TP_ROLL, TP_BRAKE };
 static struct {
