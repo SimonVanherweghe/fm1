@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.4.1",
+  "date": "2026-12-26 13:23",
+  "commit": "d7b8b7f6cc089757aab6125c7642466ea5fc6b52",
+  "changes": [
+   "nonstop: hip hop and trap: constants the device build takes for registers",
+   "nonstop: hip hop and trap as kinds of set"
+  ],
+  "package": "nonstop-0.4.1.fwsc"
+ },
+ {
   "version": "0.3.1",
   "date": "2026-12-26 12:32",
   "commit": "a22a9250e6203b3e470ae94c7720ab34ba0339a2",
