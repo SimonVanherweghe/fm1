@@ -1,0 +1,82 @@
+# TESLATUNES in the host simulator: tools/run_tests.sh teslatunes (from the repository's root)
+wait 1500
+expect run 0
+expect by 0
+expect car 0
+# without a car the knob is the speed: tempo and layers, a layer a bar
+expect kmh 70
+tap PLAY
+wait 300
+expect run 1
+wait 14000
+expect level 4
+expect at_level 4
+peakreset
+turn K1 40
+wait 9000
+expect kmh 110
+expect bpm 112
+expect at_level 5
+expect peak_db_max -1
+expect peak_db_min -15
+turn K2 -3
+wait 9000
+expect at_level 2
+turn K2 3
+# every style, keys along
+turn ALGO 1
+wait 8000
+tapkey 4 110
+expect bpm 138
+turn ALGO 1
+wait 8000
+tapkey 9 110
+turn ALGO 1
+wait 8000
+tapkey 3 110
+expect style 3
+expect peak_db_max -1
+# slowly down again: standing still is the pad alone
+turn K1 -110
+wait 16000
+expect kmh 0
+expect at_level 0
+tap PLAY
+wait 300
+expect run 0
+# no horn without a car
+tap SEQ
+wait 100
+expect horn 0
+# the demo: a town, a light, a road, a motorway, home
+tap REC
+wait 9500
+expect by 2
+expect gear 4
+expect run 1
+wait 12000
+expect kmh 51
+expect load >5
+# braking for the light: the drop; pulling away: back
+wait 7000
+expect drop 1
+expect load <0
+wait 11500
+expect drop 0
+expect load >50
+wait 30000
+expect kmh >110
+expect at_level 5
+expect bpm >96
+wait 17500
+expect drop 1
+wait 12500
+expect back 1
+wait 8000
+expect gear 1
+expect run 1
+wait 8500
+expect run 0
+tap REC
+wait 100
+expect demo 0

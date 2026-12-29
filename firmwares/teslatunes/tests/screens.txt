@@ -1,0 +1,42 @@
+# The manual's screenshots (docs/img): python3 base/tools/build.py firmwares/teslatunes --host, then
+#   firmwares/teslatunes/build/host/teslatunes_host firmwares/teslatunes/tests/screens.txt firmwares/teslatunes/docs/img
+wait 1500
+shot screen-start.png
+tap GLO
+wait 200
+shot screen-car.png
+tap SEL
+wait 100
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+turn SELECT 13
+wait 100
+shot screen-vin.png
+sysex F0 7D 54 06 03 05 05 09 04 0A 03 03 03 00 03 01 03 02 03 03 03 04 03 05 03 06 03 07 03 08 03 09 04 01 04 02 04 03 F7
+tap GLO
+tap GLO
+sysex F0 7D 54 01 00 01 F7
+wait 3500
+shot screen-key.png
+tap SEL
+wait 1000
+shot screen-card.png
+sysex F0 7D 54 03 00 01 F7
+wait 4000
+shot screen-connected.png
+tap HOME
+tap SEQ
+wait 1600
+tapkey 7 100
+wait 250
+shot screen-parked.png
+tap REC
+wait 29000
+shot screen-drop.png
+wait 48000
+shot screen-drive.png
+tap FX
+wait 100
+shot screen-buttons.png

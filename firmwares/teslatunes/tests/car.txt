@@ -1,0 +1,159 @@
+# The car: carsim.h plays it (the same cryptography from the other end). CAR_*: 0 none, 2 looking, 3 connecting,
+# 4 hello, 5 our key is not known, 6 waiting for the card, 7 connected, 8 silent, 9 resting
+wait 1500
+expect car 0
+# the VIN by hand: a character with the knob, figures with the keys
+tap GLO
+tap SEL
+wait 100
+expect page 2
+turn SELECT 11
+tap SEL
+tapkey 0 100
+tapkey 2 100
+wait 100
+expect at 3
+sysex F0 7D 54 06 03 05 05 09 04 0A 03 03 03 00 03 01 03 02 03 03 03 04 03 05 03 06 03 07 03 08 03 09 04 01 04 02 04 03 F7
+wait 1000
+expect car 2
+# it comes near: connected, and it does not know the key
+sysex F0 7D 54 01 00 01 F7
+wait 3000
+expect has_key 1
+expect car 5
+tap HOME
+tap GLO
+wait 200
+# first a key that only listens
+turn SELECT 1
+tap SEL
+wait 1000
+expect car 6
+expect role 5
+wait 3000
+expect car 6
+sysex F0 7D 54 03 00 01 F7
+wait 3000
+expect car 7
+expect faults 0
+wait 2000
+expect polls >2
+expect gear 1
+expect by 1
+tapkey 7 100
+wait 1500
+expect flashes 0
+expect refused 2
+# out of its list, in again with a key that plays
+sysex F0 7D 54 03 00 00 F7
+sysex F0 7D 54 07 F7
+wait 3000
+expect car 5
+turn SELECT -1
+tap SEL
+wait 1000
+expect role 3
+sysex F0 7D 54 03 00 01 F7
+wait 3000
+expect car 7
+tap HOME
+# parked: the lights with the keys, not faster than they can
+tapkey 7 100
+wait 1000
+expect flashes 1
+tapkey 7 100
+wait 60
+tapkey 9 100
+wait 1000
+expect flashes 2
+# the horn: armed first, then the last key
+tapkey 26 100
+wait 1000
+expect flashes 3
+expect horns 0
+tap SEQ
+wait 100
+expect horn 1
+tapkey 26 100
+wait 1000
+expect horns 1
+# the lights on the beat: 100 bpm, every half bar (1200 ms), at the car within a tenth of a second of it
+tap ENV
+tap PLAY
+wait 12000
+expect flashes >11
+expect flashes <15
+expect beat_err >-1
+wait 1000
+tap PLAY
+tap ENV
+wait 700
+# on the road: the music starts by itself, no horn, no lights
+sysex F0 7D 54 02 00 04 00 02 00 0A F7
+wait 1500
+expect run 1
+expect horn 0
+sysex F0 7D 54 02 00 04 03 02 01 0E F7
+wait 14000
+expect kmh 50
+expect level 3
+expect at_level 3
+expect heat >30
+tap SEQ
+tapkey 26 100
+wait 500
+expect horns 1
+# braking
+sysex F0 7D 54 02 00 04 01 0E 0D 08 F7
+wait 2500
+expect drop 1
+expect load <-40
+sysex F0 7D 54 02 00 04 02 03 02 08 F7
+wait 2500
+expect drop 0
+# the car stops answering: held, a new session, and on
+sysex F0 7D 54 05 00 01 F7
+wait 8000
+expect by 3
+expect run 1
+wait 3000
+expect car 8
+sysex F0 7D 54 05 00 00 F7
+wait 5000
+expect car 7
+expect by 1
+# the connection drops, it comes back by itself
+sysex F0 7D 54 04 F7
+wait 700
+expect car 2
+wait 6000
+expect car 7
+# a motorway
+sysex F0 7D 54 02 00 04 07 08 01 09 F7
+wait 20000
+expect level 5
+expect bpm 112
+# home: reverse, park, the end
+sysex F0 7D 54 02 00 02 00 04 00 02 F7
+wait 2500
+expect back 1
+sysex F0 7D 54 02 00 01 00 00 00 00 F7
+wait 5000
+expect run 1
+wait 6000
+expect run 0
+# nobody plays for five minutes: let go, so that the car can sleep; a key brings it back
+wait 100000
+wait 100000
+wait 105000
+expect car 9
+tapkey 3 100
+wait 4000
+expect car 7
+# let go by hand
+tap GLO
+tap SEL
+wait 2000
+expect car 0
+# (a command the key was not allowed, an epoch)
+expect faults 2

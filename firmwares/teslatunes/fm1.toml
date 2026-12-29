@@ -1,0 +1,23 @@
+# TESLATUNES's build settings (base/tools/build.py; base/README.md lists every key)
+name = "TESLATUNES"
+id_prefix = "FM-1_80"          # package identity: dev FM-1_8000, releases FM-1_80XXYYZZ
+usb_manufacturer = "Simon"
+usb_product = "TESLATUNES FM-1"
+o2 = []
+words = "words.tsv"
+ble = true
+ble_stack = "own"              # fm1-base's own Bluetooth stack: ble_stack.c here gives it a client for the car
+ble_central = true             # the FM-1 connects to the car
+ble_pairing = true
+# no companion services: the settings hold our key for the car, and that stays on the FM-1
+# the site and firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md)
+tagline = "your Tesla makes the music, and you play your Tesla"
+repo = "https://github.com/SimonVanherweghe/fm1"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal), felucca-bsp (Hugelton Instruments), Optimist's Bluetooth stack (Henri David) and micro-ecc (Kenneth MacKay)."
+author = "Simon"
+description = "A soundtrack your car plays. The FM-1 connects to a Tesla over Bluetooth: speed sets the tempo and the layers, power opens up the sound, braking drops the beat. Parked, the keys flash the car's lights and sound its horn. Four styles, a singing motor, and a demo ride that needs no car. Not affiliated with Tesla."
+tags = ["synth", "utility"]
+install = "https://simonvanherweghe.github.io/fm1/teslatunes/"   # the site: every version, installer, emulator
+site = "https://simonvanherweghe.github.io/fm1/teslatunes/"
+screenshot = "docs/img/screen-drive.png"   # (relative to this folder)
