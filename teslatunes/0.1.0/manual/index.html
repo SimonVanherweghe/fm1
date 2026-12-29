@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TESLATUNES: TeslaTunes: manual</title>
+<meta name="description" content="TeslaTunes: manual for TESLATUNES, a firmware for the M-VAVE FM-1.">
+<style>
+/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
+   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+:root {
+  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
+  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
+  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
+  color-scheme: light;
+}
+body {
+  background: var(--paper); color: var(--ink); margin: 0;
+  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  padding-inline: 16px; padding-block: 32px 64px;
+}
+main { max-width: 46rem; margin: 0 auto; }
+.page > .site { max-width: 46rem; margin-inline: auto; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
+h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { max-width: 65ch; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin: .2rem 0; }
+li::marker { color: var(--hot); }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--hot-t); }
+:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+.skip:focus { top: 0; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
+code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
+pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+hr { display: none; }
+.table { overflow-x: auto; margin: 0 0 1.3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
+td:first-child { white-space: nowrap; }
+.lede { margin-bottom: 1.6rem; }
+.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
+.status p { margin: 0; }
+.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
+.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
+.site .home:hover { color: var(--hot-ink); background: none; }
+.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
+.site nav a { color: var(--ink); text-underline-offset: 3px; }
+.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
+a.home { color: inherit; text-decoration: none; }
+a.home:hover { background: none; color: var(--hot-ink); }
+main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
+.callout p { margin: 0; }
+details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
+details > summary { cursor: pointer; padding: 10px 0; }
+details[open] > summary { margin-bottom: .4rem; }
+details > :last-child { margin-bottom: 1rem; }
+.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
+nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
+.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
+figure { margin: 0; flex: 0 1 auto; }
+figure img { display: block; max-width: 100%; height: auto; }
+figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
+figure.wide { flex-basis: 100%; }
+figure.wide img { width: 100%; }
+figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
+figure.wide figcaption { max-width: none; }
+nav.contents li { break-inside: avoid; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="fm1-look">
+:root,:root[data-theme="light"]{--paper:#ffffff;--sheet:#f3f6f9;--rule:#d5dee7;--ink:#16242f;--muted:#546575;--hot:#4a6c8c;--hot-t:#e1eaf3;--cool:#4a6c8c;--cool-t:#f3f6f9;--hot-ink:#335a80;--logo:#15485d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f161d;--sheet:#18222c;--rule:#2b3946;--ink:#e9eff5;--muted:#9fb1c2;--hot:#8db4d8;--hot-t:#22384c;--cool:#8db4d8;--cool-t:#18222c;--hot-ink:#9cc3e6;--logo:#b9d6e8;color-scheme:dark}
+body{--nav-y:32px;--nav-x:16px}h1,h2,h3,.site .home{color:var(--logo)}h2,.site,th{border-color:var(--key)}figure.shot img{background:#0c0c0e;border:8px solid #0c0c0e;border-radius:16px;box-shadow:none}
+:root,:root[data-theme="light"]{--foot-line:#d5dee7;--foot-fg:#546575;--foot-link:#335a80;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}}
+:root[data-theme="dark"]{--foot-line:#2b3946;--foot-fg:#9fb1c2;--foot-link:#9cc3e6;color-scheme:dark}
+
+.fm1-nav{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;background:#4a6c8c;color:#fff;
+margin:calc(-1*var(--nav-y,0px)) calc(-1*var(--nav-x,0px)) var(--nav-y,0px);padding:6px 16px;font-size:16px;line-height:1.4}
+.fm1-nav a{color:#fff;font-weight:600;text-decoration:none;padding:6px 0}
+.fm1-nav a:hover{color:#fff;background:none;text-decoration:underline;text-decoration-color:currentColor}
+@media(max-width:480px){.fm1-nav{font-size:15px;gap:2px 6px}}
+.fm1-nav :focus-visible{outline:3px solid #fff;outline-offset:2px}.fm1-nav i{opacity:.65;font-style:normal}
+.fm1-foot{display:block;max-width:none;margin:48px 0 0;padding:18px 16px 28px;border-top:1px solid var(--foot-line);
+text-align:center;font-size:15px;line-height:1.5;color:var(--foot-fg)}
+.fm1-foot a{color:var(--foot-link);text-decoration:underline;text-underline-offset:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .fm1-nav{background:#223a50}}
+:root[data-theme="dark"] .fm1-nav{background:#223a50}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="fm1-nav" aria-label="Breadcrumb"><a href="../../../">FM-1 firmwares</a><i aria-hidden=true>/</i><a href="../../">TESLATUNES</a><i aria-hidden=true>/</i><a href="../">0.1.0</a><i aria-hidden=true>/</i><span aria-current="page">Manual</span></nav>
+<div class="page">
+<main id="content" tabindex="-1">
+<a class="home" href="../">TESLATUNES</a>
+<h1>TeslaTunes: manual</h1>
+<p>TeslaTunes turns a drive into music. Your M-VAVE FM-1 connects to your Tesla over Bluetooth. <strong>Speed sets the tempo and how many layers play. Power opens up the sound. Braking drops the beat, and it comes back when you accelerate.</strong> Parked, it works the other way round: the keys flash the car's lights and sound its horn.</p>
+<div class="figs"><figure class="shot"><img src="img/screen-drive.png" alt="On the motorway" loading="lazy"><figcaption>On the motorway</figcaption></figure></div>
+<p>No car at hand? Press <strong>REC</strong> for a demo ride: a town, a traffic light, a motorway, and home.</p>
+<div class="callout"><p><strong>This is a first version.</strong> It was tested in a simulator and against Tesla's published code, not yet in a real car. Set it up while parked. While you drive, leave the FM-1 to a passenger.</p></div>
+<h2 id="connecting-your-car">Connecting your car</h2>
+<p>You need the car's VIN and one of your Tesla key cards. Sit in the car, parked.</p>
+<ol><li>Press <strong>GLO</strong>, then <strong>EDIT</strong>, and enter the <strong>VIN</strong>. You find it in the Tesla app, or on the car's screen under Controls &gt; Software. <strong>SELECT</strong> changes a character, <strong>SEL</strong> goes to the next one, and the white keys type 0 to 9. The first four characters are a guess, so correct them if yours differ.</li><li>Press <strong>SEL</strong> on the last character. The FM-1 looks for the car.</li><li>When it asks <em>May I have a key?</em>, choose what the FM-1 may do with <strong>SELECT</strong> and press <strong>SEL</strong>.</li><li>Tap your key card on the console, as you do to start the car, and confirm on the car's screen.</li></ol>
+<div class="figs"><figure class="shot"><img src="img/screen-key.png" alt="Entering the VIN](img/screen-vin.png) ![Which key" loading="lazy"><figcaption>Entering the VIN](img/screen-vin.png) ![Which key</figcaption></figure></div>
+<div class="table" tabindex="0" role="region" aria-label="Table: Connecting your car (Choice, What it allows)"><table><thead><tr><th>Choice</th><th>What it allows</th></tr></thead><tbody><tr><td>LISTEN + PLAY</td><td>Music from the ride, plus the lights and the horn. The car sees this as a <strong>driver key</strong></td></tr><tr><td>LISTEN ONLY</td><td>Music from the ride. No lights, no horn</td></tr></tbody></table></div>
+<p>You do this once. After that the FM-1 connects by itself when it is near the car.</p>
+<h3 id="about-that-key">About that key</h3>
+<ul><li>A driver key is a real key to your car. TeslaTunes only contains the commands for reading the drive data, flashing the lights and sounding the horn. It cannot unlock or start the car. But treat an FM-1 with a driver key as you treat a key card.</li><li>The key is made on your FM-1, stays there, and is not shown or sent anywhere. The FM-1 talks straight to the car, without internet or a Tesla account.</li><li>To take the key away, remove it on the car's screen under <strong>Controls &gt; Locks</strong>. Do that before you sell or lend out the FM-1.</li></ul>
+<h2 id="on-the-road">On the road</h2>
+<p>The music starts by itself when you shift out of P.</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: On the road (The car, The music)"><table><thead><tr><th>The car</th><th>The music</th></tr></thead><tbody><tr><td>Speed</td><td>Tempo, and the layers: bass from walking pace, kick from 22 km/h, snare from 42, arpeggio from 63, melody from 86</td></tr><tr><td>Power</td><td>Opens the filters, and the motor's voice gets louder</td></tr><tr><td>Braking</td><td>The drop: drums and bass fall away until you accelerate again</td></tr><tr><td>Standing still</td><td>A pad with a soft pulse</td></tr><tr><td>R</td><td>The arpeggio runs backwards, with a beep</td></tr><tr><td>P</td><td>The last chord fades, and the music stops</td></tr></tbody></table></div>
+<p>Above 110 km/h nothing more is added, so there is nothing to gain by going faster.</p>
+<p>The <strong>motor's voice</strong> is a synthesizer that follows your speed along the notes of the key. Set its volume with <strong>K3</strong>.</p>
+<p>Every 16 bars the FM-1 picks other chords, another bass line, arpeggio and melody. A passenger can play along: every key fits. White keys are melody, black keys are bass.</p>
+<div class="figs"><figure class="shot"><img src="img/screen-drop.png" alt="Braking" loading="lazy"><figcaption>Braking</figcaption></figure></div>
+<p>The bar under the road shows the power: orange to the right is used, green to the left is given back to the battery.</p>
+<h2 id="parked-playing-the-car">Parked: playing the car</h2>
+<div class="figs"><figure class="shot"><img src="img/screen-parked.png" alt="Parked" loading="lazy"><figcaption>Parked</figcaption></figure></div>
+<ul><li><strong>ENV</strong> sets the lights: on the keys, on the beat, or off. <em>On the beat</em> works while music plays: press <strong>PLAY</strong>, and set the speed for the music with <strong>K1</strong>.</li><li><strong>SEQ</strong> arms the horn. The last key on the right then sounds it. It switches itself off when you drive away.</li></ul>
+<p>The car accepts these only in P. Lights flash at most every 0.7 seconds and the horn every 2 seconds. Lights that arrive before or after the beat can be shifted: press <strong>GLO</strong> and turn <strong>K4</strong>. Mind your neighbours: in many places the horn is only allowed as a warning.</p>
+<p>Tesla has no command for the wipers, headlights or indicators, so the FM-1 cannot play those.</p>
+<p>After five minutes without music or a key press the FM-1 lets go of the car so that it can sleep. Any key connects again.</p>
+<h2 id="buttons">Buttons</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: Buttons (Button, What it does)"><table><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody><tr><td>PLAY</td><td>Starts and stops the music</td></tr><tr><td>REC</td><td>Demo: a ride of almost two minutes</td></tr><tr><td>GLO</td><td>Your car: connect, let go, how fast it answers</td></tr><tr><td>EDIT</td><td>Enter the VIN</td></tr><tr><td>SEL</td><td>On the car page: connect, ask for a key, or let go</td></tr><tr><td>ENV</td><td>Lights: on the keys, on the beat, off</td></tr><tr><td>SEQ</td><td>Arms the horn</td></tr><tr><td>SELECT, ALGO</td><td>Style: NIGHT DRIVE, AUTOBAHN, ELECTRIC, COAST</td></tr><tr><td>PRESET</td><td>Key of the music</td></tr><tr><td>K1</td><td>Speed for the music when parked or without a car</td></tr><tr><td>K2</td><td>More or fewer layers</td></tr><tr><td>K3</td><td>The motor's voice</td></tr><tr><td>K4</td><td>Volume of the keys. On the car page: how early the lights go</td></tr><tr><td>OCT- / OCT+</td><td>Octave of the keys</td></tr><tr><td>SAVE</td><td>Saves the settings. The car is saved by itself when the music stops</td></tr><tr><td>HOME, FX</td><td>Main screen, overview of the buttons</td></tr></tbody></table></div>
+<h2 id="sound-in-the-car">Sound in the car</h2>
+<p>The FM-1 plays through its own speaker or its headphone jack, for example to a portable speaker. The car does not play it by itself.</p>
+<h2 id="if-something-is-wrong">If something is wrong</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: If something is wrong (Problem, What to do)"><table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody><tr><td>It keeps looking for the car</td><td>Check the VIN. Stand next to the car and open a door to wake it. A Tesla talks to only a few Bluetooth devices at once, so switch off Bluetooth on one of the phones</td></tr><tr><td>"another Tesla is here"</td><td>It sees a Tesla, but not the one with this VIN</td></tr><tr><td>It asks for a key again</td><td>The card was not tapped in time or the key was removed. Press SEL and tap again</td></tr><tr><td>"THIS KEY MAY ONLY LISTEN"</td><td>You chose LISTEN ONLY. Remove the key in Controls &gt; Locks, then ask for the other one</td></tr><tr><td>"The car is silent"</td><td>The car's computer is asleep. Open a door, or press the brake</td></tr><tr><td>"signal lost" on the road</td><td>The music plays on at the same speed, for up to a minute, until the car answers again</td></tr></tbody></table></div>
+<h2 id="good-to-know">Good to know</h2>
+<ul><li>The FM-1 asks the car for its speed about five times a second. The tempo follows over a few seconds, on purpose.</li><li>TeslaTunes was made with a Model Y in mind. Other Teslas that support a phone as key use the same protocol, but are untested.</li><li>Not affiliated with Tesla.</li></ul>
+</main>
+</div>
+<footer class="fm1-foot">A thing <a href="https://donebysimon.be/">donebysimon.be</a><br><a href="https://github.com/SimonVanherweghe/fm1">Source on GitHub</a></footer>
+</body>
+</html>

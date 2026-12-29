@@ -1,0 +1,12 @@
+[
+ {
+  "version": "0.1.0",
+  "date": "2026-12-29 19:14",
+  "commit": "2b786cdb2bc328d34a422231b1ac4c64b91ed626",
+  "changes": [
+   "teslatunes: a Tesla makes the music, and the keys play its lights and horn",
+   "klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site"
+  ],
+  "package": "teslatunes-0.1.0.fwsc"
+ }
+]
