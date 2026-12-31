@@ -80,11 +80,11 @@ static inline float saw(float ph, float inc)   /* (polyBLEP: without its worst a
     }
     return s;
 }
-static uint32_t rng = 0x1234567u;
+static uint32_t bo_rng = 0x1234567u;
 static inline float noise(void)
 {
-    rng = rng * 1664525u + 1013904223u;
-    return (float)(int32_t)rng * (1.0f / 2147483648.0f);
+    bo_rng = bo_rng * 1664525u + 1013904223u;
+    return (float)(int32_t)bo_rng * (1.0f / 2147483648.0f);
 }
 /* a one-pole's step a control tick (CT frames) that is two thirds there after t seconds */
 #define CT 16u
@@ -544,9 +544,9 @@ static void hits_run(float *o, float *w, uint32_t n)
         if (dr.clapn > 0)
             dr.clapn--;
         if (dr.clap > 0.002f) {
-            k = rng >> 8 & 0x7FFu;       /* about sixty a second */
+            k = bo_rng >> 8 & 0x7FFu;       /* about sixty a second */
             if (k < 3u)
-                dr.cl[k] = 0.5f + 0.5f * (float)(rng >> 24) / 255.0f;
+                dr.cl[k] = 0.5f + 0.5f * (float)(bo_rng >> 24) / 255.0f;
             e = dr.cl[0] + dr.cl[1] + dr.cl[2];
             dr.cl[0] *= 0.9965f;
             dr.cl[1] *= 0.9972f;
