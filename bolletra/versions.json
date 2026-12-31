@@ -1,0 +1,13 @@
+[
+ {
+  "version": "0.1.1",
+  "date": "2026-12-31 11:01",
+  "commit": "5bb18bc461ee00158177d5f803f5e37f62054582",
+  "changes": [
+   "bolletra: a name the device build has already",
+   "bolletra: new firmware, live music for a game of bolletra",
+   "klinktals: ear training for pop and jazz; the repository for every FM-1 firmware: build, versions, site"
+  ],
+  "package": "bolletra-0.1.1.fwsc"
+ }
+]
