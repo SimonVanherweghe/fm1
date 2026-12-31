@@ -1,0 +1,25 @@
+# BOLLETRA's demo: a game of four throws, by itself; a key takes over
+wait 1500
+tap REC
+wait 500
+expect demo 1
+expect moment 1
+wait 9500
+expect moment 2
+wait 13000
+expect moment 3
+wait 5500
+expect moment 4
+# (the demo's rolls teach nothing)
+expect roll 70
+wait 89000
+expect moment 9
+wait 25000
+expect demo 0
+expect moment 0
+tap REC
+wait 1000
+tapkey w2
+wait 200
+expect demo 0
+expect moment 3

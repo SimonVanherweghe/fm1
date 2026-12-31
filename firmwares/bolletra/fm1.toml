@@ -1,0 +1,18 @@
+# BOLLETRA's build settings (base/tools/build.py; base/README.md lists every key)
+name = "BOLLETRA"
+id_prefix = "FM-1_81"          # package identity: dev FM-1_8100, releases FM-1_81XXYYZZ
+usb_manufacturer = "Simon"
+usb_product = "BOLLETRA FM-1"
+o2 = []
+words = "words.tsv"
+# the site and firmware.json, for firmware hubs (base/docs/FIRMWARE-JSON.md)
+tagline = "live music for a game of bolletra"
+repo = "https://github.com/SimonVanherweghe/fm1"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments)."
+author = "Simon"
+description = "A band for a game of bolletra, the Flemish bowling game. Every moment has its own keys: suspense while a player takes aim, a drum roll while the ball rolls, then a fanfare for a beautiful throw, a sigh for a near miss, or a splash and a sad trombone for a ball in the pit. A tune between throws, a victory march, eleven sound effects, and three styles: fairground, western and cinema."
+tags = ["synth", "utility"]
+install = "https://simonvanherweghe.github.io/fm1/bolletra/"   # the site: every version, installer, emulator
+site = "https://simonvanherweghe.github.io/fm1/bolletra/"
+screenshot = "docs/img/screen-wow.png"   # (relative to this folder)

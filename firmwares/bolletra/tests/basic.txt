@@ -1,0 +1,134 @@
+# BOLLETRA in the host simulator: tools/run_tests.sh bolletra (from the repository's root)
+wait 1500
+master 4096
+expect moment 0
+expect voices 0
+# taking aim: the tension climbs by itself, a second press adds a notch; it goes on until something else
+tapkey w0
+wait 6000
+expect moment 2
+expect heat >20
+expect heat <30
+tapkey w1
+wait 100
+expect heat >45
+wait 20000
+expect heat 100
+expect moment 2
+# the ball rolls: seven seconds to the top, and it holds there
+tapkey w2
+wait 3500
+expect moment 3
+expect heat >45
+expect heat <56
+wait 5500
+expect heat >110
+# beautiful; then silence, and the next roll is as long as this one was (a third of the way there)
+peakreset
+tapkey w4
+wait 300
+expect moment 4
+expect roll 77
+wait 6000
+expect moment 0
+expect peak_db_max -1
+expect peak_db_min -8
+wait 4000
+expect voices 0
+# both keys of a pair at once are one press
+key w0 down
+wait 20
+key w1 down
+wait 200
+expect heat <5
+key w0 up
+key w1 up
+# straight from one to the other, without waiting for the end
+tapkey w6
+wait 400
+expect moment 5
+tapkey w8
+wait 400
+expect moment 6
+tapkey w10
+wait 400
+expect moment 7
+tapkey w12
+wait 9000
+expect moment 8
+tapkey w14
+wait 9000
+expect moment 9
+wait 26000
+expect moment 0
+# the tune between the throws comes back after a result; an effect does not stop it
+tap PLAY
+wait 1000
+expect moment 1
+tapkey b3
+wait 500
+expect moment 1
+tapkey w10
+wait 1000
+expect moment 7
+wait 9000
+expect moment 1
+tap PLAY
+wait 3000
+expect moment 0
+expect voices 0
+# every sort of result, every style, every effect: never too loud, never stuck
+peakreset
+turn SELECT 1
+wait 100
+expect style 1
+tapkey w4
+wait 6000
+expect moment 0
+tapkey w8
+wait 6000
+expect moment 0
+tapkey w10
+wait 6000
+expect moment 0
+turn SELECT 1
+wait 100
+expect style 2
+tapkey w4
+wait 6000
+expect moment 0
+tapkey w6
+wait 6000
+expect moment 0
+tapkey w8
+wait 6000
+expect moment 0
+tapkey w10
+wait 6000
+expect moment 0
+strum 0 15 200
+wait 500
+tapkey b0
+tapkey b1
+tapkey b2
+tapkey b4
+tapkey b5
+tapkey b6
+tapkey b7
+tapkey b8
+tapkey b9
+tapkey b10
+wait 1000
+expect peak_db_max -1
+# kept over a power-off
+turn K2 2
+turn K1 5
+wait 200
+expect tempo 105
+tap SAVE
+wait 100
+reboot
+wait 1500
+expect moment 0
+expect style 2
+expect tempo 105

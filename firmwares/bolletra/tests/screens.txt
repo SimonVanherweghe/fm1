@@ -1,0 +1,29 @@
+# The manual's screenshots (docs/img): python3 base/tools/build.py firmwares/bolletra --host, then
+#   firmwares/bolletra/build/host/bolletra_host firmwares/bolletra/tests/screens.txt firmwares/bolletra/docs/img
+wait 1500
+shot screen-start.png
+tapkey w0
+wait 15000
+shot screen-aim.png
+tapkey w2
+wait 3900
+shot screen-roll.png
+wait 3000
+tapkey w4
+wait 600
+shot screen-wow.png
+tapkey w8
+wait 700
+shot screen-hit.png
+tapkey w10
+wait 1500
+shot screen-pit.png
+tapkey w12
+wait 1000
+shot screen-tape.png
+tapkey w14
+wait 3000
+shot screen-win.png
+tap FX
+wait 100
+shot screen-keys.png

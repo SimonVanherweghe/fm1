@@ -10,6 +10,7 @@ All versions, with installer and emulator: **<https://simonvanherweghe.github.io
 | [PARTITUUR](firmwares/partituur/docs/MANUAL.md) | Draws the sheet music of what you play on an HP 7475A pen plotter. |
 | [BEATIT](firmwares/beatit/docs/MANUAL.md) | Music from your steps and your heartbeat, with a Garmin or a heart rate strap. |
 | [ESPHOME](firmwares/esphome/docs/MANUAL.md) | The FM-1 as an ESPHome device in Home Assistant, with the house symphony. |
+| [BOLLETRA](firmwares/bolletra/docs/MANUAL.md) | A band for a game of bolletra: suspense, a drum roll, a fanfare, or a splash and a sad trombone. |
 
 ![KLINKTALS](firmwares/klinktals/docs/img/overview.png)
 
